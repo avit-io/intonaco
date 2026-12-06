@@ -13,6 +13,10 @@
 (require 'intonaco-ocra)
 (require 'intonaco-bench)
 
+(defconst intonaco-test--root
+  (expand-file-name ".." (file-name-directory (or load-file-name buffer-file-name)))
+  "The repository: this file is in its test/.")
+
 ;;;; tmux
 
 (ert-deftest intonaco-tmux-arguments ()
@@ -142,8 +146,7 @@
   "The whole configuration loads in a clean Emacs, without bottega and without Scalpello.
 It needs the packages: the check of the flake runs it with the Emacs that has them."
   (skip-unless (locate-library "vertico"))
-  (let* ((root (expand-file-name ".." (file-name-directory (or load-file-name buffer-file-name
-                                                                (locate-library "intonaco-test")))))
+  (let* ((root intonaco-test--root)
          (state (make-temp-file "state" t))
          (out (with-temp-buffer
                 (list (call-process (expand-file-name invocation-name invocation-directory) nil t nil
