@@ -1,0 +1,66 @@
+;;; intonaco-look.el --- A bare interface  -*- lexical-binding: t; -*-
+
+;;; Commentary:
+;; Meant for the terminal inside tmux: no bars, the colours of Ocra, a
+;; mode line that says only what is needed.
+;;
+;; For beginners: the "mode line" is the line at the bottom of every
+;; window.  Its content is data, the list `mode-line-format': strings
+;; printed as they are, variables printed by their value, and forms
+;; (:eval EXPRESSION) that Emacs evaluates each time it redraws.
+;; Changing the list changes the line.
+
+;;; Code:
+
+(require 'intonaco-ocra)
+
+(menu-bar-mode -1)
+(when (fboundp 'tool-bar-mode) (tool-bar-mode -1))
+(when (fboundp 'scroll-bar-mode) (scroll-bar-mode -1))
+(blink-cursor-mode -1)
+
+;; The colours of avit-io, in Emacs.  C-z o toggles light and dark.
+;; If something goes wrong we fall back on a theme shipped with Emacs:
+;; `condition-case' is Lisp's try/catch.
+(condition-case err
+    (intonaco-ocra-activate 'dark)
+  (error
+   (message "Ocra not available (%s): using modus-vivendi"
+            (error-message-string err))
+   (load-theme 'modus-vivendi t)))
+
+;; A continuous vertical border between windows in the terminal.
+(unless standard-display-table
+  (setq standard-display-table (make-display-table)))
+(set-display-table-slot standard-display-table 'vertical-border ?│)
+
+;; Relative numbers and column 80 only where code is written:
+;; `prog-mode-hook' runs in every buffer of a programming language.
+(add-hook 'prog-mode-hook #'display-line-numbers-mode)
+(add-hook 'prog-mode-hook #'display-fill-column-indicator-mode)
+(column-number-mode 1)
+
+;;;; A short mode line
+
+(defvar intonaco-look-segments nil
+  "Functions of no arguments, each a word for the mode line, or nil.
+A configuration built on Intonaco adds its own: Scalpello, the slot of
+the buffer in the harpoon.")
+
+(defun intonaco-look--segments ()
+  "What `intonaco-look-segments' say, each after a space."
+  (mapconcat (lambda (f) (let ((s (funcall f))) (if s (concat " " s) ""))) intonaco-look-segments ""))
+
+(setq-default mode-line-format
+              '("%e "
+                mode-line-modified                ; ** if the buffer changed
+                " "
+                mode-line-buffer-identification   ; the buffer name
+                (:eval (intonaco-look--segments))
+                "  %l:%c  "                       ; line:column
+                mode-name                         ; the mode: Racket, Go...
+                (vc-mode vc-mode)                 ; the git branch, if any
+                mode-line-misc-info))
+
+(provide 'intonaco-look)
+;;; intonaco-look.el ends here

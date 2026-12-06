@@ -1,0 +1,64 @@
+;;; intonaco-search.el --- Completion and search in the project  -*- lexical-binding: t; -*-
+
+;;; Commentary:
+;; The place of Telescope.  Small packages that improve Emacs's own
+;; `completing-read' instead of replacing it, so that every command
+;; benefits: M-x, C-x C-f, C-x b, and our bench recipes.
+;;
+;; The project is that of project.el; *switching* project is the job of
+;; tmux and the sessionizer.
+;;
+;; For beginners -- how to read a `use-package':
+;;
+;;   (use-package NAME
+;;     :init    code to run at once, before loading the package
+;;     :config  code to run after loading it
+;;     :custom  (variable value) to set
+;;     :defer t load the package only when needed
+;;     :ensure nil  it ships with Emacs, nothing to download)
+;;
+;; The "minibuffer" is the line at the bottom where Emacs asks you
+;; questions: vertico turns it into a vertical list, orderless lets you
+;; type pieces of words in any order, marginalia adds notes in the margin.
+
+;;; Code:
+
+(use-package vertico
+  :init (vertico-mode 1)
+  :custom
+  (vertico-cycle t)
+  (vertico-count 12))
+
+(use-package orderless
+  :custom
+  ;; Orderless first; if it finds nothing, the classic completion.
+  (completion-styles '(orderless basic))
+  (completion-category-defaults nil)
+  (completion-category-overrides '((file (styles partial-completion)))))
+
+(use-package marginalia
+  :init (marginalia-mode 1))
+
+(use-package consult
+  :defer t
+  :custom
+  (consult-narrow-key "<")
+  ;; Eglot's "go to definition" goes through consult as well.
+  (xref-show-xrefs-function #'consult-xref)
+  (xref-show-definitions-function #'consult-xref))
+
+(use-package project
+  :ensure nil
+  :custom
+  ;; Inside a session one works on one project only: no switch menu.
+  (project-switch-commands #'project-find-file))
+
+(use-package dired
+  :ensure nil
+  :custom
+  (dired-listing-switches "-alh --group-directories-first")
+  (dired-kill-when-opening-new-dired-buffer t)
+  (dired-dwim-target t))
+
+(provide 'intonaco-search)
+;;; intonaco-search.el ends here

@@ -1,0 +1,161 @@
+;;; intonaco-test.el --- Tests of the house libraries  -*- lexical-binding: t; -*-
+
+;;; Commentary:
+;; They run with no external packages and without tmux.  Ocra's palette is
+;; bottega's data file: bottega's lisp/ goes on the load-path too.
+;;   emacs --batch -L lisp -L ../bottega/lisp -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
+
+;;; Code:
+
+(require 'ert)
+(require 'cl-lib)
+(require 'intonaco-tmux)
+(require 'intonaco-ocra)
+(require 'intonaco-bench)
+
+;;;; tmux
+
+(ert-deftest intonaco-tmux-arguments ()
+  (let ((intonaco-tmux-popup '("-w" "80%"))
+        (intonaco-tmux-sessionizer "s"))
+    (should (equal (intonaco-tmux--sessionizer-arguments)
+                   '("display-popup" "-E" "-w" "80%" "s"))))
+  (should (equal (intonaco-tmux--window-arguments "/p/" "go test ./...")
+                 '("new-window" "-c" "/p/" "go test ./...")))
+  (should (equal (intonaco-tmux--window-arguments "/p/")
+                 '("new-window" "-c" "/p/")))
+  (should (equal (intonaco-tmux--full-target ":2" "scalpello")
+                 "scalpello:2"))
+  (should (equal (intonaco-tmux--full-target "%7" "scalpello") "%7"))
+  (should (equal (intonaco-tmux--send-arguments "x:2" "make")
+                 '(("send-keys" "-t" "x:2" "-l" "make")
+                   ("send-keys" "-t" "x:2" "Enter")))))
+
+(ert-deftest intonaco-tmux-sends-the-current-line ()
+  (let ((calls nil)
+        (process-environment (cons "TMUX=/tmp/fake,1,0" process-environment)))
+    (let ((intonaco-tmux-run-function
+           (lambda (arguments &optional _)
+             (push arguments calls)
+             (when (equal (car arguments) "display-message") "work"))))
+      (with-temp-buffer
+        (insert "first\n(+ 1 2)   \nlast")
+        (goto-char (point-min))
+        (forward-line 1)
+        (intonaco-tmux-send ":2")))
+    (should (member '("send-keys" "-t" "work:2" "-l" "(+ 1 2)") calls))
+    (should (member '("send-keys" "-t" "work:2" "Enter") calls))))
+
+(ert-deftest intonaco-tmux-osc52 ()
+  (should (equal (intonaco-tmux--osc52 "ciao") "\e]52;c;Y2lhbw==\a"))
+  (should (equal (intonaco-tmux--osc52 "è") "\e]52;c;w6g=\a")))
+
+(ert-deftest intonaco-tmux-clipboard-mode-is-reversible ()
+  (let ((interprogram-cut-function #'ignore)
+        (intonaco-tmux--previous-cut nil))
+    (intonaco-tmux-clipboard-mode 1)
+    (intonaco-tmux-clipboard-mode 1)     ; twice: no recursion
+    (should (eq interprogram-cut-function #'intonaco-tmux-copy))
+    (should (eq intonaco-tmux--previous-cut #'ignore))
+    (intonaco-tmux-clipboard-mode -1)
+    (should (eq interprogram-cut-function #'ignore))))
+
+;;;; Ocra
+
+(ert-deftest intonaco-ocra-palette-is-complete ()
+  "Every role the table of faces uses exists in Ocra."
+  (let ((names (mapcar #'car (intonaco-ocra-read))))
+    (dolist (row intonaco-ocra-faces)
+      (dolist (role (list (nth 1 row) (nth 2 row)))
+        (when role
+          (should (memq role names)))))))
+
+(ert-deftest intonaco-ocra-attributes ()
+  (should (equal (intonaco-ocra--attributes '(x ink surface bold italic) 'light)
+                 '(:foreground "#15130f" :background "#efe0b4"
+                   :weight bold :slant italic)))
+  (should (equal (intonaco-ocra--attributes '(x nil nil (wave cinabro)) 'dark)
+                 '(:underline (:style wave :color "#ee8f78"))))
+  (should-error (intonaco-ocra--attributes '(x nil nil sparkling) 'dark)))
+
+(ert-deftest intonaco-ocra-themes-toggle ()
+  (let ((custom-enabled-themes custom-enabled-themes))
+    (intonaco-ocra-activate 'dark)
+    (should (equal custom-enabled-themes '(ocra-scura)))
+    (should (equal (face-background 'default) "#2a2418"))
+    (intonaco-ocra-toggle)
+    (should (equal custom-enabled-themes '(ocra)))
+    (should (equal (face-foreground 'font-lock-string-face) "#38641f"))
+    (disable-theme 'ocra)))
+
+;;;; Bench
+
+(defconst intonaco-test--workshops
+  '((garzoncello :marker "libro/garzoncello.scrbl")
+    (bottega     :marker "lisp/bottega-check.el")))
+
+(ert-deftest intonaco-bench-recognizes-the-workshop ()
+  (let ((root (file-name-as-directory (make-temp-file "bench-" t))))
+    (unwind-protect
+        (progn
+          (should-not (intonaco-bench--recognize root intonaco-test--workshops))
+          (make-directory (expand-file-name "lisp" root) t)
+          (write-region "" nil (expand-file-name "lisp/bottega-check.el" root))
+          (should (eq (car (intonaco-bench--recognize root intonaco-test--workshops))
+                      'bottega)))
+      (delete-directory root t))))
+
+(ert-deftest intonaco-bench-command ()
+  (should (equal (intonaco-bench--command '("t" "make test") nil "/p/")
+                 "make test"))
+  (should (equal (intonaco-bench--command '("c" "make check M=%f") "/p/book/a b.bot" "/p/")
+                 "make check M=book/a\\ b.bot"))
+  (should-error (intonaco-bench--command '("c" "make check M=%f") nil "/p/")
+                :type 'user-error)
+  (should (equal (intonaco-bench--command '("t" "make test") nil "/p/"
+                                           "nix develop --command sh -c %s")
+                 "nix develop --command sh -c make\\ test")))
+
+(ert-deftest intonaco-bench-needs-nix ()
+  (let ((root (file-name-as-directory (make-temp-file "bench-" t))))
+    (unwind-protect
+        (progn
+          (should-not (intonaco-bench--needs-nix-p root nil))
+          (write-region "" nil (expand-file-name "flake.nix" root))
+          (should (intonaco-bench--needs-nix-p root '("HOME=/h")))
+          (should-not (intonaco-bench--needs-nix-p root '("IN_NIX_SHELL=impure"))))
+      (delete-directory root t))))
+
+(ert-deftest intonaco-bench-the-workshops-of-avit-io ()
+  "The default recipes are well formed."
+  (dolist (entry intonaco-bench-workshops)
+    (should (stringp (plist-get (cdr entry) :marker)))
+    (should (stringp (plist-get (cdr entry) :lang)))
+    (dolist (recipe (plist-get (cdr entry) :recipes))
+      (should (stringp (nth 0 recipe)))
+      (should (stringp (nth 1 recipe)))
+      (should (memq (nth 2 recipe) '(nil compile tmux))))))
+
+;;;; The base alone
+
+(ert-deftest intonaco-starts-alone ()
+  "The whole configuration loads in a clean Emacs, without bottega and without Scalpello.
+It needs the packages: the check of the flake runs it with the Emacs that has them."
+  (skip-unless (locate-library "vertico"))
+  (let* ((root (expand-file-name ".." (file-name-directory (or load-file-name buffer-file-name
+                                                                (locate-library "intonaco-test")))))
+         (state (make-temp-file "state" t))
+         (out (with-temp-buffer
+                (list (call-process (expand-file-name invocation-name invocation-directory) nil t nil
+                                    "--batch" "-Q"
+                                    "--eval" (format "(setq intonaco-state-dir %S)" (file-name-as-directory state))
+                                    "-l" (expand-file-name "early-init.el" root)
+                                    "-l" (expand-file-name "init.el" root)
+                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\")))")
+                      (buffer-string)))))
+    (delete-directory state t)
+    (should (equal (car out) 0))
+    (should (string-suffix-p "(t nil project-find-file)" (string-trim (cadr out))))))
+
+(provide 'intonaco-test)
+;;; intonaco-test.el ends here
