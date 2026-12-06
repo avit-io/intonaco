@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.svg" width="200" alt="Intonaco: un pezzo di muro su un pavimento a scacchi, a sinistra i mattoni nudi, a destra l'intonaco fresco fino al bordo della giornata, e una cazzuola posata a terra, a puntini"></p>
+
 # Intonaco
 
 Emacs come lo si vuole: com'è fatto a vedersi, e come si usa con gli strumenti di tutti. È fatto per
@@ -5,7 +7,8 @@ chi arriva da Neovim e dal modo di lavorare di Primeagen: un progetto per sessio
 ricerca che non fa aspettare, uno schermo senza ornamenti, i colori di Ocra. Non rifà Neovim dentro
 Emacs: ne prende le idee e le realizza in Lisp.
 
-L'intonaco è lo strato di calce su cui si dipinge l'affresco. [Scalpello](https://github.com/avit-io/scalpello)
+L'intonaco è lo strato di calce su cui si dipinge l'affresco: si stende fresco, una giornata alla
+volta, sopra i mattoni. [Scalpello](https://github.com/avit-io/scalpello)
 parte da qui e ci aggiunge il suo motore, scritto in [bottega](https://github.com/avit-io/bottega):
 chi vuole solo l'Emacs prende l'intonaco.
 
@@ -73,6 +76,7 @@ mostra da sé che cosa contiene.
 | `cmd/intonaco-sessionizer/` | il sessionizer, in Go |
 | `tmux/` | il frammento di configurazione per tmux |
 | `nix/`, `flake.nix` | il pacchetto, l'overlay, il modulo per home-manager, i controlli |
+| `tools/` | il logo, disegnato a puntini (`make logo`), come quelli di bottega e di Scalpello |
 
 ## Costruirci sopra
 

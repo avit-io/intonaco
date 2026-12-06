@@ -61,6 +61,7 @@
      :marker "lisp/intonaco-base.el"
      :lang "racket/base"
      :recipes (("test"                      "make test")
+               ("redraw the logo"           "make logo")
                ("check from scratch"        "nix flake check")))
     (scalpello
      :marker "lisp/scalpello-base.el"
