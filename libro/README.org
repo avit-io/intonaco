@@ -1,0 +1,66 @@
+#+title: Sotto l'intonaco
+#+subtitle: Emacs spiegato per chi vuole capirlo, non ricordarlo
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Il muratore che stende l'intonaco non vede più i mattoni, ma sa dove
+sono: sa dove il muro regge, dove è stato chiuso un vano, dove passa una
+canna fumaria. Per questo il suo intonaco non si crepa. Chi lo stende
+senza saperlo lavora bene finché il muro è dritto, e alla prima sorpresa
+non sa che cosa fare.
+
+Questo libricino parla dei mattoni. Non è un elenco di tasti: di elenchi
+di tasti ce ne sono molti, e dopo cinque minuti non se ne ricorda
+nessuno. È il modello di Emacs, le poche idee su cui è costruito, messe
+in fila in modo che ogni tasto, ogni comando, ogni pacchetto si possa
+/ricostruire/ invece che ricordare. Chi ha il modello, davanti a una cosa
+che non conosce, sa quale domanda fare e a chi farla. Chi ha solo i
+tasti, no.
+
+* Come leggerlo
+
+Con Emacs aperto, e possibilmente dentro Emacs. I capitoli sono file
+Org: con Intonaco li si apre con =C-x C-f= e si naviga così:
+
+| =TAB= su un titolo | apre e chiude la sezione                         |
+| =C-c C-o= su un link | segue il link (al capitolo dopo, a un file)    |
+| =C-c C-c= in un esempio | lo fa valutare a Emacs, qui, adesso         |
+
+Gli esempi sono pezzi di Emacs Lisp, e sotto ciascuno c'è ciò che Emacs
+ha risposto (=#+RESULTS:=). Le risposte non le ha scritte nessuno a mano:
+le ha calcolate un Emacs con Intonaco caricato, e un test controlla che
+siano ancora quelle (=make libro= le riscrive, il test le confronta). Se
+Intonaco cambia un tasto, il libro lo deve dire.
+
+Il modo giusto di leggere un esempio è questo: prima di guardare la
+risposta, indovinarla. Poi =C-c C-c=, e confrontare. Emacs chiederà se si
+è sicuri di voler valutare il codice: è una prudenza ragionevole per i
+file che arrivano da fuori, e qui si risponde di sì. Se l'ipotesi era
+sbagliata, è lì che si impara qualcosa; se era giusta, il modello regge.
+
+#+begin_src emacs-lisp
+(+ 1 2)
+#+end_src
+
+#+RESULTS:
+: 3
+
+* I capitoli
+
+1. [[file:01-metodo.org][Il metodo]]: perché i tasti non si ricordano, e che cosa si ricorda al loro posto.
+2. [[file:02-ciclo.org][Un solo ciclo]]: tutto ciò che Emacs fa è un tasto, una tabella e una funzione.
+3. [[file:03-stato.org][Le cose]]: buffer, punto, finestre, frame, minibuffer. Che cosa c'è in memoria.
+4. [[file:04-tasti.org][La grammatica dei tasti]]: perché =C-f=, =M-f= e =C-M-f= sono la stessa parola.
+5. [[file:05-modi.org][I modi]]: chi decide che cosa vuol dire un tasto in questo buffer.
+6. [[file:06-chiedere.org][Chiedere]]: Emacs risponde su sé stesso meglio di qualunque libro, questo compreso.
+7. [[file:07-leggere.org][Leggere e cambiare]]: la configurazione è un programma che gira; leggerlo, cambiarlo mentre gira.
+8. [[file:08-intonaco.org][Intonaco, sul modello]]: le scelte di questo repository, spiegate con le idee dei capitoli prima.
+9. [[file:09-primo-mese.org][Il primo mese]]: come iniziare davvero, giorno per giorno.
+
+I capitoli dall'uno al sei vanno letti in ordine: ognuno usa il
+precedente. Il settimo e l'ottavo si leggono quando si vuole, il nono è
+il programma di lavoro, e conviene leggerlo subito dopo il primo, poi
+tornarci.
+
+Chi arriva da Neovim troverà qualche confronto. Non servono per capire,
+servono a sapere dove guardare: le due cose risolvono problemi simili con
+idee diverse, ed è proprio la differenza delle idee che conta.

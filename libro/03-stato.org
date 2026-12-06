@@ -1,0 +1,229 @@
+#+title: 3. Le cose
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Il ciclo del capitolo precedente cambia uno stato e poi lo ridisegna.
+Questo capitolo dice di che cosa è fatto quello stato. Sono cinque
+oggetti, e stanno in un ordine preciso:
+
+#+begin_example
+  frame ─── contiene ──▶ finestre ─── ciascuna mostra ──▶ un buffer
+                                                             │
+                     il buffer ha: il testo, il punto, il segno,
+                     un modo principale, le sue variabili locali,
+                     e forse un file che visita
+#+end_example
+
+Tutto il resto (magit, dired, il terminale, il prompt di Racket) è fatto
+di questi oggetti.
+
+* Il buffer: il testo, non il file
+
+Il buffer è un testo in memoria. Non è un file: quando si apre un file,
+Emacs crea un buffer e ci copia il file dentro; si dice che il buffer
+/visita/ il file. Finché non si salva, il file sul disco resta com'era.
+Il buffer in cui si sta leggendo questo capitolo, se lo si legge in
+Emacs, si chiama come il file:
+
+#+begin_src emacs-lisp
+(list (buffer-name)
+      (file-name-nondirectory (buffer-file-name))
+      major-mode)
+#+end_src
+
+#+RESULTS:
+: ("03-stato.org" "03-stato.org" org-mode)
+
+Molti buffer, però, non visitano nessun file. =*Messages*= raccoglie
+tutto ciò che Emacs ha scritto nella riga in fondo; =*scratch*= è un
+foglio per provare, che non si salva; magit, dired, la compilazione, il
+prompt di Racket sono buffer. Su tutti valgono gli stessi tasti per
+muoversi, cercare, copiare: è il primo motivo per cui Emacs si impara
+una volta sola.
+
+#+begin_src emacs-lisp
+(with-current-buffer "*Messages*"
+  (list (buffer-file-name) major-mode))
+#+end_src
+
+#+RESULTS:
+: (nil messages-buffer-mode)
+
+Da qui alcune cose che non serve più ricordare, perché si ricavano:
+
+- chiudere un buffer (=C-x k=) non cancella niente: butta via la copia in
+  memoria, e se non era salvata Emacs lo chiede prima;
+- lo stesso file non si apre «due volte»: =C-x C-f= su un file già
+  aperto porta al buffer che c'è;
+- un buffer cambiato e non salvato si riconosce dai =**= in basso a
+  sinistra: il buffer si è allontanato dal suo file.
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (let ((prima (buffer-modified-p)))
+    (insert "calce")
+    (list prima (buffer-modified-p))))
+#+end_src
+
+#+RESULTS:
+: (nil t)
+
+Chi viene da Vim conosce la parola /buffer/ e la stessa idea. La
+differenza è di quantità: in Emacs i buffer sono l'unico modo in cui
+qualunque cosa si mostra, e se ne tengono aperti decine senza pensarci.
+
+* Il punto: dove si scrive
+
+In ogni buffer c'è un posto in cui si scrive: il /punto/. Il punto non è
+su un carattere ma /fra/ due caratteri, ed è semplicemente un numero, da
+1 in su. Il cursore che si vede è il modo in cui il punto si mostra.
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (insert "macinare i colori")
+  (goto-char (point-min))
+  (forward-word)
+  (list (point) (buffer-substring (point-min) (point))))
+#+end_src
+
+#+RESULTS:
+: (9 "macinare")
+
+Ogni buffer ha il /suo/ punto: passando da un buffer all'altro e
+tornando, si ritrova il punto dove lo si era lasciato. Quasi tutti i
+comandi di movimento non fanno altro che cambiare quel numero.
+
+* Il segno e la regione
+
+Il /segno/ (/mark/) è un secondo posto nel buffer. Lo si lascia con
+=C-SPC=; da lì in poi, il testo fra il segno e il punto è la /regione/:
+quella che altri programmi chiamano selezione. Molti comandi, se c'è una
+regione attiva, lavorano su quella; altrimenti sulla riga, sulla parola,
+sul buffer intero.
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (insert "uno due tre")
+  (set-mark 5)
+  (goto-char 8)
+  (buffer-substring (region-beginning) (region-end)))
+#+end_src
+
+#+RESULTS:
+: "due"
+
+Il segno ha una seconda vita: Emacs lo lascia da sé prima dei salti
+lunghi (all'inizio del buffer, a una ricerca, a una definizione), e ne
+tiene una pila. =C-u C-SPC= torna al segno precedente: è il «torna dove
+ero» di Emacs, ed è il motivo per cui saltare in giro non fa paura.
+
+* Il kill ring: tagliare non è buttare
+
+Ciò che si taglia (=C-w= la regione, =C-k= fino in fondo alla riga) non
+va perso: finisce in una lista, il /kill ring/. =C-y= rimette l'ultimo
+pezzo; =M-y= subito dopo lo scambia con il precedente, e così via.
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (insert "uno due tre")
+  (kill-region 1 5)
+  (list (buffer-string) (current-kill 0)))
+#+end_src
+
+#+RESULTS:
+: ("due tre" "uno ")
+
+I nomi sono vecchi (/kill/ per tagliare, /yank/ per incollare), perché
+Emacs è più vecchio delle parole che usano tutti oggi. In Intonaco ciò
+che si taglia va anche negli appunti del sistema, perfino da un Emacs
+nel terminale dentro tmux (capitolo 8), e =M-y= mostra il kill ring come
+una lista da cui scegliere.
+
+* La finestra: dove si guarda
+
+La /finestra/ è il riquadro in cui si guarda un buffer. Buffer e finestra
+sono separati: lo stesso buffer può stare in due finestre (in due punti
+lontani dello stesso file), e un buffer può esistere senza che nessuna
+finestra lo mostri.
+
+#+begin_src emacs-lisp
+(save-window-excursion
+  (split-window)
+  (list (length (window-list))
+        (eq (window-buffer (nth 0 (window-list)))
+            (window-buffer (nth 1 (window-list))))))
+#+end_src
+
+#+RESULTS:
+: (2 t)
+
+Dividendo, si hanno due finestre sullo stesso buffer. Chiudere una
+finestra (=C-x 0=) non chiude il buffer: smette soltanto di guardarlo. E
+ogni finestra ricorda un suo punto, così che due finestre sullo stesso
+file possono stare in due posti diversi.
+
+I tasti delle finestre stanno tutti sotto =C-x= e sono numeri: =2= divide
+in alto e in basso, =3= di fianco, =1= tiene solo quella in cui si è, =0=
+chiude quella in cui si è; =o= passa all'/altra/. Non serve ricordarli
+uno per uno: basta sapere che le finestre sono sotto =C-x= e guardare
+(premuto =C-x=, dopo mezzo secondo Intonaco mostra tutto ciò che sta
+sotto; =C-x C-h= lo mostra subito, perché =C-h= dopo un prefisso apre il
+contenuto della sua tabella).
+
+* Il frame
+
+Ciò che il sistema operativo chiama finestra, Emacs lo chiama /frame/
+(il nome è più vecchio delle finestre dei sistemi operativi). Nel
+terminale il frame è tutto lo schermo. L'ordine allora è: un frame
+contiene finestre, ogni finestra mostra un buffer, ogni buffer ha il suo
+punto.
+
+Chi usa tmux riconosce la forma: il frame è come una finestra di tmux,
+le finestre di Emacs come i suoi pannelli. Intonaco lascia a tmux le
+sessioni e i progetti, e usa le finestre di Emacs per guardare due cose
+dello stesso progetto insieme.
+
+* Il minibuffer e l'area dei messaggi
+
+L'ultima riga dello schermo ha due vite. Quando Emacs ha qualcosa da
+dire, è l'/area dei messaggi/ (/echo area/), e tutto ciò che vi passa
+resta anche in =*Messages*=. Quando Emacs ha qualcosa da chiedere
+(quale file? quale comando?), lì si apre il /minibuffer/: un buffer vero,
+piccolo, con il suo punto e i suoi tasti, in una finestra sua.
+
+#+begin_src emacs-lisp
+(list (window-minibuffer-p (minibuffer-window))
+      (minibufferp))
+#+end_src
+
+#+RESULTS:
+: (t nil)
+
+Il minibuffer è il luogo della domanda e del completamento: =M-x=,
+=C-x C-f=, =C-x b= aprono tutti lì una domanda, e in Intonaco tutte le
+domande hanno lo stesso aspetto (una lista verticale che si restringe
+mentre si scrive) perché passano dalla stessa funzione (capitolo 8). Se
+ci si trova nel minibuffer senza volerlo, =C-g=.
+
+* Il daemon: chi tiene lo stato
+
+Tutti questi oggetti vivono nel processo Emacs. Se il processo resta
+vivo in sottofondo (un /daemon/), i frame possono andare e venire:
+=emacsclient= apre un frame su un Emacs che c'è già, con tutti i suoi
+buffer. Chiudere il frame non chiude il daemon.
+
+In Intonaco ogni sessione di tmux ha il suo daemon, con lo stesso nome:
+un progetto, una sessione, un Emacs con i buffer di quel progetto. Si
+chiude la finestra dell'editor, la si riapre, e i buffer sono dove li si
+era lasciati.
+
+* Che cosa portarsi via
+
+- Il buffer è testo in memoria; il file è sul disco; il buffer /visita/
+  il file, e salvare è copiare dall'uno all'altro.
+- Il punto è un numero fra due caratteri; il segno è un secondo numero;
+  fra i due c'è la regione.
+- La finestra guarda un buffer; il frame contiene finestre; il
+  minibuffer è un buffer nell'ultima riga.
+- Lo stato vive nel processo: con il daemon sopravvive ai frame.
+
+→ [[file:04-tasti.org][4. La grammatica dei tasti]]

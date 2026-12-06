@@ -50,13 +50,13 @@
         # The Go tests run in the checkPhase of buildGoModule.
         sessionizer = pkgs.intonaco-sessionizer;
 
-        # The house libraries, and the whole configuration started alone, with the Emacs that has
-        # its packages.
+        # The house libraries, the whole configuration started alone, and the book's examples
+        # evaluated again, with the Emacs that has its packages.
         lisp = pkgs.runCommand "intonaco-test-lisp"
           {
             src = pkgs.lib.fileset.toSource {
               root = ./.;
-              fileset = pkgs.lib.fileset.unions [ ./early-init.el ./init.el ./lisp ./test ];
+              fileset = pkgs.lib.fileset.unions [ ./early-init.el ./init.el ./lisp ./test ./libro ./tools/libro.el ];
             };
           } ''
           export HOME=$TMPDIR

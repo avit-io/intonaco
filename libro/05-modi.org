@@ -1,0 +1,172 @@
+#+title: 5. I modi
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Nel capitolo precedente lo stesso tasto faceva cose diverse in buffer
+diversi, perché in cima alla pila delle tabelle c'era la tabella di un
+/modo/. Questo capitolo dice che cos'è un modo. È la parola di Emacs che
+inganna di più chi viene da Vim: lì un modo è uno stato in cui si entra
+e da cui si esce (normale, inserimento); qui un modo è un modo di essere
+del buffer, che dice di che cosa è fatto il suo testo.
+
+* Il modo principale: uno per buffer
+
+Ogni buffer ha un /modo principale/ (/major mode/), uno solo. Dice che
+cosa c'è nel buffer (Racket, Go, Org, un elenco di cartelle, lo stato di
+git) e di conseguenza decide:
+
+- la tabella dei tasti del buffer (quella che sta sopra la globale);
+- i colori, cioè che cosa è una parola chiave, una stringa, un commento;
+- come si rientra una riga;
+- che cosa è una «parola» e che cosa è una «espressione», per i comandi
+  =M-= e =C-M-= del capitolo 4.
+
+Il modo si sceglie da sé, aprendo il file, guardando il nome. La tabella
+che lo decide è una lista di coppie, espressione regolare e modo, e si
+può interrogare:
+
+#+begin_src emacs-lisp
+(mapcar (lambda (name) (assoc-default name auto-mode-alist #'string-match))
+        '("libro.org" "main.rkt" "teoremi.agda" "init.el"))
+#+end_src
+
+#+RESULTS:
+: (org-mode racket-mode intonaco-agda emacs-lisp-mode)
+
+Il terzo è interessante: per i file di Agda la tabella non nomina un
+modo ma una funzione di Intonaco, =intonaco-agda=, che va a cercare il
+modo di Agda dove lo installa Agda stesso e poi lo accende. Un modo,
+in fondo, è soltanto una funzione che si chiama sul buffer.
+
+* I modi discendono l'uno dall'altro
+
+I modi principali non sono scritti da zero: discendono da modi più
+generali, e ne ereditano tasti, impostazioni e soprattutto /hook/ (sotto).
+Tutti i modi dei linguaggi di programmazione discendono da =prog-mode=;
+quelli del testo per le persone da =text-mode=.
+
+#+begin_src emacs-lisp
+(seq-filter (lambda (parent) (provided-mode-derived-p 'emacs-lisp-mode parent))
+            '(lisp-data-mode prog-mode text-mode))
+#+end_src
+
+#+RESULTS:
+: (lisp-data-mode prog-mode)
+
+È così che Intonaco accende i numeri di riga relativi «in tutti i
+linguaggi» senza nominarne nessuno: li aggancia a =prog-mode=, e ogni
+modo di programmazione, presente e futuro, li riceve.
+
+* Gli hook: «quando succede questo, chiama queste funzioni»
+
+Un /hook/ è una lista di funzioni che Emacs chiama in un momento
+preciso. Ogni modo principale, quando si accende, chiama il suo hook, e
+prima quelli dei modi da cui discende. Intonaco, in =lisp/intonaco-look.el=,
+mette due funzioni nell'hook di =prog-mode=:
+
+#+begin_src emacs-lisp
+(list (and (memq #'display-line-numbers-mode prog-mode-hook) t)
+      (and (memq #'display-fill-column-indicator-mode prog-mode-hook) t))
+#+end_src
+
+#+RESULTS:
+: (t t)
+
+E l'effetto si vede accendendo un modo di programmazione e un modo di
+testo, ciascuno in un buffer nuovo:
+
+#+begin_src emacs-lisp
+(list (with-temp-buffer (emacs-lisp-mode) display-line-numbers-mode)
+      (with-temp-buffer (text-mode) display-line-numbers-mode))
+#+end_src
+
+#+RESULTS:
+: (t nil)
+
+Gli hook sono il modo normale di personalizzare Emacs: non si cambia il
+codice di un modo, gli si dice «quando ti accendi, fai anche questo».
+Ce ne sono per quasi ogni momento: all'avvio, prima di salvare, dopo
+aver aperto un file. I loro nomi finiscono quasi sempre in =-hook=, e
+=C-h v= ne mostra il contenuto.
+
+* I modi secondari: abilità che si accendono
+
+I /modi secondari/ (/minor modes/) sono un'altra cosa: abilità che si
+accendono e si spengono, indipendenti dal tipo di testo. Un buffer ne
+può avere quanti vuole: i numeri di riga, la chiusura automatica delle
+parentesi, il controllo degli errori (flymake), il collegamento al
+server del linguaggio (eglot). Alcuni valgono per un buffer, altri per
+tutto Emacs.
+
+Ogni modo secondario è fatto di tre cose che hanno lo stesso nome: una
+variabile che dice se è acceso, una funzione che lo accende (con 1) e lo
+spegne (con -1), e spesso una tabella di tasti, che va in cima alla pila.
+
+#+begin_src emacs-lisp
+(list electric-pair-mode
+      show-paren-mode
+      (functionp 'electric-pair-mode))
+#+end_src
+
+#+RESULTS:
+: (t t t)
+
+Per questo eglot, quando si accende in un file di Go, aggiunge i suoi
+tasti e i suoi comandi soltanto lì: è un modo secondario di quel buffer.
+
+* Le variabili locali al buffer
+
+Dai modi discende un'ultima idea, che spiega moltissimo: una variabile
+può avere un valore diverso in ciascun buffer. Ha un valore di
+/default/, che vale ovunque, e ogni buffer può avere il suo.
+
+Intonaco dice che si rientra con gli spazi, non con i tab. Ma in un
+Makefile i tab sono obbligatori, e il modo dei Makefile lo sa:
+
+#+begin_src emacs-lisp
+(list (default-value 'indent-tabs-mode)
+      (with-temp-buffer (makefile-mode) indent-tabs-mode)
+      (with-temp-buffer (makefile-mode) (local-variable-p 'indent-tabs-mode)))
+#+end_src
+
+#+RESULTS:
+: (nil t t)
+
+Il default è =nil= (spazi), e lo ha messo Intonaco; nel buffer del
+Makefile la stessa variabile vale =t=, perché il modo le ha dato un
+valore locale. Nessuno dei due ha dovuto sapere dell'altro. È lo stesso
+meccanismo con cui (capitolo 8) ogni buffer di Intonaco vede le
+variabili d'ambiente del /suo/ progetto.
+
+#+begin_src emacs-lisp
+(list (default-value 'fill-column)
+      (with-temp-buffer (setq-local fill-column 40) fill-column))
+#+end_src
+
+#+RESULTS:
+: (80 40)
+
+Nel Lisp, la differenza fra le due cose è nel verbo: =setq-default=
+cambia il valore di tutti, =setq-local= quello di questo buffer, e =setq=
+cambia il valore locale se la variabile ne ha uno, altrimenti quello di
+tutti. Il capitolo 7 ci torna.
+
+* Chiedere al buffer com'è fatto
+
+=C-h m= (/describe-mode/) risponde alla domanda «in che modo sono?»: dice
+il modo principale, con la sua documentazione e i suoi tasti, e l'elenco
+dei modi secondari accesi. Quando si apre un tipo di file nuovo, è la
+prima cosa da premere: è il manuale di quel buffer, scritto da chi ha
+scritto il modo.
+
+* Che cosa portarsi via
+
+- Il modo principale dice di che cosa è fatto il testo; è uno per
+  buffer, e si sceglie dal nome del file.
+- I modi discendono l'uno dall'altro; i loro hook si chiamano in ordine,
+  ed è lì che si aggancia ciò che si vuole aggiungere.
+- I modi secondari sono abilità indipendenti, con una variabile, una
+  funzione e spesso una tabella di tasti.
+- Le variabili possono essere locali al buffer: un default per tutti, un
+  valore per ciascuno.
+
+→ [[file:06-chiedere.org][6. Chiedere]]

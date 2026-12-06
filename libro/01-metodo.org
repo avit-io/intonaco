@@ -1,0 +1,91 @@
+#+title: 1. Il metodo
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+* Perché i tasti non si ricordano
+
+Un tasto è un'associazione arbitraria fra due cose: =C-x C-f= e «apri un
+file». Non c'è niente, nel tasto, che porti al significato; la memoria lo
+tiene finché lo si ripete, e lo lascia andare appena si smette. Per
+questo una tabella di venti combinazioni letta al mattino è vuota la
+sera: non è una mancanza di chi legge, è come è fatta la memoria.
+
+Le cose che invece restano sono quelle collegate fra loro. Chi sa che un
+buffer non è un file non ha bisogno di ricordare che chiudere un buffer
+non cancella niente: lo ricava. Chi sa che ogni tasto è una riga in una
+tabella, e che le tabelle si sovrappongono, non si stupisce che =C-c C-c=
+faccia una cosa in un file di Racket e un'altra qui: se l'aspetta, e sa
+come chiedere quale.
+
+Emacs, più di ogni altro editor, premia questo modo di imparare, perché è
+costruito su pochissime idee applicate ovunque, senza eccezioni. Neovim
+ha i modi (normale, inserimento, visuale) e una grammatica di operatori e
+movimenti; Emacs ha un'altra grammatica, meno visibile ma altrettanto
+regolare. La si trova una volta, e vale per tutto.
+
+* Tre cose al posto dei tasti
+
+*Il modello.* Le idee dei capitoli 2–5: il ciclo dei comandi, gli oggetti
+in memoria, le tabelle dei tasti, i modi. Sono poche e non cambiano mai.
+Si capiscono una volta e poi si riconoscono ovunque.
+
+*La domanda.* Emacs sa tutto di sé: che cosa fa un tasto, dove è definita
+una funzione, quale tasto chiama un comando, perché una variabile ha
+quel valore. Le domande sono sei o sette, e sono le uniche combinazioni
+che vale la pena imparare a memoria, perché portano a tutte le altre (il
+capitolo 6). Imparare Emacs vuol dire, più di tutto, imparare a fargli
+domande.
+
+*La mano.* Ci sono una ventina di tasti che si usano cento volte al
+giorno: muoversi, salvare, cambiare buffer, annullare. Quelli finiscono
+nelle dita da soli, con l'uso, senza studiarli. Non li si impara da una
+tabella: li si impara chiedendo la prima volta, la seconda, la terza, e
+la quarta non serve più.
+
+* La regola
+
+Da qui una regola sola, che regge tutto il resto del libro e il
+programma del capitolo 9:
+
+#+begin_quote
+Non imparare un tasto prima di averne avuto bisogno due volte. Impara
+invece a trovarne uno qualunque in dieci secondi.
+#+end_quote
+
+Trovare un tasto vuol dire: sapere il nome del comando (o indovinarne un
+pezzo), e chiedere a Emacs. Per esempio: Emacs sa che il comando che apre
+un file si chiama =find-file=, e sa dove l'ha messo.
+
+#+begin_src emacs-lisp
+(key-description (where-is-internal 'find-file nil t))
+#+end_src
+
+#+RESULTS:
+: "C-x C-f"
+
+E all'inverso, sa che cosa fa una combinazione:
+
+#+begin_src emacs-lisp
+(key-binding (kbd "C-x C-s"))
+#+end_src
+
+#+RESULTS:
+: save-buffer
+
+Queste due righe di Lisp sono le stesse domande che, premendo i tasti,
+si fanno con =C-h w= («dove sta questo comando?») e =C-h k= («che cosa fa
+questo tasto?»). Non c'è differenza: il tasto chiama la funzione, la
+funzione legge le stesse tabelle. È la prima cosa da capire di Emacs, ed
+è il capitolo successivo.
+
+* Scimmiottare e capire
+
+Scimmiottare è copiare un gesto senza il suo perché: incollare nel
+proprio =init.el= righe trovate in giro, imparare a memoria una
+combinazione vista in un video. Funziona finché il caso è proprio
+quello; al primo scarto ci si ferma.
+
+Capire, in Emacs, ha un segno preciso: davanti a un tasto nuovo ci si
+chiede «quale comando è, in quale tabella sta, in quale modo vale?», e si
+sa dove guardare per rispondere. Quando succede, il resto viene da sé.
+
+→ [[file:02-ciclo.org][2. Un solo ciclo]]

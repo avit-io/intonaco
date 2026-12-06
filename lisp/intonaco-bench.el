@@ -24,7 +24,7 @@
 ;;   (:marker "x" :lang racket).  `plist-get' reads a key.
 ;; - `let' with `default-directory' changes the current directory only
 ;;   for the time of that `let': this is the "dynamic binding" of Emacs
-;;   Lisp, the one Racket does not have (see doc/leggere.scrbl).
+;;   Lisp, the one Racket does not have (see libro/07-leggere.org).
 ;; - Functions with -- in their name are private by convention, and are
 ;;   pure: they receive everything they need as arguments.  That is why
 ;;   the tests exercise them without opening real projects.
