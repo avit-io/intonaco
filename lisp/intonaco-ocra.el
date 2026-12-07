@@ -42,7 +42,7 @@
 The package carries a copy, in ocra/; a clone finds it in a clone of
 bottega beside it, or on the `load-path'."
   (seq-find #'file-readable-p
-            (delq nil
+            (remq nil
                   (list (and (boundp 'intonaco-dir) intonaco-dir
                              (expand-file-name "ocra/bottega-ocra.eld" intonaco-dir))
                         (and (boundp 'intonaco-dir) intonaco-dir
@@ -174,17 +174,17 @@ Return a plist, for instance (:foreground \"#15130f\" :weight bold)."
       (append
        (and text       (list :foreground (funcall color text)))
        (and background (list :background (funcall color background)))
-       ;; `mapcan' applies the function to each style and glues the results.
-       (mapcan (lambda (style)
-                 (pcase style
-                   ('bold      (list :weight 'bold))
-                   ('italic    (list :slant 'italic))
-                   ('underline (list :underline t))
-                   (`(wave ,name) (list :underline
-                                        (list :style 'wave
-                                              :color (funcall color name))))
-                   (_ (error "Unknown style: %S" style))))
-               styles)))))
+       ;; `seq-mapcat' applies the function to each style and glues the results.
+       (seq-mapcat (lambda (style)
+                     (pcase style
+                       ('bold      (list :weight 'bold))
+                       ('italic    (list :slant 'italic))
+                       ('underline (list :underline t))
+                       (`(wave ,name) (list :underline
+                                            (list :style 'wave
+                                                  :color (funcall color name))))
+                       (_ (error "Unknown style: %S" style))))
+                   styles)))))
 
 (defun intonaco-ocra-specs (variant)
   "Every face spec of the theme in the VARIANT `light' or `dark'.

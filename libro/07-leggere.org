@@ -243,4 +243,7 @@ casi il flusso è quello di questo capitolo: si scrive, si valuta con
   una variabile globale vale per tutto ciò che si chiama dentro.
 - Si legge Intonaco nell'ordine in cui gira, con =C-h o= e =C-x C-e=.
 
+Quale parte di Emacs Lisp usare, quando si comincia a scriverne, lo dice
+il capitolo 10.
+
 → [[file:08-intonaco.org][8. Intonaco, sul modello]]

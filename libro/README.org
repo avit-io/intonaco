@@ -55,11 +55,12 @@ sbagliata, è lì che si impara qualcosa; se era giusta, il modello regge.
 7. [[file:07-leggere.org][Leggere e cambiare]]: la configurazione è un programma che gira; leggerlo, cambiarlo mentre gira.
 8. [[file:08-intonaco.org][Intonaco, sul modello]]: le scelte di questo repository, spiegate con le idee dei capitoli prima.
 9. [[file:09-primo-mese.org][Il primo mese]]: come iniziare davvero, giorno per giorno.
+10. [[file:10-parti-buone.org][Emacs Lisp, le parti buone]]: il sottoinsieme piccolo e funzionale in cui è scritto Intonaco, e il test che lo tiene.
 
 I capitoli dall'uno al sei vanno letti in ordine: ognuno usa il
 precedente. Il settimo e l'ottavo si leggono quando si vuole, il nono è
 il programma di lavoro, e conviene leggerlo subito dopo il primo, poi
-tornarci.
+tornarci. Il decimo è per quando si comincia a scrivere Emacs Lisp.
 
 Chi arriva da Neovim troverà qualche confronto. Non servono per capire,
 servono a sapere dove guardare: le due cose risolvono problemi simili con

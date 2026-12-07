@@ -14,7 +14,7 @@ chi vuole solo l'Emacs prende l'intonaco.
 
 ## Il libricino
 
-Chi apre Emacs per la prima volta trova in [`libro/`](libro/README.org) *Sotto l'intonaco*: nove
+Chi apre Emacs per la prima volta trova in [`libro/`](libro/README.org) *Sotto l'intonaco*: dieci
 capitoli brevi, in Org, sul modello di Emacs (il ciclo dei comandi, i buffer e le finestre, le
 tabelle dei tasti, i modi, le domande che Emacs sa rispondere su sé stesso) e un programma per il
 primo mese. Non è un elenco di tasti: è ciò da cui i tasti si ricavano. Si legge dentro Emacs, dove

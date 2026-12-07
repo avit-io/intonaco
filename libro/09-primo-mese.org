@@ -145,4 +145,6 @@ chiedersi «in che modo sono? quale comando era? che cosa c'è in quella
 variabile?», e si sa con quale tasto chiederlo. Quel giorno il modello
 c'è, e il resto è solo esercizio.
 
+→ [[file:10-parti-buone.org][10. Emacs Lisp, le parti buone]], per quando si comincia a scrivere
+
 ← [[file:README.org][Torna all'indice]]

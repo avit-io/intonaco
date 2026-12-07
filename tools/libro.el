@@ -18,6 +18,7 @@
 
 (require 'org)
 (require 'ob-emacs-lisp)
+(require 'subr-x)                       ; named-let
 
 (defconst intonaco-libro-dir
   (expand-file-name "../libro/" (file-name-directory (or load-file-name buffer-file-name)))
@@ -55,19 +56,20 @@
 (defun intonaco-libro--first-difference (file)
   "Nil if the answers written in FILE are what Emacs answers now.
 Otherwise a string: the first line that differs, as written and as evaluated."
-  (let ((written (split-string (with-temp-buffer (insert-file-contents file) (buffer-string)) "\n"))
-        (now (split-string (intonaco-libro--evaluated file) "\n"))
-        (line 1))
-    (while (and written now (string= (car written) (car now)))
-      (setq written (cdr written) now (cdr now) line (1+ line)))
-    (when (or written now)
-      (format "%s:%d\n  written: %s\n  now:     %s"
-              (file-name-nondirectory file) line (car written) (car now)))))
+  (named-let next ((written (split-string (with-temp-buffer (insert-file-contents file) (buffer-string))
+                                         "\n"))
+                   (now (split-string (intonaco-libro--evaluated file) "\n"))
+                   (line 1))
+    (cond ((and (null written) (null now)) nil)
+          ((and written now (string= (car written) (car now)))
+           (next (cdr written) (cdr now) (1+ line)))
+          (t (format "%s:%d\n  written: %s\n  now:     %s"
+                     (file-name-nondirectory file) line (car written) (car now))))))
 
 (defun intonaco-libro-check ()
   "Exit with an error if some chapter has stale answers (for batch use).
 Prints, for each such chapter, the first line that differs."
-  (let ((stale (delq nil (mapcar #'intonaco-libro--first-difference (intonaco-libro-files)))))
+  (let ((stale (remq nil (mapcar #'intonaco-libro--first-difference (intonaco-libro-files)))))
     (princ (if stale (mapconcat #'identity stale "\n") "the book is current"))
     (terpri)
     (kill-emacs (if stale 1 0))))
