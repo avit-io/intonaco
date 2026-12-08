@@ -12,6 +12,15 @@ volta, sopra i mattoni. [Scalpello](https://github.com/avit-io/scalpello)
 parte da qui e ci aggiunge il suo motore, scritto in [bottega](https://github.com/avit-io/bottega):
 chi vuole solo l'Emacs prende l'intonaco.
 
+## Il libricino
+
+Chi apre Emacs per la prima volta trova in [`libro/`](libro/README.org) *Sotto l'intonaco*: dieci
+capitoli brevi, in Org, sul modello di Emacs (il ciclo dei comandi, i buffer e le finestre, le
+tabelle dei tasti, i modi, le domande che Emacs sa rispondere su sé stesso) e un programma per il
+primo mese. Non è un elenco di tasti: è ciò da cui i tasti si ricavano. Si legge dentro Emacs, dove
+ogni esempio si valuta con `C-c C-c`; le risposte scritte sotto gli esempi le ha calcolate un Emacs
+con Intonaco caricato, e un test controlla che siano ancora quelle.
+
 ## Installarlo con Nix
 
 Serve [Nix](https://nixos.org) con i flake.
@@ -72,11 +81,12 @@ mostra da sé che cosa contiene.
 |---|---|
 | `early-init.el`, `init.el` | l'avvio: che cosa si carica e in che ordine |
 | `lisp/` | la configurazione (`base`, `look`, `search`, `code`, `keys`) e le librerie di casa (`ocra`, `tmux`, `bench`) |
-| `test/` | i test delle librerie di casa, e l'avvio intero da solo |
+| `test/` | i test delle librerie di casa, l'avvio intero da solo, gli esempi del libro |
+| `libro/` | il libricino, in Org (`make libro` ricalcola le risposte degli esempi) |
 | `cmd/intonaco-sessionizer/` | il sessionizer, in Go |
 | `tmux/` | il frammento di configurazione per tmux |
 | `nix/`, `flake.nix` | il pacchetto, l'overlay, il modulo per home-manager, i controlli |
-| `tools/` | il logo, disegnato a puntini (`make logo`), come quelli di bottega e di Scalpello |
+| `tools/` | il logo, disegnato a puntini (`make logo`), come quelli di bottega e di Scalpello; gli esempi del libro, valutati |
 
 ## Costruirci sopra
 

@@ -1,0 +1,223 @@
+#+title: 8. Intonaco, sul modello
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Il README dice /che cosa/ fa Intonaco e con quali tasti. Questo capitolo
+dice /come/ lo fa, con le idee dei capitoli prima. Non per curiosità:
+chi sa come una cosa è fatta sa anche che cosa aspettarsene quando non
+va, e dove mettere le mani per cambiarla.
+
+* Un progetto, una sessione, un Emacs
+
+La forma di tutto viene da Primeagen: un progetto per sessione di tmux.
+Il sessionizer (=prefix f= in tmux, =C-z f= in Emacs) sceglie una cartella
+con fzf e porta il terminale nella sua sessione, creandola se non c'è,
+con due finestre: =editor= e =shell=.
+
+Nella finestra =editor= gira =emacsclient=, collegato a un daemon che ha
+il nome della sessione (capitolo 3). Le conseguenze si ricavano:
+
+- ogni progetto ha il suo processo Emacs, con i suoi buffer, come ogni
+  progetto in Neovim ha il suo =nvim=; i buffer di un progetto non si
+  mescolano con quelli di un altro;
+- chiudere la finestra =editor= chiude il frame, non il daemon: si
+  riapre e i buffer sono lì;
+- per passare a un altro progetto non si cambia niente in Emacs: si
+  cambia sessione di tmux. Per questo, dentro Emacs, i comandi del
+  progetto non chiedono mai /quale/ progetto: è quello della sessione.
+
+Un daemon sa come si chiama; in questa pagina, valutata in un Emacs
+qualsiasi, non è un daemon:
+
+#+begin_src emacs-lisp
+(daemonp)
+#+end_src
+
+#+RESULTS:
+: nil
+
+In una sessione del sessionizer la risposta è il nome della sessione, ed
+è così che =lisp/intonaco-tmux.el= sa a quale sessione appartiene.
+
+* C-z: una tabella di tabelle
+
+Tutti i tasti di Intonaco stanno in =lisp/intonaco-keys.el=, l'unico file
+che tocca la tabella globale. Ci mette un solo tasto, =C-z=, che porta a
+una tabella; dentro, =p= e =l= portano ad altre due:
+
+#+begin_src emacs-lisp :results value table
+(let (rows)
+  (map-keymap (lambda (event binding)
+                (push (list (concat "C-z " (key-description (vector event)))
+                            (if (keymapp binding) "→ una tabella" binding))
+                      rows))
+              intonaco-leader-map)
+  (cons '("tasto" "comando") (cons 'hline (sort rows (lambda (a b) (string< (car a) (car b))))))))
+#+end_src
+
+#+RESULTS:
+| tasto | comando                   |
+|-------+---------------------------|
+| C-z R | recompile                 |
+| C-z b | consult-buffer            |
+| C-z f | intonaco-tmux-sessionizer |
+| C-z g | magit-status              |
+| C-z l | → una tabella             |
+| C-z o | intonaco-ocra-toggle      |
+| C-z p | → una tabella             |
+| C-z q | intonaco-bench-notebook   |
+| C-z r | intonaco-bench-recipe     |
+| C-z s | intonaco-tmux-send        |
+| C-z t | intonaco-tmux-window      |
+| C-z u | vundo                     |
+
+=C-z= normalmente sospende Emacs, cosa che dentro tmux non serve a
+niente; ed è uno dei pochi tasti comodi che arrivano intatti in ogni
+terminale. Le lettere seguono, dove si può, i tasti di Primeagen
+(=<leader>pf= diventa =C-z p f=), e la tabella si guarda premendo =C-z= e
+aspettando. Chi costruisce sopra Intonaco aggiunge i suoi tasti a questa
+tabella, con =keymap-set=, come nel capitolo 7.
+
+Due comandi usano l'argomento del capitolo 2: =C-z t= apre una finestra
+di tmux nella radice del progetto, e =C-u C-z t= prima chiede quale
+comando farci girare; =C-z s= manda la riga (o la regione) al pannello
+di tmux, e =C-u C-z s= chiede a quale.
+
+* Le domande nel minibuffer: una funzione per tutte
+
+In Neovim c'è Telescope: un programma a sé, in cui i plugin entrano
+uno per uno. Emacs ha un'altra idea. Ogni comando che deve chiedere di
+scegliere fra molte cose (=M-x=, =C-x C-f=, =C-x b=, le ricette di
+Intonaco) chiama la stessa funzione, =completing-read=. Basta cambiare
+come quella funzione si mostra e come confronta, e cambiano tutti i
+comandi insieme, anche quelli scritti da altri, anche quelli che
+verranno.
+
+#+begin_src emacs-lisp
+completing-read-function
+#+end_src
+
+#+RESULTS:
+: completing-read-default
+
+È quello che fanno i quattro pacchetti di =lisp/intonaco-search.el=, ognuno
+una cosa sola: /vertico/ mostra le scelte in una lista verticale;
+/orderless/ le confronta per pezzi di parola in qualunque ordine;
+/marginalia/ scrive accanto a ciascuna una nota (la documentazione di un
+comando, la dimensione di un file); /consult/ aggiunge comandi nuovi che
+usano la stessa domanda (cercare con ripgrep, scegliere un buffer). Si
+possono togliere uno per uno, e Emacs continua a funzionare: è
+=completing-read= di sempre, con un vestito diverso.
+
+* Il progetto
+
+Il progetto è quello di =project.el=, che è dentro Emacs: la cartella del
+repository git in cui sta il file. =C-z p f= cerca un file del progetto,
+=C-z p s= cerca un testo in tutti i file (ripgrep, con i risultati che si
+restringono mentre si scrive), =C-z p v= apre la cartella del file in
+/dired/, che è un buffer in cui le righe sono file: lì =RET= apre, =d=
+segna da cancellare, =R= rinomina. Come sempre, =C-h m= in un buffer di
+dired dice tutto il resto.
+
+* I linguaggi
+
+Tre livelli, dal più semplice:
+
+- il /modo principale/ (capitolo 5) del linguaggio: colori, rientri,
+  tasti. Per molti linguaggi è un modo /tree-sitter/ (=go-ts-mode=,
+  =gleam-ts-mode=), che capisce la struttura del codice con un vero
+  analizzatore invece che con le espressioni regolari;
+- /eglot/, il client LSP che è dentro Emacs: un modo secondario che si
+  accende con l'hook del modo principale (=:hook= in =lisp/intonaco-code.el=)
+  e parla con il server del linguaggio. I suoi tasti sono sotto
+  =C-z l=; l'andare alla definizione è quello di Emacs, =M-.=, e il
+  ritorno è =M-,=;
+- /envrc/: ogni buffer vede le variabili d'ambiente del /suo/ progetto,
+  lette da direnv, come le vedrebbe =nix develop=. È il meccanismo delle
+  variabili locali del capitolo 5 applicato all'ambiente: la variabile
+  =process-environment=, che dice ai programmi lanciati da Emacs quali
+  variabili d'ambiente avere, diventa locale al buffer. Così il server
+  del linguaggio, il compilatore, il prompt di Racket sono quelli del
+  =flake.nix= del progetto, anche con due progetti aperti.
+
+Racket ha un posto suo, perché è la lingua di garzoncello: /racket-mode/
+porta un prompt vero e =racket-xp-mode=, che controlla il file mentre si
+scrive.
+
+* Il banco: le ricette e il quaderno
+
+=lisp/intonaco-bench.el= riconosce in quale progetto ci si trova
+guardando se esiste un file che solo quel progetto ha. Questo libro sta
+nel repository di Intonaco, e il banco lo riconosce:
+
+#+begin_src emacs-lisp
+(let ((entry (intonaco-bench--recognize (expand-file-name "..") intonaco-bench-workshops)))
+  (list (car entry)
+        (mapcar #'car (plist-get (cdr entry) :recipes))))
+#+end_src
+
+#+RESULTS:
+: (intonaco ("test" "redraw the logo" "check from scratch"))
+
+=C-z r= offre le ricette del progetto (con la solita domanda nel
+minibuffer) e le fa partire in un buffer di compilazione, dove =M-g n= e
+=M-g p= saltano da un errore all'altro: la famiglia =M-g=, «andare a», del
+capitolo 4. =C-z q= apre il quaderno del progetto: un file fuori dal
+repository, dove scrivere gli esempi invece di leggerli soltanto.
+
+L'elenco dei progetti e delle loro ricette è una variabile dichiarata
+con =defcustom=: aggiungere un progetto vuol dire aggiungere una voce, da
+=M-x customize-variable RET intonaco-bench-workshops=, senza scrivere
+codice.
+
+* Copiare dal terminale: una variabile che contiene una funzione
+
+Emacs nel terminale, dentro tmux, magari via ssh, non può parlare con
+gli appunti del sistema. Ma il terminale sì, con una sequenza speciale
+(OSC 52). Intonaco la usa così: Emacs, ogni volta che qualcosa entra
+nel kill ring, chiama la funzione che sta nella variabile
+=interprogram-cut-function=. Il modo secondario
+=intonaco-tmux-clipboard-mode=, quando si accende, mette lì la sua; quando
+si spegne, rimette quella di prima.
+
+#+begin_src emacs-lisp
+(list intonaco-tmux-clipboard-mode interprogram-cut-function)
+#+end_src
+
+#+RESULTS:
+: (t intonaco-tmux-copy)
+
+È un piccolo esempio di un'abitudine di Emacs: molti comportamenti non
+sono scritti nel codice dei comandi, ma in variabili che contengono
+funzioni, e cambiarli vuol dire mettere un'altra funzione nella
+variabile.
+
+* Lo stato e la configurazione
+
+La configurazione può essere in sola lettura (con Nix sta nello store).
+Tutto ciò che Emacs scrive mentre lo si usa (la storia del minibuffer, i
+file aperti di recente, le copie di sicurezza, =custom.el=, i quaderni)
+va invece nella cartella dello stato:
+
+#+begin_src emacs-lisp
+(file-name-nondirectory (directory-file-name intonaco-state-dir))
+#+end_src
+
+#+RESULTS:
+: "intonaco"
+
+che è =$XDG_STATE_HOME/intonaco=, cioè di solito
+=~/.local/state/intonaco=. Cancellarla riporta Emacs com'era appena
+installato, senza toccare la configurazione.
+
+* Che cosa portarsi via
+
+- Un progetto è una sessione di tmux con il suo daemon: i progetti si
+  cambiano in tmux, non in Emacs.
+- =C-z= è una tabella di tabelle, in un file solo.
+- Tutte le domande passano da =completing-read=: migliorarla migliora
+  tutto.
+- Modo principale, eglot, envrc: tre livelli, l'ultimo fatto di
+  variabili locali.
+- La configurazione si legge, lo stato si scrive, in due posti diversi.
+
+→ [[file:09-primo-mese.org][9. Il primo mese]]

@@ -12,6 +12,7 @@
 (require 'intonaco-tmux)
 (require 'intonaco-ocra)
 (require 'intonaco-bench)
+(load (expand-file-name "../tools/good-parts.el" (file-name-directory (or load-file-name buffer-file-name))) nil t)
 
 (defconst intonaco-test--root
   (expand-file-name ".." (file-name-directory (or load-file-name buffer-file-name)))
@@ -159,6 +160,56 @@ It needs the packages: the check of the flake runs it with the Emacs that has th
     (delete-directory state t)
     (should (equal (car out) 0))
     (should (string-suffix-p "(t nil project-find-file)" (string-trim (cadr out))))))
+
+;;;; The good parts
+
+(ert-deftest intonaco-keeps-to-the-good-parts ()
+  "Intonaco is written in the subset of Emacs Lisp of tools/good-parts.el.
+Lexical binding everywhere, no local name assigned again, no destructive
+functions; the reasons are in libro/10-parti-buone.org."
+  (should (equal (intonaco-good-parts-check intonaco-test--root) nil)))
+
+(ert-deftest intonaco-good-parts-sees-the-bad-parts ()
+  "The check finds what it has to find, and only that."
+  (should (equal (intonaco-good-parts-check-form
+                  '(defun squares (xs)
+                     (let ((acc nil))
+                       (dolist (x xs) (push (* x x) acc))
+                       (nreverse acc))))
+                 '("push assigns the local name `acc' again"
+                   "nreverse: destructive: use `reverse'")))
+  ;; A global variable of Emacs may be set: that is configuration.
+  (should (equal (intonaco-good-parts-check-form '(setq fill-column 80)) nil))
+  ;; A name bound inside does not hide one assigned outside it, and quoted data is data.
+  (should (equal (intonaco-good-parts-check-form
+                  '(defun f (n) (let ((m 1)) (setq n m)) '(nconc)))
+                 '("setq assigns the local name `n' again")))
+  (should (equal (intonaco-good-parts-check-form '(mapcar #'nreverse lists))
+                 '("#'nreverse: destructive: use `reverse'"))))
+
+;;;; The book
+
+(ert-deftest intonaco-libro-is-current ()
+  "The answers written in the book (libro/*.org) are what Intonaco answers now.
+The examples are evaluated again in a clean Emacs with the whole configuration
+loaded (tools/libro.el); `make libro' writes them back after a change."
+  (skip-unless (locate-library "vertico"))
+  (let* ((root intonaco-test--root)
+         (state (make-temp-file "state" t))
+         (out (with-temp-buffer
+                (list (call-process (expand-file-name invocation-name invocation-directory) nil t nil
+                                    "--batch" "-Q"
+                                    ;; the book shows the name of this directory: as in real use
+                                    "--eval" (format "(setq intonaco-state-dir %S)"
+                                                     (file-name-as-directory (expand-file-name "intonaco" state)))
+                                    "-l" (expand-file-name "early-init.el" root)
+                                    "-l" (expand-file-name "init.el" root)
+                                    "-l" (expand-file-name "tools/libro.el" root)
+                                    "-f" "intonaco-libro-check")
+                      (buffer-string)))))
+    (delete-directory state t)
+    (should (equal out (list 0 (cadr out))))
+    (should (string-match-p "the book is current" (cadr out)))))
 
 (provide 'intonaco-test)
 ;;; intonaco-test.el ends here

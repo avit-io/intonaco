@@ -14,7 +14,7 @@
 ;; It means that the names introduced by `let' and by parameters hold
 ;; only inside the text that encloses them, as in Racket.  Without that
 ;; line Emacs would use the old rule, dynamic binding.  The same subject
-;; comes back in doc/leggere.scrbl.
+;; comes back in libro/07-leggere.org.
 
 ;;; Code:
 

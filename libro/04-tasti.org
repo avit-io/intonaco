@@ -1,0 +1,179 @@
+#+title: 4. La grammatica dei tasti
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+I tasti di Emacs sembrano una lista di combinazioni casuali. Non lo sono:
+quelli più vecchi seguono una grammatica, e chi la vede ne ricava decine
+senza impararli. Questo capitolo mostra la grammatica, poi spiega come le
+tabelle dei tasti si sovrappongono: è da lì che viene la risposta a «perché
+questo tasto qui fa un'altra cosa?».
+
+* Come si scrivono
+
+=C-x= vuol dire tenere premuto Control e premere =x=. =M-x= vuol dire
+Meta, che oggi è Alt; se Alt non arriva (certi terminali), si preme e si
+lascia =ESC= e poi la lettera, ed è lo stesso tasto. =C-M-f= sono Control
+e Alt insieme, con la =f=. =C-x C-f= sono due pressioni di fila; =C-x 4 f=
+sono tre. =SPC=, =RET=, =TAB=, =DEL= sono spazio, invio, tab e il tasto
+che cancella indietro.
+
+Questa scrittura è la stessa che Emacs usa nelle risposte e che accetta
+nel Lisp:
+
+#+begin_src emacs-lisp
+(list (key-description (kbd "C-x C-f"))
+      (key-description (kbd "ESC f"))
+      (key-description (kbd "C-M-f")))
+#+end_src
+
+#+RESULTS:
+: ("C-x C-f" "M-f" "C-M-f")
+
+=ESC f= e =M-f= sono davvero lo stesso tasto: Emacs li conserva allo
+stesso posto.
+
+* Il modificatore dice quanto, la lettera dice che cosa
+
+Ecco la grammatica. La lettera è il verbo (=f= avanti, /forward/; =b=
+indietro, /backward/; =k= taglia, /kill/; =t= scambia, /transpose/...); il
+modificatore è la grandezza del pezzo su cui il verbo lavora:
+
+| =C-= | il pezzo piccolo: il carattere, la riga                              |
+| =M-= | il pezzo del linguaggio umano: la parola, la frase                   |
+| =C-M-= | il pezzo del linguaggio di programmazione: l'espressione, la definizione |
+
+E lo si può verificare: ecco la tabella globale, interrogata lettera per
+lettera.
+
+#+begin_src emacs-lisp :results value table
+(cons '("lettera" "C-" "M-" "C-M-")
+      (cons 'hline
+            (mapcar (lambda (letter)
+                      (cons letter
+                            (mapcar (lambda (mod)
+                                      (let ((c (lookup-key global-map (kbd (concat mod letter)))))
+                                        (if (symbolp c) (or c "") "…")))
+                                    '("C-" "M-" "C-M-"))))
+                    '("f" "b" "a" "e" "k" "d" "t" "n" "p"))))
+#+end_src
+
+#+RESULTS:
+| lettera | C-                     | M-                | C-M-               |
+|---------+------------------------+-------------------+--------------------|
+| f       | forward-char           | forward-word      | forward-sexp       |
+| b       | backward-char          | backward-word     | backward-sexp      |
+| a       | move-beginning-of-line | backward-sentence | beginning-of-defun |
+| e       | move-end-of-line       | forward-sentence  | end-of-defun       |
+| k       | kill-line              | kill-sentence     | kill-sexp          |
+| d       | delete-char            | kill-word         | down-list          |
+| t       | transpose-chars        | transpose-words   | transpose-sexps    |
+| n       | next-line              |                   | forward-list       |
+| p       | previous-line          |                   | backward-list      |
+
+Si legge per colonne e per righe. Per righe: =f= va sempre avanti, di un
+carattere, di una parola, di un'espressione. =k= taglia sempre fino a
+una fine: della riga, della frase, dell'espressione. =a= ed =e= vanno
+all'inizio e alla fine: della riga, della frase, della definizione. Per
+colonne: =M-= lavora sempre con le parole e le frasi, =C-M-= sempre con
+la struttura del codice.
+
+Le caselle vuote sono vuote davvero: non tutte le combinazioni sono
+state riempite, e la grammatica non è una legge, è un'abitudine di chi ha
+scritto Emacs. Ma è un'abitudine forte. Davanti a =C-M-k= che non si è
+mai premuto, chi conosce =C-k= e =M-k= può indovinare: taglia
+un'espressione intera. E poi verificarlo con =C-h k C-M-k=.
+
+Chi viene da Vim ha una grammatica simile in testa: operatore e
+movimento, =dw=, =d$=, =ci(=. Quella di Emacs è più povera di
+combinazioni ma non ha bisogno di modi: si scrive e ci si muove con le
+stesse dita.
+
+* Le famiglie: i prefissi
+
+L'altra metà della grammatica sono i prefissi. Ogni prefisso è una
+tabella (capitolo 2), e le tabelle sono raggruppate per argomento:
+
+| =C-x=   | le cose di Emacs in generale: file, buffer, finestre, uscire          |
+| =C-x 4= | come =C-x=, ma nell'/altra/ finestra (=C-x 4 f= apre un file di fianco) |
+| =C-x p= | il progetto: trovare un file, cercare, compilare                      |
+| =C-h=   | le domande (capitolo 6)                                               |
+| =C-c=   | il modo del buffer (=C-c C-c=, =C-c C-k=...); e, con una lettera semplice, l'utente |
+| =C-z=   | in Intonaco: le sue cose (capitolo 8)                                 |
+| =M-g=   | andare a: una riga (=M-g g=), l'errore dopo (=M-g n=)                  |
+| =M-s=   | cercare in altri modi                                                 |
+
+Conoscere le famiglie vale più che conoscere i tasti: per una cosa che
+riguarda le finestre si guarda sotto =C-x=; per una cosa del linguaggio
+in cui si scrive, sotto =C-c=. E per guardare basta premere il prefisso
+e aspettare: in Intonaco, dopo mezzo secondo compare l'elenco di ciò che
+contiene (/which-key/). Oppure prefisso e =C-h=, che mostra l'elenco
+subito, e che funziona anche in un Emacs senza Intonaco.
+
+* Le tabelle si sovrappongono
+
+Ora la cosa più importante del capitolo. Quando si preme un tasto, Emacs
+non lo cerca in una tabella sola: lo cerca in una pila di tabelle, in
+ordine, e la prima che lo conosce vince.
+
+#+begin_example
+   1. le tabelle dei modi secondari accesi  (eglot, flymake, ...)
+   2. la tabella del modo principale        (org-mode, racket-mode, ...)
+   3. la tabella globale                    (uguale dappertutto)
+#+end_example
+
+La tabella globale è quella degli esempi sopra. Ma questo capitolo, in
+Emacs, è in un buffer in =org-mode=, che ha la sua tabella, e la sua
+tabella sta /sopra/ quella globale:
+
+#+begin_src emacs-lisp
+(list (eq (current-local-map) org-mode-map)
+      (key-binding (kbd "C-c C-c"))
+      (key-binding (kbd "C-k"))
+      (lookup-key global-map (kbd "C-k")))
+#+end_src
+
+#+RESULTS:
+: (t org-ctrl-c-ctrl-c org-kill-line kill-line)
+
+=C-c C-c= qui valuta gli esempi; in un file di Racket esegue il
+programma; in un messaggio di posta lo spedisce. Non sono tre
+tasti diversi da ricordare: è un tasto solo, =C-c C-c=, che per
+convenzione vuol dire «fai la cosa principale di questo modo», e ogni
+modo lo riempie a modo suo. E =C-k=: nella tabella globale è =kill-line=,
+qui Org lo sostituisce con una versione sua, che sa rispettare i titoli
+e le sezioni chiuse. Lo stesso verbo, adattato al testo.
+
+In un buffer qualsiasi, senza modo, =C-c C-c= non è niente:
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (fundamental-mode)
+  (key-binding (kbd "C-c C-c")))
+#+end_src
+
+#+RESULTS:
+: nil
+
+Questa è la ragione per cui in Emacs non ha senso chiedere «che cosa fa
+=C-c C-c=?» in assoluto. La domanda giusta è «che cosa fa qui?», e
+=C-h k= la fa proprio così: nel buffer in cui ci si trova, con le tabelle
+attive in quel momento.
+
+* Perché non serve impararli tutti
+
+Mettendo insieme i pezzi: i tasti di movimento e di modifica seguono la
+grammatica; gli altri stanno in famiglie che si possono aprire e
+guardare; e quelli dei modi cambiano da un buffer all'altro, ma il
+prefisso =C-c= dice dove cercarli. Restano da ricordare davvero solo
+quelli che si usano tutti i giorni, e quelli si ricordano da soli.
+
+* Che cosa portarsi via
+
+- Il modificatore è la grandezza (=C-= carattere, =M-= parola, =C-M-=
+  espressione), la lettera è il verbo.
+- I prefissi sono famiglie: =C-x= Emacs, =C-c= il modo, =C-h= le domande,
+  =C-z= Intonaco. Prefisso e attesa, o prefisso e =C-h=, mostrano la
+  famiglia.
+- Le tabelle sono una pila: modi secondari, modo principale, globale. La
+  prima che conosce il tasto vince.
+
+→ [[file:05-modi.org][5. I modi]]

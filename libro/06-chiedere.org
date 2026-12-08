@@ -1,0 +1,162 @@
+#+title: 6. Chiedere
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Emacs si definisce /self-documenting/: si documenta da sé. Non vuol dire
+che abbia un buon manuale (lo ha, ed è lungo); vuol dire che la
+documentazione sta /attaccata alle cose/. La spiegazione di una funzione è
+dentro la funzione; il tasto che la chiama è nella tabella che si
+interroga; il file in cui è scritta, Emacs lo sa perché l'ha caricato
+lui. Quando si chiede, la risposta non viene da una pagina scritta a
+parte, che può essere vecchia: viene dal programma che sta girando, che
+non può sbagliarsi su sé stesso.
+
+Per questo il capitolo più utile di questo libro è il più corto da
+ricordare.
+
+* Le domande
+
+Stanno tutte sotto =C-h=, che è un prefisso come gli altri (capitolo 4):
+
+#+begin_src emacs-lisp :results value table
+(cons '("C-h ..." "comando")
+      (cons 'hline
+            (mapcar (lambda (k) (list k (lookup-key help-map (kbd k))))
+                    '("k" "f" "v" "o" "m" "b" "w" "x" "a" "l" "i" "r" "t"))))
+#+end_src
+
+#+RESULTS:
+| C-h ... | comando            |
+|---------+--------------------|
+| k       | describe-key       |
+| f       | describe-function  |
+| v       | describe-variable  |
+| o       | describe-symbol    |
+| m       | describe-mode      |
+| b       | describe-bindings  |
+| w       | where-is           |
+| x       | describe-command   |
+| a       | apropos-command    |
+| l       | view-lossage       |
+| i       | info               |
+| r       | info-emacs-manual  |
+| t       | help-with-tutorial |
+
+Non serve impararle tutte oggi. Bastano queste, ciascuna con la domanda
+che fa:
+
+| =C-h k= | che cosa fa /questo tasto/, qui?               | quando un tasto ha fatto qualcosa di inatteso      |
+| =C-h f= | che cosa fa /questa funzione/?                 | quando si legge un nome in un file o in un messaggio |
+| =C-h v= | che valore ha /questa variabile/, e chi l'ha messo? | quando un comportamento dipende da un'impostazione |
+| =C-h o= | che cos'è /questo nome/? (funzione, variabile, colore...) | quando non si sa nemmeno che cosa sia          |
+| =C-h m= | in che /modo/ sono, e con quali tasti?         | appena si apre un tipo di buffer nuovo             |
+| =C-h l= | che cosa ho /appena fatto/?                     | quando è successo qualcosa e non si sa che cosa    |
+| =C-h w= | /dove/ sta questo comando?                      | quando si usa =M-x= per una cosa che si fa spesso   |
+
+Dopo =C-h f=, =C-h v=, =C-h o= Emacs chiede il nome nel minibuffer, e
+propone quello che sta sotto il cursore: per sapere che cosa fa un nome
+che si sta leggendo, ci si mette sopra e si preme =C-h o RET=.
+
+* Che cosa c'è in una risposta
+
+Si provi =C-h f intonaco-state RET=. La risposta è un buffer, e dice, in
+quest'ordine: in quale file è definita la funzione (con un link: =RET= ci
+porta sul codice), quali argomenti prende, con quale tasto la si chiama
+se ne ha uno, e la sua documentazione. Quella documentazione è la
+stringa scritta sotto la =defun=, nel file:
+
+#+begin_src emacs-lisp
+(list (documentation 'intonaco-state)
+      (file-name-nondirectory (symbol-file 'intonaco-state)))
+#+end_src
+
+#+RESULTS:
+: ("Path of NAME inside `intonaco-state-dir'." "intonaco-base.el")
+
+Il link al codice è la parte che conta di più. Leggere il codice di un
+comando che si usa è il modo più rapido per capirlo davvero, e Emacs ci
+porta lì con un tasto. All'inizio il codice sembrerà difficile; il
+capitolo 7 spiega come leggerlo.
+
+* Dal comando al tasto, e ritorno
+
+Le due domande del capitolo 1, ora con il loro tasto. Dal tasto al
+comando, =C-h k=; dal comando ai tasti, =C-h w=. Le stesse risposte,
+nel Lisp:
+
+#+begin_src emacs-lisp
+(list (key-binding (kbd "C-z p f"))
+      (seq-remove (lambda (s) (string-prefix-p "<menu-bar>" s))
+                  (mapcar #'key-description (where-is-internal 'project-find-file))))
+#+end_src
+
+#+RESULTS:
+: (project-find-file ("C-x p f" "C-z p f"))
+
+=project-find-file= ha due tasti: =C-x p f=, che è di Emacs, e =C-z p f=,
+che è di Intonaco. Intonaco aggiunge, non toglie: chi trova in giro una
+spiegazione con i tasti di Emacs, li trova tutti al loro posto.
+
+C'è anche un aiuto che arriva senza chiederlo: quando si chiama per nome
+con =M-x= un comando che ha un tasto, Emacs lo dice nella riga in fondo
+(«puoi chiamarlo con...»). È il modo naturale in cui i tasti utili
+passano nelle dita: prima per nome, poi, dopo averlo visto dire tre
+volte, con il tasto.
+
+* Quando non si sa il nome
+
+Le domande sopra partono da un nome o da un tasto. Quando non si ha né
+l'uno né l'altro, ma si sa che cosa si vuole fare, ci sono tre strade, in
+ordine di fatica.
+
+*M-x e un pezzo di parola.* I nomi dei comandi sono frasi inglesi con i
+trattini: =kill-buffer=, =find-file=, =rename-visited-file=,
+=delete-trailing-whitespace=. In Intonaco il completamento accetta pezzi
+di parole in qualunque ordine, e mostra accanto a ogni comando la prima
+riga della sua documentazione: per «rinominare il file», =M-x= e poi
+=renam file= mostra =rename-file= e =rename-visited-file=, ciascuno con la
+sua descrizione accanto, e si sceglie leggendo. È il modo più veloce, e
+il più usato.
+
+*C-h a* (/apropos/): elenca i comandi il cui nome contiene una parola,
+con la loro descrizione. Più lento ma più completo.
+
+*Il manuale.* =C-h r= apre il manuale di Emacs, =C-h i= tutti i manuali
+installati, fra cui /An Introduction to Programming in Emacs Lisp/. Sono
+libri veri, navigabili con i tasti (=n= avanti, =p= indietro, =u= su,
+=RET= su un link, =l= torna dov'eri), e il manuale di Emacs è scritto per
+essere letto, non solo consultato. Il capitolo 9 dice quando.
+
+* Il ciclo dell'imparare
+
+Messo tutto insieme, ecco come si impara Emacs senza scimmiottare:
+
+#+begin_example
+ voglio fare X
+   └─▶ M-x e un pezzo del nome ─▶ trovato ─▶ lo uso per nome
+                                               │
+                                               ▼
+                       Emacs mi dice il tasto, o lo chiedo con C-h w
+                                               │
+                                               ▼
+              la terza volta che mi serve, lo uso con il tasto
+
+ è successo qualcosa che non capisco
+   └─▶ C-h l (che tasto ho premuto?) ─▶ C-h k su quel tasto
+         ─▶ leggo la documentazione ─▶ se serve, il codice
+#+end_example
+
+Non c'è niente da imparare a memoria qui dentro, tranne =M-x=, =C-h= e le
+lettere delle domande. E le domande le fanno anche i più esperti, tutti
+i giorni: non sono le rotelle della bicicletta, sono la bicicletta.
+
+* Che cosa portarsi via
+
+- La documentazione è attaccata alle cose, e la risposta viene dal
+  programma che gira.
+- =C-h k=, =C-h f=, =C-h v=, =C-h o=, =C-h m=, =C-h l=, =C-h w=: sette
+  domande, le uniche da imparare a memoria.
+- Dalla risposta si va al codice con un tasto.
+- Quando non si sa il nome: =M-x= e un pezzo, poi =C-h a=, poi il
+  manuale.
+
+→ [[file:07-leggere.org][7. Leggere e cambiare]]

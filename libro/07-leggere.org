@@ -1,0 +1,249 @@
+#+title: 7. Leggere e cambiare
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Nel capitolo 2 Emacs era un interprete Lisp con un editor intorno. La
+conseguenza pratica è questa: la configurazione non è un file di
+impostazioni che Emacs legge. È un programma, che Emacs esegue
+all'avvio, nello stesso interprete in cui poi girano i comandi. E un
+programma che gira si può cambiare mentre gira.
+
+Questo capitolo dà quel tanto di Emacs Lisp che serve per leggere i file
+di Intonaco e cambiarne un pezzo. Chi conosce Racket, o un altro Lisp,
+leggerà al primo sguardo; chi no, ha bisogno di una regola sola.
+
+* La regola: tutto è un'espressione
+
+Fra parentesi, la prima cosa è la funzione, le altre sono gli argomenti;
+gli argomenti si valutano prima. Non c'è altro.
+
+#+begin_src emacs-lisp
+(list (+ 1 2)
+      (concat "into" "naco")
+      (upcase (concat "cal" "ce")))
+#+end_src
+
+#+RESULTS:
+: (3 "intonaco" "CALCE")
+
+Le eccezioni sono poche e hanno un nome: le /forme speciali/ e le
+/macro/, che decidono loro come valutare i propri pezzi (=if= non valuta
+entrambi i rami; =setq= non valuta il nome che assegna). Le si riconosce
+dal nome, e =C-h f= lo dice.
+
+Tre cose da sapere per leggere:
+
+- l'apostrofo, ='nome=, vuol dire «questo nome, non il suo valore»:
+  =(require 'intonaco-base)= passa il /nome/ del modulo;
+- =nil= è il falso e la lista vuota; =t= è il vero; ogni altra cosa conta
+  come vera;
+- =#'nome= si legge «la funzione che si chiama nome»: si usa quando una
+  funzione si passa a un'altra, come negli hook.
+
+* Valutare: C-x C-e e i suoi parenti
+
+In qualunque buffer, con il cursore subito dopo una parentesi chiusa,
+=C-x C-e= valuta l'espressione che finisce lì e scrive il risultato in
+fondo. È il gesto più importante di questo capitolo: si legge un
+pezzo di codice di Intonaco, ci si mette dopo, =C-x C-e=, e si vede che
+cosa vale /adesso/, in questo Emacs.
+
+| =C-x C-e=  | valuta l'espressione prima del cursore                      |
+| =C-M-x=    | valuta la definizione in cui sta il cursore (rifà una =defun=) |
+| =M-:=      | chiede un'espressione nel minibuffer e la valuta            |
+| =M-x ielm= | un prompt di Emacs Lisp, come quello di Racket              |
+| =*scratch*= | un buffer per provare, dove =C-j= valuta e scrive il risultato sotto |
+
+=C-c C-c= negli esempi di questo libro è la stessa cosa, in un vestito
+di Org.
+
+* Le variabili: setq e i suoi fratelli
+
+#+begin_src emacs-lisp
+(progn
+  (defvar intonaco-libro-prova 1 "Una variabile per provare.")
+  (setq intonaco-libro-prova (+ intonaco-libro-prova 1))
+  intonaco-libro-prova)
+#+end_src
+
+#+RESULTS:
+: 2
+
+=defvar= dichiara una variabile, con la sua documentazione (quella che
+=C-h v= mostra), e non la cambia se esiste già. =setq= assegna. Poi ci
+sono i due fratelli del capitolo 5: =setq-default= cambia il valore di
+tutti i buffer, =setq-local= quello del buffer in cui si è. Quando in
+=lisp/intonaco-base.el= si legge =(setq-default indent-tabs-mode nil)=,
+si sa già che cosa vuol dire e perché non c'è un =setq=.
+
+* Le funzioni, e quando diventano comandi
+
+#+begin_src emacs-lisp
+(progn
+  (defun intonaco-libro-saluta (chi)
+    "Saluta CHI nella riga in fondo."
+    (interactive "sChi saluto? ")
+    (message "Buongiorno, %s" chi))
+  (list (commandp 'intonaco-libro-saluta)
+        (intonaco-libro-saluta "garzone")))
+#+end_src
+
+#+RESULTS:
+: (t "Buongiorno, garzone")
+
+=defun= definisce: il nome, gli argomenti, la documentazione, il corpo.
+L'=interactive= la rende un comando (capitolo 2): la stringa ="s..."= dice
+«chiedi una stringa con questa domanda». Dopo averla valutata,
+=M-x intonaco-libro-saluta= esiste davvero, in questo Emacs, e =C-h f= ne
+mostra la documentazione.
+
+E un comando si può legare a un tasto. La tabella di Intonaco è una
+variabile come le altre:
+
+#+begin_src emacs-lisp
+(progn
+  (keymap-set intonaco-leader-map "h" #'intonaco-libro-saluta)
+  (key-binding (kbd "C-z h")))
+#+end_src
+
+#+RESULTS:
+: intonaco-libro-saluta
+
+Valutato in Emacs, da questo momento =C-z h= chiede chi salutare. Non
+c'è stato bisogno di ricaricare niente: la tabella è cambiata, e il
+ciclo del capitolo 2, al prossimo tasto, la legge così com'è.
+
+Disfare è altrettanto semplice: si toglie il tasto dalla tabella, e
+=C-z h= torna a non essere niente.
+
+#+begin_src emacs-lisp
+(progn
+  (keymap-unset intonaco-leader-map "h" t)
+  (key-binding (kbd "C-z h")))
+#+end_src
+
+#+RESULTS:
+: nil
+
+* Due modi di cercare un nome
+
+Una cosa di Emacs Lisp che Racket non ha, e che nei file di Intonaco si
+incontra. Quando una funzione usa un nome che non è suo, dove lo cerca?
+
+Per i nomi introdotti da =let= e dai parametri, nel testo che li
+racchiude: è la regola /lessicale/, la stessa di Racket. La attiva la
+prima riga di ogni file, =lexical-binding: t=. Con questa regola una
+funzione si porta dietro le variabili che vedeva quando è nata:
+
+#+begin_src emacs-lisp
+(let* ((n 0)
+       (conta (lambda () (setq n (1+ n)))))
+  (funcall conta)
+  (funcall conta))
+#+end_src
+
+#+RESULTS:
+: 2
+
+Ma le variabili dichiarate con =defvar= (quelle globali, come
+=fill-column= o =default-directory=) seguono la regola /dinamica/: un
+=let= su di esse cambia il loro valore per tutto il tempo del =let=,
+anche dentro le funzioni chiamate da lì, che sono scritte altrove e non
+sanno niente di quel =let=.
+
+#+begin_src emacs-lisp
+(let ((default-directory "/tmp/"))
+  (expand-file-name "calce.txt"))
+#+end_src
+
+#+RESULTS:
+: "/tmp/calce.txt"
+
+=expand-file-name= non ha ricevuto nessuna cartella, eppure ha usato
+=/tmp/=: ha guardato =default-directory=, che per la durata del =let=
+valeva così. Intonaco lo usa per far partire un comando nella cartella
+del progetto (=lisp/intonaco-bench.el=). È uno strumento potente e un
+po' pericoloso, ed Emacs lo usa dappertutto: molti comandi si comportano
+diversamente a seconda di variabili che qualcuno, più su, ha legato con
+un =let=.
+
+* Leggere Intonaco
+
+L'ordine in cui leggere il repository è l'ordine in cui Emacs lo esegue:
+
+1. =early-init.el=: prima di disegnare qualunque cosa. Toglie le barre,
+   decide dove va lo stato.
+2. =init.el=: non contiene configurazione. Mette =lisp/= fra i posti in
+   cui cercare i moduli (=load-path=) e li carica uno per uno con
+   =require=.
+3. i moduli, nell'ordine di =init.el=: =base= (le abitudini), =look=
+   (l'aspetto), =search= (le domande nel minibuffer), =code= (i
+   linguaggi), e per ultimo =keys=, l'unico che tocca la tabella
+   globale.
+
+#+begin_src emacs-lisp
+(seq-filter (lambda (m) (featurep m))
+            '(intonaco-base intonaco-look intonaco-search intonaco-code
+              intonaco-tmux intonaco-bench intonaco-keys))
+#+end_src
+
+#+RESULTS:
+: (intonaco-base intonaco-look intonaco-search intonaco-code intonaco-tmux intonaco-bench intonaco-keys)
+
+Ogni file comincia con un commento, e il commento ha un paragrafo «For
+beginners» che spiega le idee di Lisp che quel file usa. Il metodo di
+lettura è sempre lo stesso: su ogni nome che non si conosce, =C-h o=; su
+ogni espressione di cui non si capisce il valore, =C-x C-e=. Un file di
+cento righe, letto così, si capisce in mezz'ora, e insegna più di una
+settimana di tasti.
+
+** Come si legge use-package
+
+Quasi tutti i pacchetti si configurano con =use-package=, una macro:
+scrive per noi il codice ripetitivo che installa, carica e configura un
+pacchetto. Le sue parti più frequenti:
+
+| =:init=   | codice da eseguire subito, prima di caricare il pacchetto     |
+| =:config= | codice da eseguire dopo averlo caricato                       |
+| =:custom= | coppie (variabile valore) da impostare                        |
+| =:hook=   | a quali hook agganciare un modo del pacchetto                 |
+| =:mode=   | quali file aprire con un suo modo (va in =auto-mode-alist=)   |
+| =:defer t= | non caricarlo finché non serve                               |
+
+Per vedere che cosa diventa davvero un =use-package=: ci si mette dopo la
+sua parentesi chiusa e =M-x pp-macroexpand-last-sexp=. Una macro è
+soltanto codice che scrive codice, e qui lo si legge per intero.
+
+* Dove mettere le proprie modifiche
+
+Ciò che si valuta a mano vive finché vive il processo: al prossimo avvio
+sparisce. Per tenerlo ci sono due posti.
+
+Il più semplice è =M-x customize= (o =customize-variable=): un'interfaccia
+per cambiare le variabili dichiarate con =defcustom=, con la loro
+documentazione accanto. Intonaco scrive ciò che si salva lì in
+=custom.el=, nella cartella dello stato (=$XDG_STATE_HOME/intonaco=), e
+lo rilegge all'avvio. Il repository non si tocca.
+
+Per tutto il resto (un comando proprio, un tasto in più), il posto è il
+codice. Con Nix la configurazione sta nello store, in sola lettura: si
+cambia il repository, o si costruisce una configurazione propria sopra
+Intonaco, che lo carica prima e aggiunge, come fa Scalpello. Senza Nix,
+il repository è in =~/.config/emacs= e lo si cambia lì. In entrambi i
+casi il flusso è quello di questo capitolo: si scrive, si valuta con
+=C-M-x=, si prova subito; quando funziona, è già nel file.
+
+* Che cosa portarsi via
+
+- La configurazione è un programma che gira; cambiarla è valutare codice
+  nuovo, senza riavviare.
+- =C-x C-e= dopo un'espressione, =C-M-x= in una definizione, =M-:= per
+  una domanda al volo.
+- =defun= più =interactive= fa un comando; =keymap-set= lo lega a un tasto.
+- I nomi di =let= sono lessicali, quelli di =defvar= dinamici: un =let= su
+  una variabile globale vale per tutto ciò che si chiama dentro.
+- Si legge Intonaco nell'ordine in cui gira, con =C-h o= e =C-x C-e=.
+
+Quale parte di Emacs Lisp usare, quando si comincia a scriverne, lo dice
+il capitolo 10.
+
+→ [[file:08-intonaco.org][8. Intonaco, sul modello]]

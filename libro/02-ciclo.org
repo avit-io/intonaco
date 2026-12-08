@@ -1,0 +1,199 @@
+#+title: 2. Un solo ciclo
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Se di questo libro si dovesse tenere una pagina sola, sarebbe questa.
+
+* Emacs è un programma Lisp che aspetta un tasto
+
+Emacs non è un editor scritto in C con un linguaggio di configurazione
+attaccato sopra. È un interprete di Lisp (Emacs Lisp) con, dentro, le
+funzioni per mostrare del testo; quasi tutto ciò che chiamiamo «l'editor»
+è scritto in Lisp e gira in quell'interprete, mentre lo si usa.
+
+E quell'interprete, quando non sta facendo altro, fa sempre la stessa
+cosa, in un ciclo che non si ferma mai:
+
+#+begin_example
+   ┌──────────────────────────────────────────────────────────┐
+   │                                                          │
+   ▼                                                          │
+ 1. legge un tasto                                            │
+   │                                                          │
+ 2. lo cerca nelle tabelle dei tasti attive (le keymap)       │
+   │   ├─ trova un'altra tabella? (un prefisso, come C-x)     │
+   │   │     → legge un altro tasto e cerca lì                │
+   │   └─ trova un comando                                    │
+   │                                                          │
+ 3. chiama il comando: una funzione Lisp, che cambia          │
+   │  lo stato (il testo, il cursore, le finestre...)         │
+   │                                                          │
+ 4. ridisegna lo schermo a partire dallo stato ───────────────┘
+#+end_example
+
+Tutto ciò che si fa in Emacs passa di qui: scrivere una lettera, salvare,
+cercare, aprire magit. Non ci sono eccezioni, e questo è il punto.
+
+* Anche una lettera è un comando
+
+Si potrebbe pensare che scrivere testo sia una cosa a parte, e che i
+comandi siano le combinazioni con Control. Non è così: anche la =a= è un
+tasto che si cerca nella tabella, e la tabella dice che cosa farne.
+
+#+begin_src emacs-lisp
+(list (lookup-key global-map (kbd "a"))
+      (lookup-key global-map (kbd "C-f"))
+      (lookup-key global-map (kbd "C-x C-s")))
+#+end_src
+
+#+RESULTS:
+: (self-insert-command forward-char save-buffer)
+
+=self-insert-command= è il comando che inserisce il tasto che l'ha
+chiamato. È lo stesso per tutte le lettere. (=global-map= è la tabella
+globale, quella che vale ovunque; il capitolo 4 spiega perché conviene
+nominarla.)
+
+Una conseguenza, che si vedrà meglio nei modi: un buffer in cui la =a=
+non scrive, ma fa qualcos'altro (magit, dired), non ha niente di
+speciale. Ha soltanto una tabella in cui la =a= punta a un altro
+comando. Anzi, lo si vede già qui: questo capitolo, in Emacs, è in un
+buffer Org, e Org ha messo nella sua tabella una =a= sua, che scrive come
+l'altra ma sa anche tenere in ordine le tabelle mentre si scrive.
+
+#+begin_src emacs-lisp
+(key-binding (kbd "a"))
+#+end_src
+
+#+RESULTS:
+: org-self-insert-command
+
+Chi viene da Vim può pensarla così: in Vim i tasti sono un linguaggio, e
+il modo (normale, inserimento) dice come leggerlo. In Emacs i tasti sono
+chiavi in una tabella, e il «modo» è soltanto quale tabella è attiva.
+
+* Funzioni e comandi
+
+Ogni comando è una funzione, ma non ogni funzione è un comando. Un
+comando è una funzione che ha dichiarato di poter essere chiamata da una
+persona, con un tasto o per nome; lo dichiara con =interactive=, che dice
+anche come chiedere gli argomenti.
+
+#+begin_src emacs-lisp
+(list (commandp 'forward-char)
+      (commandp 'expand-file-name))
+#+end_src
+
+#+RESULTS:
+: (t nil)
+
+#+begin_src emacs-lisp
+(interactive-form 'forward-char)
+#+end_src
+
+#+RESULTS:
+: (interactive "^p")
+
+="^p"= vuol dire: l'argomento è il numero che la persona ha dato prima
+del tasto (=p=, /prefix/), e se si sta selezionando con Shift premuto,
+estendi la selezione (=^=). Quel numero è il prossimo pezzo del modello.
+
+* L'argomento: C-u
+
+Un comando chiamato da un tasto può ricevere un numero. Lo si dà prima,
+con =C-u=: =C-u 3 C-f= va avanti di tre caratteri, =C-u C-f= di quattro
+(=C-u= da solo vale quattro, e ripetuto sedici). È lo stesso numero che
+la funzione riceve se la si chiama dal Lisp:
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (insert "macinare i colori")
+  (goto-char (point-min))
+  (forward-char 3)
+  (point))
+#+end_src
+
+#+RESULTS:
+: 4
+
+Non bisogna ricordare quali comandi accettano un numero e che cosa ne
+fanno: lo dice la loro documentazione (capitolo 6). Ma sapere che il
+numero esiste, e che arriva sempre allo stesso modo, è ciò che fa
+sembrare logici molti tasti che altrimenti paiono stregonerie: per
+esempio =C-u C-SPC=, che torna indietro sui segni lasciati, è soltanto
+=C-SPC= con un argomento.
+
+* I prefissi sono tabelle
+
+=C-x= da solo non fa niente: aspetta. È perché nella tabella, alla voce
+=C-x=, non c'è un comando ma un'altra tabella.
+
+#+begin_src emacs-lisp
+(list (keymapp (key-binding (kbd "C-x")))
+      (keymapp (key-binding (kbd "C-h")))
+      (keymapp (key-binding (kbd "C-z"))))
+#+end_src
+
+#+RESULTS:
+: (t t t)
+
+Il terzo è il prefisso di Intonaco: =C-z= apre una tabella, e dentro
+quella =p= ne apre un'altra, quella del progetto. È la stessa cosa che in
+Neovim si ottiene con il /leader/, ma qui non è una convenzione dei
+plugin: è come sono fatte tutte le tabelle.
+
+* M-x non è una scorciatoia: è un comando
+
+Che cosa succede, allora, ai comandi senza tasto? Si chiamano per nome,
+con =M-x=. Ma anche =M-x= è un tasto nella tabella, e punta a un comando
+come gli altri: uno che legge un nome dal minibuffer e chiama il comando
+con quel nome.
+
+#+begin_src emacs-lisp
+(key-binding (kbd "M-x"))
+#+end_src
+
+#+RESULTS:
+: execute-extended-command
+
+Ecco perché, in Emacs, «come si fa X?» ha sempre una risposta anche
+senza conoscere il tasto: =M-x= e il nome del comando. Il tasto è una
+comodità, il comando è la cosa.
+
+* C-g: fermare il ciclo
+
+Quando non si sa più dove si è (un prefisso premuto a metà, una domanda
+nel minibuffer, un comando che gira troppo a lungo), =C-g= interrompe. È
+un comando anche lui:
+
+#+begin_src emacs-lisp
+(key-binding (kbd "C-g"))
+#+end_src
+
+#+RESULTS:
+: keyboard-quit
+
+ma ha un privilegio: Emacs lo guarda anche mentre un altro comando sta
+girando, e lo trasforma in un'interruzione. Premuto due o tre volte,
+riporta sempre a terra.
+
+* Vedere il ciclo girare
+
+Il ciclo tiene un diario. =C-h l= (/view-lossage/) mostra gli ultimi
+trecento tasti premuti e, accanto a ciascuno, il comando che hanno
+chiamato. È lo strumento migliore per la domanda più comune dei primi
+giorni: «che cosa ho appena fatto?». Si preme =C-h l=, si guarda in
+fondo, si legge il nome del comando.
+
+* Che cosa portarsi via
+
+- Ogni tasto si cerca in una tabella; la tabella dà un comando o
+  un'altra tabella.
+- Un comando è una funzione Lisp con =interactive=; si può sempre
+  chiamare per nome con =M-x=.
+- Un numero dato con =C-u= arriva al comando come argomento.
+- Dopo ogni comando lo schermo si ridisegna dallo stato: ciò che si vede
+  è sempre una conseguenza di ciò che c'è in memoria.
+
+Il prossimo capitolo dice che cosa c'è in memoria.
+
+→ [[file:03-stato.org][3. Le cose]]

@@ -1,0 +1,150 @@
+#+title: 9. Il primo mese
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Questo capitolo risponde alla domanda da cui il libro è nato: qual è il
+modo migliore di cominciare con Emacs, per impararlo davvero? La
+risposta breve è nel capitolo 1: il modello prima dei tasti, e le
+domande al posto della memoria. La risposta lunga è un programma di
+quattro settimane, che chiede poco tempo in più del lavoro di tutti i
+giorni, perché si fa /lavorando/.
+
+* Prima di cominciare: tre cose da non fare
+
+*Non partire da una configurazione altrui.* Doom, Spacemacs e le
+configurazioni trovate in giro sono fatte bene, ma nascondono proprio i
+mattoni: si impara la configurazione, non Emacs, e al primo scarto non
+si sa dove guardare. Intonaco è piccolo apposta: una manciata di file, ciascuno con
+il suo commento per chi comincia, e i tasti di Emacs tutti al loro posto.
+
+*Non imparare liste di tasti.* Per le ragioni del capitolo 1. Se una
+tabella di tasti serve, è quella che Emacs mostra da sé dopo un
+prefisso, o quella di =C-h m=.
+
+*Non rifare Neovim.* Esiste /evil/, che porta i modi di Vim dentro Emacs,
+ed è un'ottima cosa per chi vuole quello. Ma vuol dire imparare due
+modelli insieme, e il secondo resta sempre un po' nascosto dietro il
+primo. Intonaco ha scelto di prendere da Neovim le idee (il progetto per
+sessione, la ricerca veloce, il leader) e non i tasti. Dopo un mese si
+può sempre cambiare idea, ma con il modello di Emacs in mano.
+
+* Il primo giorno
+
+1. =C-h t=: il tutorial di Emacs. Mezz'ora, sul testo stesso del
+   tutorial, che si modifica mentre lo si legge. =C-u C-h t= chiede la
+   lingua, e c'è l'italiano. È l'unico momento in cui si studiano i
+   tasti di movimento, ed è giusto così: sono quelli che servono subito,
+   e il tutorial li mette nelle dita con l'esercizio, non con la
+   memoria.
+2. I capitoli 1, 2 e 3 di questo libro, con Emacs aperto, valutando gli
+   esempi.
+3. Aprire un file vero di un progetto vero e fare una piccola modifica,
+   salvare, chiudere. Se qualcosa va storto: =C-g=, poi =C-h l=.
+
+* La prima settimana: lavorare, e chiedere
+
+Si usa Emacs per il lavoro vero, su un progetto solo, con il sessionizer.
+Le regole della settimana sono tre:
+
+- *quando non si sa un tasto, si usa =M-x= e il nome*, indovinandone un
+  pezzo. Emacs dirà il tasto, se c'è;
+- *quando succede qualcosa di inatteso, si chiede*: =C-h l= per sapere
+  che cosa si è premuto, =C-h k= per sapere che cosa fa;
+- *si tiene un quaderno delle domande*, non dei tasti. Non «=C-x 4 f=
+  apre un file di fianco», ma «come apro un file nell'altra finestra? →
+  la famiglia =C-x 4=». Le domande collegano; i tasti no.
+
+A metà settimana, i capitoli 4, 5 e 6. Il capitolo 6 si rilegge alla
+fine della settimana: a quel punto le domande che descrive saranno già
+state fatte, e si riconosceranno.
+
+* La seconda settimana: la grammatica e il manuale
+
+Ora si gioca con la grammatica del capitolo 4: davanti a un tasto mai
+premuto si prova a indovinare che cosa fa, /prima/ di chiedere. Gli
+esercizi qui sotto servono a questo.
+
+E si comincia il manuale, =C-h r=, ma solo i capitoli che corrispondono a
+cose già fatte, per vederle dall'alto: /Basic/ (muoversi e scrivere),
+/Minibuffer/ e /M-x/, /Mark/, /Killing/ e /Yanking/, /Buffers/, /Windows/.
+Un capitolo al giorno, un quarto d'ora. Nel manuale, =m= e un pezzo del
+nome porta a un capitolo del menu, =i= cerca nell'indice: ed è un buffer
+come gli altri, si cerca con =C-s=.
+
+* La terza settimana: leggere
+
+Il capitolo 7, poi un file di Intonaco al giorno, nell'ordine in cui
+Emacs li carica: =early-init.el= e =init.el=, poi =base=, =look=,
+=search=, =code=, =keys=. Con il metodo del capitolo 7: =C-h o= su ogni
+nome sconosciuto, =C-x C-e= su ogni espressione di cui non si sa il
+valore. Il commento «For beginners» in testa a ogni file dice quale idea
+di Lisp insegna quel file.
+
+Chi vuole andare più a fondo nel Lisp ha, dentro Emacs, il libro giusto:
+/An Introduction to Programming in Emacs Lisp/, da =C-h i=: lì =m= e il
+nome, =Emacs Lisp Intro=, lo apre. I primi tre capitoli bastano per leggere tutta
+la configurazione.
+
+* La quarta settimana: cambiare
+
+Il capitolo 8, e poi una cosa propria. Si sceglie un gesto che si ripete
+spesso e che costa più tasti del dovuto, si scrive un comando che lo fa
+(=defun=, =interactive=), lo si lega a un tasto sotto =C-z=, si valuta, si
+usa. Non deve essere bello. Il punto è vedere il ciclo intero: un'idea,
+una funzione, una riga in una tabella, e il tasto dopo è già diverso.
+Da quel momento Emacs non è più un programma che si usa, ma uno che si
+fa.
+
+* Esercizi: indovinare, poi chiedere
+
+Per ciascun tasto qui sotto: prima indovinare che cosa fa, con la
+grammatica del capitolo 4 e le famiglie dei prefissi; poi scriverlo nel
+quaderno; poi verificare con =C-h k=. Le risposte sono più sotto, in una
+sezione che conviene tenere chiusa (=TAB= sul titolo).
+
+1. =C-M-k=, sapendo che =C-k= taglia fino a fine riga e =M-k= fino a fine
+   frase.
+2. =M-t=, sapendo che =C-t= scambia due caratteri.
+3. =C-x 4 b=, sapendo che =C-x b= cambia buffer.
+4. =M-d=, sapendo che =C-d= cancella un carattere.
+5. =C-M-a=, sapendo che =C-a= va a inizio riga e =M-a= a inizio frase.
+6. =M-g g=, sapendo che =M-g= è la famiglia di «andare a».
+7. =C-x C-b=, sapendo che =C-x b= sceglie un buffer (e che Intonaco lo ha
+   cambiato: in che cosa?).
+8. =C-h C-h=, sapendo che =C-h= è la famiglia delle domande.
+
+** Le risposte
+
+Calcolate da Emacs, nella tabella globale con Intonaco caricato:
+
+#+begin_src emacs-lisp :results value table
+(cons '("tasto" "comando")
+      (cons 'hline
+            (mapcar (lambda (k) (list k (lookup-key global-map (kbd k))))
+                    '("C-M-k" "M-t" "C-x 4 b" "M-d" "C-M-a" "M-g g" "C-x C-b" "C-h C-h"))))
+#+end_src
+
+#+RESULTS:
+| tasto   | comando                       |
+|---------+-------------------------------|
+| C-M-k   | kill-sexp                     |
+| M-t     | transpose-words               |
+| C-x 4 b | switch-to-buffer-other-window |
+| M-d     | kill-word                     |
+| C-M-a   | beginning-of-defun            |
+| M-g g   | goto-line                     |
+| C-x C-b | ibuffer                       |
+| C-h C-h | help-for-help                 |
+
+Se il nome del comando non basta, =C-h f= su quel nome dice il resto.
+
+* Come ci si accorge che sta funzionando
+
+Non quando si sanno molti tasti. Quando, davanti a una cosa nuova (un
+pacchetto mai visto, un buffer con tasti strani, un errore), viene da
+chiedersi «in che modo sono? quale comando era? che cosa c'è in quella
+variabile?», e si sa con quale tasto chiederlo. Quel giorno il modello
+c'è, e il resto è solo esercizio.
+
+→ [[file:10-parti-buone.org][10. Emacs Lisp, le parti buone]], per quando si comincia a scrivere
+
+← [[file:README.org][Torna all'indice]]
