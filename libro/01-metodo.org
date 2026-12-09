@@ -20,8 +20,9 @@ Emacs, più di ogni altro editor, premia questo modo di imparare, perché è
 costruito su pochissime idee applicate ovunque, senza eccezioni. Neovim
 ha i modi (normale, inserimento, visuale) e una grammatica di operatori e
 movimenti; Emacs ha un'altra grammatica, fatta di accordi invece che di
-modi (capitolo 4), meno visibile ma altrettanto regolare. La si trova
-una volta, e vale per tutto.
+modi (capitolo 4), meno visibile e meno regolare: è un'abitudine, con
+le sue eccezioni. Ciò che non ne ha sta sotto i tasti, ed è il ciclo
+del capitolo 2: ogni tasto chiama un comando, e ogni comando ha un nome.
 
 * Tre cose al posto dei tasti
 

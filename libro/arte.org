@@ -44,10 +44,11 @@ questa parola, questa frase, questo argomento, questa funzione. È il
 solo momento in cui si pensa; il resto è mano.
 
 Chi non lo fa edita a caratteri: cancella lettera per lettera, anche
-quando voleva togliere una parola. Chi lo fa ha già scelto il
-modificatore, perché il modificatore /è/ la grandezza del pezzo
-(capitolo 4): =C-= per il carattere e la riga, =M-= per la parola e la
-frase, =C-M-= per l'espressione. Il tasto viene dopo, e viene da sé.
+quando voleva togliere una parola. Chi lo fa ha già scelto il comando,
+e quasi sempre anche il modificatore, che di solito dice la grandezza
+del pezzo (capitolo 4): =C-= per il carattere e la riga, =M-= per la
+parola e la frase, =C-M-= per l'espressione. Di solito: è un'abitudine
+di chi ha scritto Emacs, non una legge, e ha le sue eccezioni.
 
 * Prima dove, poi che cosa
 
@@ -164,6 +165,11 @@ dopo. È il punto in cui quest'arte si stacca da quella di ogni altro
 editor: la lima te la puoi rifare. Come, lo dicono i capitoli 7 e 10.
 
 * Quando il gesto manca, chiedilo
+
+Il gesto non è il tasto. È il comando, e ogni comando ha un nome
+(capitolo 2); il tasto è la scorciatoia di quelli che servono spesso,
+e ciò che ho detto dei tasti vale finché qualcuno non li lega
+altrimenti. I nomi restano.
 
 Non inventare un giro lungo per una cosa che sembra comune: quasi
 sempre c'è già. =M-x= e un pezzo del nome che le daresti tu, oppure le

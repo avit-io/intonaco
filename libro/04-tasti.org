@@ -102,14 +102,35 @@ Si legge per colonne e per righe. Per righe: =f= va sempre avanti, di un
 carattere, di una parola, di un'espressione. =k= taglia sempre fino a
 una fine: della riga, della frase, dell'espressione. =a= ed =e= vanno
 all'inizio e alla fine: della riga, della frase, della definizione. Per
-colonne: =M-= lavora sempre con le parole e le frasi, =C-M-= sempre con
-la struttura del codice.
+colonne: =M-= lavora con le parole e le frasi, =C-M-= con la struttura
+del codice.
 
 Le caselle vuote sono vuote davvero: non tutte le combinazioni sono
 state riempite, e la grammatica non è una legge, è un'abitudine di chi ha
 scritto Emacs. Ma è un'abitudine forte. Davanti a =C-M-k= che non si è
 mai premuto, chi conosce =C-k= e =M-k= può indovinare: taglia
 un'espressione intera. E poi verificarlo con =C-h k C-M-k=.
+
+Fuori dal movimento l'abitudine cambia. Sulla regione, e sul kill ring,
+la lettera resta e il modificatore non dice più quanto: dice un altro
+verbo.
+
+#+begin_src emacs-lisp :results value table
+(mapcar (lambda (lettera)
+          (cons lettera
+                (mapcar (lambda (mod) (lookup-key global-map (kbd (concat mod lettera))))
+                        '("C-" "M-"))))
+        '("w" "y"))
+#+end_src
+
+#+RESULTS:
+| w | kill-region | kill-ring-save   |
+| y | yank        | consult-yank-pop |
+
+=C-w= taglia la regione e =M-w= la copia: stessa grandezza, due azioni.
+Perciò la tabella sopra è la mappa di un quartiere, non della città.
+Ciò che vale ovunque è il ciclo del capitolo 2: il tasto chiama un
+comando, e il comando ha un nome.
 
 Un accordo si può anche tenere. Con Control giù, =n n n f f= scende di
 tre righe e avanza di due caratteri; con Alt giù, =f f b= va avanti di
