@@ -10,6 +10,22 @@
       # ponytail: x86_64-linux only, like bottega and Scalpello; genAttrs over systems when needed.
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; overlays = [ self.overlays.default ]; };
+
+      # The site: the book (libro/), a page a chapter, with Org's own HTML export, in the colours
+      # of Ocra (make site). It needs only Emacs: nothing is evaluated, the answers are in the files.
+      site = pkgs.runCommand "intonaco-site"
+        {
+          nativeBuildInputs = [ pkgs.emacs-nox pkgs.gnumake ];
+          src = pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions [ ./libro ./site ./tools/sito.el ./logo.svg ./Makefile ];
+          };
+        } ''
+        export HOME=$TMPDIR
+        cp -r $src src && chmod -R u+w src && cd src
+        make site OCRA=${pkgs.intonaco-ocra}
+        cp -r _build/intonaco $out
+      '';
     in
     {
       # For those who want Intonaco in their own nixpkgs: NixOS, home-manager, Scalpello.
@@ -22,6 +38,8 @@
       packages.${system} = {
         default = pkgs.intonaco;
         inherit (pkgs) intonaco intonaco-gui;
+        # nix build .#site → the book as a site (https://avit-io.github.io/intonaco/)
+        inherit site;
       };
 
       # nix run github:avit-io/intonaco          → Emacs in the terminal
@@ -51,7 +69,7 @@
           {
             src = pkgs.lib.fileset.toSource {
               root = ./.;
-              fileset = pkgs.lib.fileset.unions [ ./early-init.el ./init.el ./lisp ./test ./libro ./tools/libro.el ./tools/good-parts.el ];
+              fileset = pkgs.lib.fileset.unions [ ./early-init.el ./init.el ./lisp ./test ./libro ./tools/libro.el ./tools/good-parts.el ./tools/sito.el ];
             };
           } ''
           export HOME=$TMPDIR
@@ -65,6 +83,7 @@
         '';
 
         package = pkgs.intonaco;
+        inherit site;
       };
 
       devShells.${system}.default = pkgs.mkShell {

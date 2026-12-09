@@ -2,6 +2,7 @@
 *.elc
 /result
 /result-*
+/_build/
 
 # If the repository is cloned into ~/.config/emacs, Emacs may write here what
 # Intonaco has not yet moved to $XDG_STATE_HOME/intonaco.

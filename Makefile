@@ -4,7 +4,7 @@ EMACS ?= emacs
 # Ocra's palette is a data file of bottega: a clone beside this one, or OCRA=… its lisp/.
 OCRA  ?= ../bottega/lisp
 
-.PHONY: test test-lisp compile logo libro
+.PHONY: test test-lisp compile logo libro site
 
 test: test-lisp
 
@@ -26,3 +26,11 @@ libro:
 # The logo, stippled (tools/logo.el): the same seed, the same dots.
 logo:
 	$(EMACS) --batch -Q -l tools/logo.el > logo.svg
+
+# The site, in _build/intonaco: the book, a page a chapter, with Org's own HTML export
+# (tools/sito.el), in the colours of Ocra, which bottega writes.
+site:
+	mkdir -p _build/intonaco
+	$(EMACS) --batch -Q -L $(OCRA) -l bottega-ocra -f bottega-ocra-batch css > _build/intonaco/ocra.css
+	$(EMACS) --batch -Q -l tools/sito.el -f intonaco-sito-build
+	@echo "Open _build/intonaco/index.html"

@@ -14,7 +14,8 @@ chi vuole solo l'Emacs prende l'intonaco.
 
 ## Il libricino
 
-Chi apre Emacs per la prima volta trova in [`libro/`](libro/README.org) *Sotto l'intonaco*: dieci
+Chi apre Emacs per la prima volta trova in [`libro/`](libro/README.org), e sul sito
+<https://avit-io.github.io/intonaco/>, *Sotto l'intonaco*: dieci
 capitoli brevi, in Org, sul modello di Emacs (il ciclo dei comandi, i buffer e le finestre, le
 tabelle dei tasti, i modi, le domande che Emacs sa rispondere su sé stesso) e un programma per il
 primo mese. Non è un elenco di tasti: è ciò da cui i tasti si ricavano. Si legge dentro Emacs, dove
@@ -81,9 +82,10 @@ mostra da sé che cosa contiene.
 | `lisp/` | la configurazione (`base`, `look`, `search`, `code`, `keys`) e le librerie di casa (`ocra`, `tmux`, `clipboard`, `bench`) |
 | `test/` | i test delle librerie di casa, l'avvio intero da solo, gli esempi del libro |
 | `libro/` | il libricino, in Org (`make libro` ricalcola le risposte degli esempi) |
+| `site/` | il sito: il libricino una pagina a capitolo, nei colori di Ocra (`make site`, `nix build .#site`) |
 | `bin/intonaco-session` | Emacs per la sessione di tmux in cui si è |
 | `nix/`, `flake.nix` | il pacchetto, l'overlay, il modulo per home-manager, i controlli |
-| `tools/` | il logo, disegnato a puntini (`make logo`), come quelli di bottega e di Scalpello; gli esempi del libro, valutati |
+| `tools/` | il logo, disegnato a puntini (`make logo`), come quelli di bottega e di Scalpello; gli esempi del libro, valutati; il sito, scritto dall'export HTML di Org |
 
 ## Costruirci sopra
 
