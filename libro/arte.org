@@ -45,16 +45,33 @@ solo momento in cui si pensa; il resto è mano.
 
 Chi non lo fa edita a caratteri: cancella lettera per lettera, anche
 quando voleva togliere una parola. Chi lo fa ha già scelto il comando,
-e quasi sempre anche il modificatore, che di solito dice la grandezza
-del pezzo (capitolo 4): =C-= per il carattere e la riga, =M-= per la
-parola e la frase, =C-M-= per l'espressione. Di solito: è un'abitudine
-di chi ha scritto Emacs, non una legge, e ha le sue eccezioni.
+perché il pezzo sta scritto nel suo nome: =kill-word=, =kill-sentence=,
+=kill-sexp=.
+
+Il gesto infatti non è il tasto. È il comando, e ogni comando ha un
+nome (capitolo 2); il tasto è la scorciatoia di quelli che servono
+spesso, e vale finché qualcuno non lo lega altrimenti. I nomi restano.
+Per questo, da qui in avanti, accanto a un tasto trovi il nome.
+
+Per muoversi e per tagliare, il tasto si lascia indovinare: il
+modificatore dice la grandezza del pezzo. =C-= è il carattere e la
+riga, =M-= la parola e la frase, =C-M-= l'espressione. È un'abitudine
+di chi ha scritto Emacs e non una legge: vale per le lettere della
+tabella del [[file:04-tasti.org][capitolo 4]] (=f b a e k d t=), e fuori di lì no. In =C-w= e
+=M-w= il modificatore distingue tagliare da copiare; in =C-v= e =M-v=,
+scendere da salire di una schermata; in =C-y= e =M-y=, l'ultimo taglio
+da quelli prima.
 
 * Prima dove, poi che cosa
 
-Vai nel posto, poi agisci. Se il pezzo non ha un tasto suo, lascia il
-segno a un capo (=C-SPC=), va' all'altro capo come ti pare, e da' il
-verbo. Non c'è pezzo di testo che non si possa prendere così.
+Vai nel posto, poi agisci. Le vie sono due. Se il pezzo ha un comando
+suo, come la parola o l'espressione, il comando lo prende da sé dal
+punto in cui sei. Per tutto il resto c'è la regione (capitolo 3):
+lascia il segno a un capo con =C-SPC= (=set-mark-command=), va'
+all'altro capo come ti pare, e da' il verbo, =C-w= (=kill-region=) per
+tagliare o =M-w= (=kill-ring-save=) per copiare. Se hai sbagliato il
+primo capo, =C-x C-x= (=exchange-point-and-mark=) scambia punto e segno
+e lo correggi. Non c'è pezzo di testo che non si possa prendere così.
 
 E i capi sceglili con una ricerca, non a passi:
 
@@ -75,8 +92,8 @@ E i capi sceglili con una ricerca, non a passi:
 
 Se premi lo stesso tasto di movimento più di tre o quattro volte, stai
 camminando, e si arriva prima in un altro modo. Il posto dove vuoi
-andare lo stai guardando: ha delle lettere. Scrivile dopo =C-s= e ci
-sei. La ricerca è il movimento più lungo che hai, e il più preciso.
+andare lo stai guardando: ha delle lettere. Scrivile dopo =C-s=
+(=isearch-forward=) e ci sei. La ricerca è il movimento più lungo che hai, e il più preciso.
 
 Salta senza contare i passi per tornare: prima di un salto lungo Emacs
 lascia il segno dove eri, e =C-u C-SPC= ti ci riporta (capitolo 3).
@@ -87,8 +104,8 @@ lascia il segno dove eri, e =C-u C-SPC= ti ci riporta (capitolo 3).
 e riscrivi. Ritoccare una frase sbagliata una lettera alla volta è il
 modo più lento di ottenerne una mediocre.
 
-Puoi essere brusco perché niente va perso. Ciò che tagli va nel kill
-ring e torna con =C-y=; ciò che fai si disfa:
+Puoi essere brusco perché nel buffer niente va perso. Ciò che tagli va
+nel kill ring e torna con =C-y= (=yank=); ciò che fai si disfa:
 
 #+begin_src emacs-lisp
 (with-temp-buffer
@@ -104,7 +121,7 @@ ring e torna con =C-y=; ciò che fai si disfa:
 #+RESULTS:
 : ("uno " "uno due")
 
-Alla tastiera è =C-/=. La paura di rovinare è ciò che fa editare piano;
+Alla tastiera è =C-/= (=undo=). La paura di rovinare è ciò che fa editare piano;
 toglila di mezzo una volta, verificando che il testo torna, e poi non
 pensarci più.
 
@@ -127,8 +144,9 @@ a lui:
 #+RESULTS:
 : "(a  d)"
 
-=C-M-k= ha tolto =(b c)= senza che nessuno contasse le parentesi. Se ti
-trovi a contarle, hai sbagliato colonna della tabella.
+=C-M-k= (=kill-sexp=) ha tolto =(b c)= senza che nessuno contasse le
+parentesi. Se ti trovi a contarle, stai lavorando con =C-= o con =M-=
+dove serviva =C-M-=: hai sbagliato colonna della tabella del capitolo 4.
 
 * Ciò che fai due volte, fallo fare
 
@@ -162,14 +180,10 @@ tornare all'inizio.
 
 Il terzo gradino è una funzione, quando il gesto torna la settimana
 dopo. È il punto in cui quest'arte si stacca da quella di ogni altro
-editor: la lima te la puoi rifare. Come, lo dicono i capitoli 7 e 10.
+editor: lo strumento lo puoi modificare tu, mentre lo usi. Come, lo
+dicono i capitoli 7 e 10.
 
 * Quando il gesto manca, chiedilo
-
-Il gesto non è il tasto. È il comando, e ogni comando ha un nome
-(capitolo 2); il tasto è la scorciatoia di quelli che servono spesso,
-e ciò che ho detto dei tasti vale finché qualcuno non li lega
-altrimenti. I nomi restano.
 
 Non inventare un giro lungo per una cosa che sembra comune: quasi
 sempre c'è già. =M-x= e un pezzo del nome che le daresti tu, oppure le
@@ -197,10 +211,10 @@ leggerà chi lo riceve: è l'ultima passata, e la sola che non si disfa.
 /Quidquid praecipies, esto brevis/: qualunque cosa insegni, sii breve.
 
 - Editare è limare. Lo strumento si giudica dal secondo passaggio.
-- Guarda il pezzo; il modificatore è la sua grandezza.
+- Guarda il pezzo, e scegli il comando: il tasto è la sua scorciatoia.
 - Prima dove, poi che cosa. I capi si scelgono con una ricerca.
 - Non camminare: cerca.
-- Taglia in grande. Tutto torna.
+- Taglia in grande. Nel buffer, tutto torna.
 - Sul codice, espressioni e non righe.
 - Due volte è una di troppo: numero, macro, funzione.
 - Lima prima di mandare fuori.
