@@ -36,7 +36,9 @@
     (rename-buffer (file-name-nondirectory file) t)
     (setq buffer-file-name file
           default-directory (file-name-directory file))
-    (let ((org-confirm-babel-evaluate nil))
+    ;; Docstrings quote as written, whatever the locale: curved quotes come and go with it.
+    (let ((org-confirm-babel-evaluate nil)
+          (text-quoting-style 'grave))
       (delay-mode-hooks (org-mode))
       (condition-case err
           (org-babel-execute-buffer)
