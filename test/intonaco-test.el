@@ -194,13 +194,15 @@ autoloaded commands are known."
                 (list (call-process (expand-file-name invocation-name invocation-directory) nil t nil
                                     "--batch" "-Q"
                                     "--eval" (format "(setq intonaco-state-dir %S)" (file-name-as-directory state))
+                                    ;; The grammars Nix brings: the configuration must not hide them.
+                                    "--eval" "(setq treesit-extra-load-path '(\"/grammars/\"))"
                                     "-l" (expand-file-name "early-init.el" root)
                                     "-l" (expand-file-name "init.el" root)
-                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\") vertico-mode marginalia-mode (fboundp 'consult-buffer)))")
+                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\") vertico-mode marginalia-mode (fboundp 'consult-buffer) (and (member \"/grammars/\" treesit-extra-load-path) t)))")
                       (buffer-string)))))
     (delete-directory state t)
     (should (equal (car out) 0))
-    (should (string-suffix-p "(t nil project-find-file t t t)" (string-trim (cadr out))))))
+    (should (string-suffix-p "(t nil project-find-file t t t t)" (string-trim (cadr out))))))
 
 ;;;; The good parts
 

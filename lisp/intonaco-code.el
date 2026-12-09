@@ -45,14 +45,20 @@
 (use-package eglot
   :ensure nil
   :defer t
-  :hook ((go-ts-mode haskell-mode nix-mode gleam-ts-mode) . eglot-ensure)
+  :hook ((go-ts-mode haskell-mode haskell-ts-mode nix-mode nix-ts-mode gleam-ts-mode) . eglot-ensure)
   :custom
   (eglot-autoshutdown t)
   (eglot-sync-connect nil)
   :config
-  (add-to-list 'eglot-server-programs '(gleam-ts-mode . ("gleam" "lsp"))))
+  (add-to-list 'eglot-server-programs '(gleam-ts-mode . ("gleam" "lsp")))
+  (add-to-list 'eglot-server-programs '(haskell-ts-mode . ("haskell-language-server-wrapper" "--lsp"))))
 
 ;;;; Tree-sitter
+;; The rule: where a language has a tree-sitter mode, that is its mode.
+;; treesit-auto applies it: it sends the classic mode (nix-mode) to the
+;; tree-sitter one (nix-ts-mode) when the grammar is there, and leaves
+;; the classic one as the fallback when it is not.  So a language enters
+;; the rule by adding its -ts-mode package, with no line here.
 ;; With the flake the grammars are already in the package; without it,
 ;; treesit-auto asks permission to compile them.
 
