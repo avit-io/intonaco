@@ -34,6 +34,7 @@ let
     consult
     corfu
     corfu-terminal
+    cape
     # code
     envrc
     racket-mode

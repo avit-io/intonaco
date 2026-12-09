@@ -54,6 +54,14 @@
   :if (not (featurep 'tty-child-frames))
   :init (corfu-terminal-mode 1))
 
+;; Where no language proposes anything (YAML, prose), the words of the
+;; open buffers: what M-/ does, inside the same menu.  It goes last (90),
+;; after what the mode knows.
+;; ponytail: a mode whose own completion answers "nothing" stops the search
+;; before this; if the words are missed there, join them with `cape-capf-super'.
+(use-package cape
+  :init (add-hook 'completion-at-point-functions #'cape-dabbrev 90))
+
 (use-package consult
   :defer t
   :custom
