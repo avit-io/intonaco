@@ -172,20 +172,28 @@ codice.
 
 * Copiare dal terminale: una variabile che contiene una funzione
 
-Emacs nel terminale, dentro tmux, magari via ssh, non può parlare con
-gli appunti del sistema. Ma il terminale sì, con una sequenza speciale
-(OSC 52). Intonaco la usa così: Emacs, ogni volta che qualcosa entra
-nel kill ring, chiama la funzione che sta nella variabile
-=interprogram-cut-function=. Il modo secondario
-=intonaco-tmux-clipboard-mode=, quando si accende, mette lì la sua; quando
-si spegne, rimette quella di prima.
+Emacs nel terminale, dentro tmux, magari via ssh, non può parlare da
+solo con gli appunti del sistema. Intonaco gli dà due strade, e prende
+la prima che c'è: i comandi del sistema (=wl-copy= e =wl-paste=, gli
+stessi che usano gli altri programmi del terminale), con cui si copia e
+si incolla; oppure una sequenza speciale che il terminale capisce (OSC
+52), con cui si può solo copiare.
+
+In tutti e due i casi il meccanismo è lo stesso: Emacs, ogni volta che
+qualcosa entra nel kill ring, chiama la funzione che sta nella
+variabile =interprogram-cut-function=, e prima di incollare chiede a
+quella che sta in =interprogram-paste-function= se un altro programma ha
+messo qualcosa negli appunti. Il modo secondario
+=intonaco-clipboard-mode=, quando si accende, mette lì le sue; quando si
+spegne, rimette quelle di prima.
 
 #+begin_src emacs-lisp
-(list intonaco-tmux-clipboard-mode interprogram-cut-function)
+(list intonaco-clipboard-mode interprogram-cut-function
+      interprogram-paste-function)
 #+end_src
 
 #+RESULTS:
-: (t intonaco-tmux-copy)
+: (t intonaco-clipboard-copy intonaco-clipboard-paste)
 
 È un piccolo esempio di un'abitudine di Emacs: molti comportamenti non
 sono scritti nel codice dei comandi, ma in variabili che contengono

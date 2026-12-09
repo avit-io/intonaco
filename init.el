@@ -14,6 +14,7 @@
 ;;   house libraries (they only define; their tests are in test/)
 ;;     ocra      the colours of Ocra as a theme
 ;;     tmux      a bridge to tmux
+;;     clipboard the system clipboard from the terminal
 ;;     bench     recipes and notebooks per project
 ;;
 ;; A configuration built on Intonaco (Scalpello) loads this file first,
@@ -40,11 +41,12 @@
 (require 'intonaco-search)
 (require 'intonaco-code)
 (require 'intonaco-tmux)
+(require 'intonaco-clipboard)
 (require 'intonaco-bench)
 (require 'intonaco-keys)
 
 ;; Libraries do nothing when loaded: they are turned on here.
 ;; An argument of 1 turns a mode on, -1 turns it off.
-(intonaco-tmux-clipboard-mode 1)
+(intonaco-clipboard-mode 1)
 
 ;;; init.el ends here

@@ -14,7 +14,7 @@ test-lisp:
 # The house libraries only: the other modules want the external packages.
 compile:
 	$(EMACS) --batch -Q -L lisp -L $(OCRA) --eval '(setq byte-compile-error-on-warn t)' \
-	  -f batch-byte-compile lisp/intonaco-ocra.el lisp/intonaco-tmux.el lisp/intonaco-bench.el
+	  -f batch-byte-compile lisp/intonaco-ocra.el lisp/intonaco-tmux.el lisp/intonaco-clipboard.el lisp/intonaco-bench.el
 	rm -f lisp/*.elc
 
 # The book (libro/*.org): every example evaluated again with the whole configuration loaded, and

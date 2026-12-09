@@ -8,9 +8,6 @@
 ;; - `intonaco-tmux-send'         sends the region or the line to a pane
 ;;                                 (REPL, tests, server)
 ;;
-;; and `intonaco-tmux-clipboard-mode' copies to the system clipboard
-;; through OSC 52, even from `emacs -nw' inside tmux.
-;;
 ;; Convention: the Emacs daemon has the same name as the tmux session
 ;; (bin/intonaco-session starts it that way), so `daemonp' tells which
 ;; session this Emacs belongs to.  Picking a project and changing session
@@ -28,9 +25,6 @@
 ;;   whoever calls tmux goes through it, and the tests put a fake
 ;;   function there that records the calls.  Functions are values, as in
 ;;   Racket; `funcall' calls the one held in a variable.
-;; - `define-minor-mode' writes in one go the mode's variable, the
-;;   function that turns it on and off, and its documentation.  The body
-;;   runs at every change of state.
 ;; - `interactive' turns a function into a command, callable with M-x or
 ;;   from a key; its list says how to ask for the arguments.
 
@@ -96,11 +90,6 @@ Tests replace it.")
   (list `("send-keys" "-t" ,target "-l" ,text)
         `("send-keys" "-t" ,target "Enter")))
 
-(defun intonaco-tmux--osc52 (text)
-  "OSC 52 sequence that puts TEXT on the terminal's clipboard."
-  (format "\e]52;c;%s\a"
-          (base64-encode-string (encode-coding-string text 'utf-8) t)))
-
 ;;;; Running
 
 (defun intonaco-tmux--run (arguments &optional async)
@@ -154,32 +143,6 @@ With a prefix argument, ask for the target."
     (dolist (arguments (intonaco-tmux--send-arguments target text))
       (funcall intonaco-tmux-run-function arguments))
     (deactivate-mark)))
-
-;;;; Clipboard through OSC 52
-
-(defvar intonaco-tmux--previous-cut nil
-  "`interprogram-cut-function' before `intonaco-tmux-clipboard-mode'.")
-
-(defun intonaco-tmux-copy (text)
-  "Put TEXT on the clipboard: OSC 52 in terminals, the usual way in GUI frames."
-  (cond ((display-graphic-p)
-         (when intonaco-tmux--previous-cut
-           (funcall intonaco-tmux--previous-cut text)))
-        ((not noninteractive)
-         (send-string-to-terminal (intonaco-tmux--osc52 text)))))
-
-;;;###autoload
-(define-minor-mode intonaco-tmux-clipboard-mode
-  "Copy to the system clipboard through OSC 52 from terminal frames.
-Needs `set -g set-clipboard on' (or `external') in tmux."
-  :global t
-  :group 'intonaco-tmux
-  (if intonaco-tmux-clipboard-mode
-      (unless (eq interprogram-cut-function #'intonaco-tmux-copy)
-        (setq intonaco-tmux--previous-cut interprogram-cut-function
-              interprogram-cut-function #'intonaco-tmux-copy))
-    (when (eq interprogram-cut-function #'intonaco-tmux-copy)
-      (setq interprogram-cut-function intonaco-tmux--previous-cut))))
 
 (provide 'intonaco-tmux)
 ;;; intonaco-tmux.el ends here

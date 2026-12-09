@@ -78,7 +78,7 @@ mostra da sé che cosa contiene.
 | | |
 |---|---|
 | `early-init.el`, `init.el` | l'avvio: che cosa si carica e in che ordine |
-| `lisp/` | la configurazione (`base`, `look`, `search`, `code`, `keys`) e le librerie di casa (`ocra`, `tmux`, `bench`) |
+| `lisp/` | la configurazione (`base`, `look`, `search`, `code`, `keys`) e le librerie di casa (`ocra`, `tmux`, `clipboard`, `bench`) |
 | `test/` | i test delle librerie di casa, l'avvio intero da solo, gli esempi del libro |
 | `libro/` | il libricino, in Org (`make libro` ricalcola le risposte degli esempi) |
 | `bin/intonaco-session` | Emacs per la sessione di tmux in cui si è |

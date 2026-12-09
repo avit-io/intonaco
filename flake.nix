@@ -58,7 +58,7 @@
           cp -r $src/. . && chmod -R u+w .
           ${pkgs.intonaco.emacsWithPackages}/bin/emacs --batch -Q -L lisp -L ${pkgs.intonaco-ocra} \
             --eval '(setq byte-compile-error-on-warn t)' -f batch-byte-compile \
-            lisp/intonaco-ocra.el lisp/intonaco-tmux.el lisp/intonaco-bench.el
+            lisp/intonaco-ocra.el lisp/intonaco-tmux.el lisp/intonaco-clipboard.el lisp/intonaco-bench.el
           ${pkgs.intonaco.emacsWithPackages}/bin/emacs --batch -Q -L lisp -L ${pkgs.intonaco-ocra} \
             -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
           touch $out

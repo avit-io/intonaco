@@ -10,6 +10,7 @@
 (require 'ert)
 (require 'cl-lib)
 (require 'intonaco-tmux)
+(require 'intonaco-clipboard)
 (require 'intonaco-ocra)
 (require 'intonaco-bench)
 (load (expand-file-name "../tools/good-parts.el" (file-name-directory (or load-file-name buffer-file-name))) nil t)
@@ -47,19 +48,50 @@
     (should (member '("send-keys" "-t" "work:2" "-l" "(+ 1 2)") calls))
     (should (member '("send-keys" "-t" "work:2" "Enter") calls))))
 
-(ert-deftest intonaco-tmux-osc52 ()
-  (should (equal (intonaco-tmux--osc52 "ciao") "\e]52;c;Y2lhbw==\a"))
-  (should (equal (intonaco-tmux--osc52 "è") "\e]52;c;w6g=\a")))
+;;;; Clipboard
 
-(ert-deftest intonaco-tmux-clipboard-mode-is-reversible ()
+(ert-deftest intonaco-clipboard-osc52 ()
+  (should (equal (intonaco-clipboard--osc52 "ciao") "\e]52;c;Y2lhbw==\a"))
+  (should (equal (intonaco-clipboard--osc52 "è") "\e]52;c;w6g=\a")))
+
+(ert-deftest intonaco-clipboard-mode-is-reversible ()
   (let ((interprogram-cut-function #'ignore)
-        (intonaco-tmux--previous-cut nil))
-    (intonaco-tmux-clipboard-mode 1)
-    (intonaco-tmux-clipboard-mode 1)     ; twice: no recursion
-    (should (eq interprogram-cut-function #'intonaco-tmux-copy))
-    (should (eq intonaco-tmux--previous-cut #'ignore))
-    (intonaco-tmux-clipboard-mode -1)
-    (should (eq interprogram-cut-function #'ignore))))
+        (interprogram-paste-function #'always)
+        (intonaco-clipboard--previous nil)
+        (intonaco-clipboard-mode nil))
+    (intonaco-clipboard-mode 1)
+    (intonaco-clipboard-mode 1)          ; twice: the ones of before are not lost
+    (should (eq interprogram-cut-function #'intonaco-clipboard-copy))
+    (should (eq interprogram-paste-function #'intonaco-clipboard-paste))
+    (should (equal intonaco-clipboard--previous '(ignore . always)))
+    (intonaco-clipboard-mode -1)
+    (should (eq interprogram-cut-function #'ignore))
+    (should (eq interprogram-paste-function #'always))))
+
+(ert-deftest intonaco-clipboard-goes-through-the-commands ()
+  "With the commands there, copying and pasting go through them.
+A file stands for the system clipboard."
+  (let* ((board (make-temp-file "clipboard"))
+         (intonaco-clipboard-copy-command (list "sh" "-c" (format "cat > %s" board)))
+         (intonaco-clipboard-paste-command (list "cat" board))
+         (intonaco-clipboard--last nil))
+    (intonaco-clipboard-copy "perché no")
+    (should (equal (with-temp-buffer (insert-file-contents board) (buffer-string))
+                   "perché no"))
+    ;; What Emacs has just copied is not offered back to it.
+    (should (equal (intonaco-clipboard-paste) nil))
+    ;; What another program puts there is, and once only.
+    (write-region "da fuori" nil board nil 'silent)
+    (should (equal (intonaco-clipboard-paste) "da fuori"))
+    (should (equal (intonaco-clipboard-paste) nil))
+    (delete-file board)))
+
+(ert-deftest intonaco-clipboard-without-the-commands ()
+  "Without the commands there is nothing to paste, and copying does not fail."
+  (let ((intonaco-clipboard-copy-command '("no-such-command-here"))
+        (intonaco-clipboard-paste-command '("no-such-command-here")))
+    (should (equal (intonaco-clipboard-paste) nil))
+    (should (equal (intonaco-clipboard-copy "x") nil))))
 
 ;;;; Ocra
 
