@@ -62,6 +62,13 @@ precedente. Il settimo e l'ottavo si leggono quando si vuole, il nono è
 il programma di lavoro, e conviene leggerlo subito dopo il primo, poi
 tornarci. Il decimo è per quando si comincia a scrivere Emacs Lisp.
 
+* L'arte
+
+[[file:arte.org][L'arte di editare]] non è un capitolo e non ha numero. I capitoli
+spiegano com'è fatto Emacs; l'arte dice come si lavora un testo, a chi
+il modello lo ha già, ed è scritta in un'altra voce. Si legge dopo il
+quarto, e ci si torna.
+
 Chi arriva da Neovim troverà qualche confronto. Non servono per capire,
 servono a sapere dove guardare: le due cose risolvono problemi simili con
 idee diverse, ed è proprio la differenza delle idee che conta.

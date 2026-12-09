@@ -3,9 +3,10 @@
 
 I tasti di Emacs sembrano una lista di combinazioni casuali. Non lo sono:
 quelli più vecchi seguono una grammatica, e chi la vede ne ricava decine
-senza impararli. Questo capitolo mostra la grammatica, poi spiega come le
-tabelle dei tasti si sovrappongono: è da lì che viene la risposta a «perché
-questo tasto qui fa un'altra cosa?».
+senza impararli. Questo capitolo mostra la grammatica, a partire
+dall'idea che la regge, l'accordo; poi spiega come le tabelle dei tasti si
+sovrappongono: è da lì che viene la risposta a «perché questo tasto qui
+fa un'altra cosa?».
 
 * Come si scrivono
 
@@ -31,9 +32,37 @@ nel Lisp:
 =ESC f= e =M-f= sono davvero lo stesso tasto: Emacs li conserva allo
 stesso posto.
 
+* L'accordo
+
+=C-f= si preme come un accordo al pianoforte: due tasti insieme, e conta
+che siano insieme. La grammatica viene tutta da qui, e la si vede meglio
+accanto all'altra soluzione, quella di Vim, perché il problema è lo
+stesso. La tastiera ha un centinaio di tasti, e devono servire sia a
+scrivere sia a comandare: bisogna dire all'editor quale delle due cose
+si sta facendo.
+
+Vim lo dice con uno stato dell'editor. Si entra nel modo normale, e da
+lì in poi =f= è un comando; si entra in inserimento, ed è una lettera.
+Lo stato resta finché non lo si cambia, anche se nel frattempo si è
+andati a prendere un caffè.
+
+Emacs lo dice con la mano. Finché Control è giù, =f= è un comando;
+lasciato Control, è una lettera. È uno stato anche questo, ma lo tiene
+il dito e non l'editor, e finisce da solo quando il dito si alza. Jef
+Raskin, in /The Humane Interface/, li chiama /quasi-modi/, e ne indica
+il pregio: uno stato che si sta tenendo con un muscolo non lo si
+dimentica. In Emacs non capita di scrivere =dd= in mezzo a una frase
+perché si credeva di essere altrove. (La parola /modo/, in Emacs, vuol
+dire tutt'altro: è il capitolo 5.)
+
+La seconda differenza è come si compone un comando. In Vim =d2w= sono
+note in fila, una melodia: il verbo, il numero, il movimento, uno dopo
+l'altro. In Emacs =M-f= sono note insieme: una dice la grandezza,
+l'altra la direzione. Vim compone nel tempo, Emacs sulla tastiera.
+
 * Il modificatore dice quanto, la lettera dice che cosa
 
-Ecco la grammatica. La lettera è il verbo (=f= avanti, /forward/; =b=
+Ecco le due note. La lettera è il verbo (=f= avanti, /forward/; =b=
 indietro, /backward/; =k= taglia, /kill/; =t= scambia, /transpose/...); il
 modificatore è la grandezza del pezzo su cui il verbo lavora:
 
@@ -82,15 +111,86 @@ scritto Emacs. Ma è un'abitudine forte. Davanti a =C-M-k= che non si è
 mai premuto, chi conosce =C-k= e =M-k= può indovinare: taglia
 un'espressione intera. E poi verificarlo con =C-h k C-M-k=.
 
-Chi viene da Vim ha una grammatica simile in testa: operatore e
-movimento, =dw=, =d$=, =ci(=. Quella di Emacs è più povera di
-combinazioni ma non ha bisogno di modi: si scrive e ci si muove con le
-stesse dita.
+Un accordo si può anche tenere. Con Control giù, =n n n f f= scende di
+tre righe e avanza di due caratteri; con Alt giù, =f f b= va avanti di
+due parole e torna di una. La nota che dice la grandezza resta ferma, e
+sotto cambia quella che dice la direzione. È il modo normale di Emacs:
+dura quanto il pollice, e alzato il pollice si scrive.
+
+* Prima dove, poi che cosa
+
+Resta da dire come si agisce su un pezzo di testo qualsiasi, e qui le
+due grammatiche vanno in versi opposti. Vim dice prima il verbo e poi
+il movimento: =d= e poi =2w=, taglia due parole. Emacs dice prima dove
+e poi che cosa, con la regione del capitolo 3: si lascia il segno, ci
+si muove con un movimento /qualsiasi/, e alla fine si dà il verbo.
+=C-SPC M-f M-f C-w= è lo stesso taglio.
+
+I tasti come =M-d= della tabella sono questa composizione già fatta:
+
+#+begin_src emacs-lisp
+(list (with-temp-buffer
+        (insert "uno due tre quattro")
+        (goto-char 1)
+        (set-mark (point))
+        (forward-word 2)
+        (kill-region (mark) (point))
+        (buffer-string))
+      (with-temp-buffer
+        (insert "uno due tre quattro")
+        (goto-char 1)
+        (kill-word 2)
+        (buffer-string)))
+#+end_src
+
+#+RESULTS:
+: (" tre quattro" " tre quattro")
+
+Il =2= è l'argomento del capitolo 2: =C-u 2 M-d=, come =d2w=. E vale per
+i movimenti come per i verbi, =C-u 3 M-f=.
+
+Ne segue una cosa comoda: ogni movimento che si impara è anche un modo
+di scegliere. Una ricerca, un salto a una definizione, =M->= fino in
+fondo al buffer: con il segno lasciato prima, delimitano una regione, e
+su una regione lavorano tutti i verbi, anche quelli che non hanno un
+tasto e si chiamano con =M-x=.
+
+Anche il segno segue la grammatica della tabella:
+
+#+begin_src emacs-lisp :results value table
+(cons '("lettera" "C-" "M-" "C-M-")
+      (cons 'hline
+            (mapcar (lambda (letter)
+                      (cons letter
+                            (mapcar (lambda (mod)
+                                      (lookup-key global-map (kbd (concat mod letter))))
+                                    '("C-" "M-" "C-M-"))))
+                    '("@" "h"))))
+#+end_src
+
+#+RESULTS:
+| lettera | C-               | M-             | C-M-       |
+|---------+------------------+----------------+------------|
+| @       | set-mark-command | mark-word      | mark-sexp  |
+| h       | help-command     | mark-paragraph | mark-defun |
+
+=C-@= è =C-SPC=, scritto come lo scrive Emacs. =M-@= segna fino alla
+fine della parola, =C-M-@= fino alla fine dell'espressione; =M-h= e
+=C-M-h= prendono il paragrafo e la definizione interi. =C-h= fa
+eccezione: è la famiglia delle domande, che aveva la precedenza.
+
+Il conto con Vim, alla fine, è questo. Si perde la libertà di combinare
+ogni verbo con ogni oggetto in tre tasti, e si perde il =.= che ripete
+l'ultima modifica (=C-x z= ripete l'ultimo comando, ed è meno). Si
+guadagna che non c'è uno stato da ricordare, e che ci si muove mentre
+si scrive, senza uscire da niente.
 
 * Le famiglie: i prefissi
 
-L'altra metà della grammatica sono i prefissi. Ogni prefisso è una
-tabella (capitolo 2), e le tabelle sono raggruppate per argomento:
+L'altra metà della grammatica sono i prefissi. =C-x C-f= non è un
+accordo: sono due accordi in fila, e il primo apre una tabella in cui
+si cerca il secondo. Ogni prefisso è una tabella (capitolo 2), e le
+tabelle sono raggruppate per argomento:
 
 | =C-x=   | le cose di Emacs in generale: file, buffer, finestre, uscire          |
 | =C-x 4= | come =C-x=, ma nell'/altra/ finestra (=C-x 4 f= apre un file di fianco) |
@@ -168,8 +268,11 @@ quelli che si usano tutti i giorni, e quelli si ricordano da soli.
 
 * Che cosa portarsi via
 
+- Un accordo è uno stato tenuto con la mano: finisce quando si alza il
+  dito, e non c'è un modo da ricordare.
 - Il modificatore è la grandezza (=C-= carattere, =M-= parola, =C-M-=
   espressione), la lettera è il verbo.
+- Prima dove, poi che cosa: segno, un movimento qualsiasi, verbo.
 - I prefissi sono famiglie: =C-x= Emacs, =C-c= il modo, =C-h= le domande,
   =C-z= Intonaco. Prefisso e attesa, o prefisso e =C-h=, mostrano la
   famiglia.
