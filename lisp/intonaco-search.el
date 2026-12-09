@@ -39,6 +39,29 @@
 (use-package marginalia
   :init (marginalia-mode 1))
 
+;; The same in the buffer: while a word is being typed, a small menu by
+;; the cursor with what the language server (eglot) or the mode proposes.
+;; RET takes the candidate, C-n and C-p move, C-g closes.  By hand: C-M-i.
+(use-package corfu
+  :init (global-corfu-mode 1)
+  :custom
+  (corfu-auto t)
+  (corfu-cycle t))
+
+;; In a terminal Emacs 30 cannot draw corfu's menu (it is a small frame):
+;; corfu-terminal draws it with text.  From Emacs 31 the terminal can.
+(use-package corfu-terminal
+  :if (not (featurep 'tty-child-frames))
+  :init (corfu-terminal-mode 1))
+
+;; Where no language proposes anything (YAML, prose), the words of the
+;; open buffers: what M-/ does, inside the same menu.  It goes last (90),
+;; after what the mode knows.
+;; ponytail: a mode whose own completion answers "nothing" stops the search
+;; before this; if the words are missed there, join them with `cape-capf-super'.
+(use-package cape
+  :init (add-hook 'completion-at-point-functions #'cape-dabbrev 90))
+
 (use-package consult
   :defer t
   :custom

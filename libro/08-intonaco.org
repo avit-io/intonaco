@@ -100,7 +100,7 @@ completing-read-function
 #+RESULTS:
 : completing-read-default
 
-È quello che fanno i quattro pacchetti di =lisp/intonaco-search.el=, ognuno
+È quello che fanno i primi quattro pacchetti di =lisp/intonaco-search.el=, ognuno
 una cosa sola: /vertico/ mostra le scelte in una lista verticale;
 /orderless/ le confronta per pezzi di parola in qualunque ordine;
 /marginalia/ scrive accanto a ciascuna una nota (la documentazione di un
@@ -108,6 +108,14 @@ comando, la dimensione di un file); /consult/ aggiunge comandi nuovi che
 usano la stessa domanda (cercare con ripgrep, scegliere un buffer). Si
 possono togliere uno per uno, e Emacs continua a funzionare: è
 =completing-read= di sempre, con un vestito diverso.
+
+Lo stesso vale dentro il buffer, mentre si scrive: /corfu/ mostra accanto
+al cursore ciò che propone il modo o il server del linguaggio, cioè il
+completamento di sempre (=C-M-i=) senza doverlo chiamare. =RET= prende la
+proposta, =C-n= e =C-p= scorrono, =C-g= chiude. /corfu-terminal/ serve
+solo a disegnare quel menu in un terminale; /cape/ aggiunge alle
+proposte le parole dei buffer aperti, per i file in cui nessun linguaggio
+ha qualcosa da dire.
 
 * Il progetto
 
