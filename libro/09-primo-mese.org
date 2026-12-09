@@ -23,7 +23,7 @@ prefisso, o quella di =C-h m=.
 *Non rifare Neovim.* Esiste /evil/, che porta i modi di Vim dentro Emacs,
 ed è un'ottima cosa per chi vuole quello. Ma vuol dire imparare due
 modelli insieme, e il secondo resta sempre un po' nascosto dietro il
-primo. Intonaco ha scelto di prendere da Neovim le idee (il progetto per
+primo (il capitolo 4 dice in che cosa differiscono). Intonaco ha scelto di prendere da Neovim le idee (il progetto per
 sessione, la ricerca veloce, il leader) e non i tasti. Dopo un mese si
 può sempre cambiare idea, ma con il modello di Emacs in mano.
 

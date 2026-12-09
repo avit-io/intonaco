@@ -1,0 +1,208 @@
+#+title: L'arte di editare
+#+subtitle: Limae labor et mora
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Fin qui il libro ha parlato dei mattoni, e ne ha parlato da fuori: come
+è fatto il muro, dove regge, a chi chiedere. Qui cambia voce, perché
+cambia il luogo. Si entra in bottega, e in bottega non si spiega: si
+dice come si fa. Perciò da qui in avanti ti do del tu.
+
+Orazio scrisse ai Pisoni una lettera sul mestiere del poeta. Non dice
+che cos'è la poesia; dice che cosa fare e che cosa non fare, a qualcuno
+che vuole mettersi al lavoro. A un certo punto si chiede perché Roma,
+che ha vinto tutti con le armi, non li abbia vinti anche con la lingua,
+e risponde che ai suoi poeti manca una cosa sola:
+
+#+begin_quote
+/limae labor et mora/
+
+la fatica della lima, e il tempo che prende.
+#+end_quote
+
+Non l'ingegno: la lima. Questa lettera è su quella.
+
+* La lima
+
+Nessun testo si scrive. Un testo si scrive male una volta, e poi si
+corregge finché regge. Vale per una poesia e vale per un programma, e
+per il programma di più: una riga di codice viene letta, spostata,
+rinominata, spezzata e ricomposta molte più volte di quante viene
+battuta.
+
+Prendi sul serio questo conto, perché decide che cosa ti serve. Se il
+lavoro fosse battere, basterebbe una macchina per scrivere. Il lavoro è
+limare, e un editor è una lima: si giudica da quanto costa il secondo
+passaggio, non il primo. Orazio dice quale poesia va rifiutata: quella
+che /multa dies et multa litura/, molti giorni e molte cancellature,
+non hanno tenuto a freno. Tutto ciò che segue serve a rendere la
+cancellatura poco costosa, così che tu la faccia.
+
+* Guarda il pezzo, non il tasto
+
+Prima di muovere le dita, di' a te stesso su che cosa stai per agire:
+questa parola, questa frase, questo argomento, questa funzione. È il
+solo momento in cui si pensa; il resto è mano.
+
+Chi non lo fa edita a caratteri: cancella lettera per lettera, anche
+quando voleva togliere una parola. Chi lo fa ha già scelto il comando,
+e quasi sempre anche il modificatore, che di solito dice la grandezza
+del pezzo (capitolo 4): =C-= per il carattere e la riga, =M-= per la
+parola e la frase, =C-M-= per l'espressione. Di solito: è un'abitudine
+di chi ha scritto Emacs, non una legge, e ha le sue eccezioni.
+
+* Prima dove, poi che cosa
+
+Vai nel posto, poi agisci. Se il pezzo non ha un tasto suo, lascia il
+segno a un capo (=C-SPC=), va' all'altro capo come ti pare, e da' il
+verbo. Non c'è pezzo di testo che non si possa prendere così.
+
+E i capi sceglili con una ricerca, non a passi:
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (insert "uno due tre quattro")
+  (goto-char 1)
+  (set-mark (point))
+  (search-forward "tre ")
+  (kill-region (mark) (point))
+  (buffer-string))
+#+end_src
+
+#+RESULTS:
+: "quattro"
+
+* Non camminare
+
+Se premi lo stesso tasto di movimento più di tre o quattro volte, stai
+camminando, e si arriva prima in un altro modo. Il posto dove vuoi
+andare lo stai guardando: ha delle lettere. Scrivile dopo =C-s= e ci
+sei. La ricerca è il movimento più lungo che hai, e il più preciso.
+
+Salta senza contare i passi per tornare: prima di un salto lungo Emacs
+lascia il segno dove eri, e =C-u C-SPC= ti ci riporta (capitolo 3).
+
+* Cancella molto
+
+/Multa litura/. Taglia in grande: la riga intera, la frase, l'espressione,
+e riscrivi. Ritoccare una frase sbagliata una lettera alla volta è il
+modo più lento di ottenerne una mediocre.
+
+Puoi essere brusco perché niente va perso. Ciò che tagli va nel kill
+ring e torna con =C-y=; ciò che fai si disfa:
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (buffer-enable-undo)
+  (insert "uno due")
+  (undo-boundary)
+  (kill-word -1)
+  (let ((tagliato (buffer-string)))
+    (primitive-undo 1 buffer-undo-list)
+    (list tagliato (buffer-string))))
+#+end_src
+
+#+RESULTS:
+: ("uno " "uno due")
+
+Alla tastiera è =C-/=. La paura di rovinare è ciò che fa editare piano;
+toglila di mezzo una volta, verificando che il testo torna, e poi non
+pensarci più.
+
+* Sul codice, lavora per espressioni
+
+Un programma non è fatto di righe. Le righe sono come è stato
+impaginato; è fatto di espressioni una dentro l'altra, e il modo del
+buffer (capitolo 5) sa dove cominciano e dove finiscono. Lascialo fare
+a lui:
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (delay-mode-hooks (emacs-lisp-mode))
+  (insert "(a (b c) d)")
+  (goto-char 4)
+  (kill-sexp)
+  (buffer-string))
+#+end_src
+
+#+RESULTS:
+: "(a  d)"
+
+=C-M-k= ha tolto =(b c)= senza che nessuno contasse le parentesi. Se ti
+trovi a contarle, hai sbagliato colonna della tabella.
+
+* Ciò che fai due volte, fallo fare
+
+La seconda volta che ripeti un gesto, fermati. Ci sono tre gradini, e
+si sale solo quando serve.
+
+Il primo è il numero: =C-u 5= davanti a un comando (capitolo 2). Il
+secondo è la macro: =F3=, il gesto fatto una volta con cura, =F4=; poi
+=F4= lo ripete, e =C-u 3 F4= tre volte. Ecco un elenco messo in forma:
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (insert "uno\ndue\ntre\n")
+  (goto-char 1)
+  (save-window-excursion
+    (set-window-buffer nil (current-buffer))
+    (execute-kbd-macro (kbd "- SPC C-n C-a") 3))
+  (buffer-string))
+#+end_src
+
+#+RESULTS:
+: "- uno
+: - due
+: - tre
+: "
+
+(Le due righe sulle finestre servono solo perché qui alla tastiera non
+c'è nessuno.) Una macro buona finisce nel posto da cui la prossima deve
+partire: per questo l'ultima cosa che fa è scendere di una riga e
+tornare all'inizio.
+
+Il terzo gradino è una funzione, quando il gesto torna la settimana
+dopo. È il punto in cui quest'arte si stacca da quella di ogni altro
+editor: la lima te la puoi rifare. Come, lo dicono i capitoli 7 e 10.
+
+* Quando il gesto manca, chiedilo
+
+Il gesto non è il tasto. È il comando, e ogni comando ha un nome
+(capitolo 2); il tasto è la scorciatoia di quelli che servono spesso,
+e ciò che ho detto dei tasti vale finché qualcuno non li lega
+altrimenti. I nomi restano.
+
+Non inventare un giro lungo per una cosa che sembra comune: quasi
+sempre c'è già. =M-x= e un pezzo del nome che le daresti tu, oppure le
+domande del capitolo 6. Un minuto speso a chiedere si ripaga la terza
+volta.
+
+* Ciò che non hai pubblicato si può cancellare
+
+Orazio chiude i suoi consigli con il più severo: tieni lo scritto nel
+cassetto, e fallo vedere a chi sa giudicare, perché
+
+#+begin_quote
+/delere licebit quod non edideris; nescit vox missa reverti/
+
+potrai cancellare ciò che non hai pubblicato; la parola mandata fuori
+non sa tornare.
+#+end_quote
+
+Nel buffer tutto torna indietro; nel file salvato, quasi tutto. Ciò che
+hai spedito, no. Lima prima, e leggi ciò che stai per mandare come lo
+leggerà chi lo riceve: è l'ultima passata, e la sola che non si disfa.
+
+* In breve
+
+/Quidquid praecipies, esto brevis/: qualunque cosa insegni, sii breve.
+
+- Editare è limare. Lo strumento si giudica dal secondo passaggio.
+- Guarda il pezzo; il modificatore è la sua grandezza.
+- Prima dove, poi che cosa. I capi si scelgono con una ricerca.
+- Non camminare: cerca.
+- Taglia in grande. Tutto torna.
+- Sul codice, espressioni e non righe.
+- Due volte è una di troppo: numero, macro, funzione.
+- Lima prima di mandare fuori.
+
+← [[file:README.org][Torna all'indice]]

@@ -20,6 +20,9 @@
 (require 'ob-emacs-lisp)
 (require 'subr-x)                       ; named-let
 
+(defvar intonaco-clipboard-copy-command)  ; lisp/intonaco-clipboard.el
+(defvar intonaco-clipboard-paste-command)
+
 (defconst intonaco-libro-dir
   (expand-file-name "../libro/" (file-name-directory (or load-file-name buffer-file-name)))
   "The directory of the book.")
@@ -36,7 +39,14 @@
     (rename-buffer (file-name-nondirectory file) t)
     (setq buffer-file-name file
           default-directory (file-name-directory file))
-    (let ((org-confirm-babel-evaluate nil))
+    ;; Docstrings quote as written, whatever the locale: curved quotes come and go with it.
+    (let ((org-confirm-babel-evaluate nil)
+          (text-quoting-style 'grave)
+          ;; The examples kill and yank: not into the system's clipboard, and above all not
+          ;; from it, or what was last copied elsewhere would be written into the book.
+          ;; Without its programs the clipboard mode stays on (chapter 8 shows it) and does nothing.
+          (intonaco-clipboard-copy-command nil)
+          (intonaco-clipboard-paste-command nil))
       (delay-mode-hooks (org-mode))
       (condition-case err
           (org-babel-execute-buffer)
