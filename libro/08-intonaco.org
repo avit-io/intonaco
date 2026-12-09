@@ -148,6 +148,16 @@ Tre livelli, dal più semplice:
   del linguaggio, il compilatore, il prompt di Racket sono quelli del
   =flake.nix= del progetto, anche con due progetti aperti.
 
+Lo stesso vale per i linguaggi dell'infrastruttura, con tre regole:
+
+- /YAML/ è ogni file =.yaml= o =.yml=. Il suo server è l'unico che sta
+  dentro Intonaco, perché YAML non appartiene a nessun progetto;
+- /Terraform/ è ogni file =.tf= o =.tfvars=, con il server del progetto;
+- /Helm/ è un file sotto =templates/= di un chart, cioè di una cartella
+  con un =Chart.yaml=. Non è YAML: è un modello che /scrive/ YAML, quindi
+  ha un modo suo (=intonaco-helm-mode=), la sua grammatica e il suo
+  server. Fuori da un chart lo stesso file resta YAML.
+
 Racket ha un posto suo, perché è la lingua di garzoncello: /racket-mode/
 porta un prompt vero e =racket-xp-mode=, che controlla il file mentre si
 scrive.
