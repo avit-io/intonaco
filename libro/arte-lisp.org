@@ -24,13 +24,29 @@ Un comando tuo è questo: parole note, accostate. Emacs ha già qualche
 migliaio di comandi e di funzioni; quasi tutto ciò che ti serve c'è, e
 il lavoro è la giuntura.
 
+* La materia è il buffer
+
+Il pezzo che lavori è il testo di qualcuno, e sta in un buffer
+(capitolo 3). Un buffer non è una stringa più grande: è testo che sa
+che cos'è. Ha un modo, e quindi sa dove finisce una parola o
+un'espressione in quel linguaggio; ha un punto, un segno, una storia
+di ciò che si è disfatto. Tutto il sapere dell'editor sta lì, e una
+stringa non ne ha niente.
+
+Perciò la materia è il buffer, come per il falegname è il legno. Ma il
+legno sta sul banco e non nel progetto: i conti si fanno a parte, con
+i numeri, e il ferro tocca il pezzo alla fine. Lo stesso qui. Il buffer
+è ciò /su cui/ lavori, non ciò che passi di mano in mano fra le tue
+funzioni: fra quelle passano valori.
+
 * L'effetto sta al bordo
 
-Le funzioni di Emacs che toccano il testo hanno un argomento che non
-si scrive: il /buffer corrente/. =insert= non dice dove inserisce,
-=point-min= non dice di quale buffer. Lo leggono da uno stato, come in
-Racket =display= legge =(current-output-port)=. Sono primitive
-dell'editor e non hanno un'altra forma: l'implicito non si toglie.
+C'è una ragione in più per tenerlo al suo posto. Le funzioni di Emacs
+che toccano il testo hanno un argomento che non si scrive: il /buffer
+corrente/. =insert= non dice dove inserisce, =point-min= non dice di
+quale buffer. Lo leggono da uno stato, come in Racket =display= legge
+=(current-output-port)=. Sono primitive dell'editor e non hanno
+un'altra forma: l'implicito non si toglie.
 
 Si confina. Ci sono tre casi, e in tutti e tre da fuori si vedono solo
 valori.
@@ -334,6 +350,8 @@ voi che scrivete, una materia pari alle vostre forze. Un comando
 piccolo che usi ogni giorno vale più di un pacchetto.
 
 - Il lavoro è la giuntura: le parole ci sono già.
+- La materia è il buffer: ciò su cui lavori, non ciò che passi fra le
+  funzioni.
 - Il buffer corrente è un argomento che non si scrive: non si toglie,
   si confina. Valori finché si può, l'effetto in fondo.
 - La firma è nei nomi: =eldoc= mentre scrivi, =C-h f=, =M-x shortdoc=.
