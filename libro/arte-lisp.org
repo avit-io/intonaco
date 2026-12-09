@@ -1,0 +1,236 @@
+#+title: L'arte di Emacs Lisp
+#+subtitle: Callida iunctura
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Il Lisp lo hai imparato altrove: come si valuta un'espressione, che
+cos'è una chiusura, come si scompone un problema. Il capitolo 10 dice
+quale parte di Emacs Lisp tenere. Resta ciò che nessun libro sul
+linguaggio dice, perché non è del linguaggio: è di Emacs. Che cosa si
+lavora, con quali arnesi, e come si lascia il banco.
+
+Siamo di nuovo in bottega, e ti do ancora del tu.
+
+Orazio, nella stessa lettera, dice al poeta di non coniare parole se
+non deve. La bravura è un'altra:
+
+#+begin_quote
+/dixeris egregie, notum si callida verbum reddiderit iunctura novum/
+
+avrai detto benissimo, se un accostamento accorto renderà nuova una
+parola nota.
+#+end_quote
+
+Un comando tuo è questo: parole note, accostate. Emacs ha già qualche
+migliaio di comandi e di funzioni; quasi tutto ciò che ti serve c'è, e
+il lavoro è la giuntura.
+
+* La materia è il buffer
+
+Negli altri linguaggi il testo è una stringa, e la si passa di mano in
+mano. Qui il testo sta in un buffer (capitolo 3), e ci si lavora
+dentro, con il punto. Se il testo che hai è una stringa, mettila su un
+banco: =with-temp-buffer= ne fa uno, e lo butta quando hai finito.
+
+Sul banco hai tutti gli arnesi dell'editor, perché i comandi che dai
+alla tastiera sono funzioni, e le funzioni si chiamano:
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (insert "pera\nmela\nuva\n")
+  (sort-lines nil (point-min) (point-max))
+  (buffer-string))
+#+end_src
+
+#+RESULTS:
+: "mela
+: pera
+: uva
+: "
+
+=sort-lines= è lo stesso che chiami con =M-x=. Non hai dovuto dividere
+la stringa in righe, ordinare una lista, ricucirla.
+
+* Scrivi il gesto che faresti a mano
+
+Per scrivere un comando, fallo prima con le dita, piano, e chiedi il
+nome di ogni tasto con =C-h k= (capitolo 6). La lista dei nomi è la
+prima stesura.
+
+Poi limala, perché alcuni comandi sono fatti per la mano e non per i
+programmi: lasciano il segno, scrivono messaggi, contano le righe come
+le vede l'occhio. Emacs lo sa, e lo dice a chi glielo chiede:
+
+#+begin_src emacs-lisp
+(mapcar (lambda (comando) (list comando (get comando 'interactive-only)))
+        '(beginning-of-buffer next-line replace-string))
+#+end_src
+
+#+RESULTS:
+: ((beginning-of-buffer "use `(goto-char (point-min))' instead.") (next-line forward-line) (replace-string "use `search-forward' and `replace-match' instead."))
+
+Il compilatore ti avverte con le stesse parole (=make compile=). Dagli
+retta: in un programma si va all'inizio con =(goto-char (point-min))=,
+e si scende con =forward-line=.
+
+* Chiedi a chi sa già
+
+Non cercare con un'espressione regolare ciò che il modo del buffer sa
+già (capitolo 5). Dove finisce un simbolo, una parola, un'espressione
+dipende dal linguaggio, e il modo lo ha scritto nella sua tabella di
+sintassi. Tu chiedi:
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (delay-mode-hooks (emacs-lisp-mode))
+  (insert "(setq fill-column 80)")
+  (goto-char 10)
+  (list (thing-at-point 'symbol)
+        (bounds-of-thing-at-point 'symbol)
+        (bounds-of-thing-at-point 'list)))
+#+end_src
+
+#+RESULTS:
+: ("fill-column" (7 . 18) (1 . 22))
+
+È la stessa regola dell'altra arte: guarda il pezzo. =forward-sexp=,
+=forward-word=, =thing-at-point= sanno che cos'è un pezzo qui; la tua
+espressione regolare lo saprebbe per un linguaggio solo, e male.
+
+* Lascia il banco come l'hai trovato
+
+Chi chiama il tuo comando stava facendo qualcosa: aveva il punto in un
+posto, guardava un buffer. Se per lavorare devi andare altrove, torna.
+=save-excursion= lo fa per te: ricorda buffer e punto, e li rimette
+comunque vada.
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (insert "uno due tre")
+  (goto-char 5)
+  (list (save-excursion (goto-char (point-max)) (point))
+        (point)))
+#+end_src
+
+#+RESULTS:
+: (12 5)
+
+Ha due fratelli: =save-restriction=, se restringi il buffer, e
+=with-current-buffer=, se lavori in un altro. E quando cambi una
+variabile per il tempo di un lavoro, non assegnarla e poi rimetterla:
+legala con =let=, che la rimette da sé (capitolo 7).
+
+* Fuori chiedi, dentro lavora
+
+Una funzione diventa comando con =interactive= (capitolo 2), e
+=interactive= dice una cosa sola: da dove vengono gli argomenti quando
+a chiamare è una persona. ="r"= vuol dire «i due capi della regione».
+
+#+begin_src emacs-lisp
+(defun intonaco-libro-conta (inizio fine)
+  "Dice quante parole ci sono fra INIZIO e FINE."
+  (interactive "r")
+  (message "%d parole" (count-words inizio fine)))
+
+(list (commandp 'intonaco-libro-conta)
+      (with-temp-buffer
+        (insert "uno due tre")
+        (intonaco-libro-conta 1 8)))
+#+end_src
+
+#+RESULTS:
+: (t "2 parole")
+
+La seconda metà della risposta è il guadagno: lo stesso comando si
+chiama da un programma, con due numeri, senza regione e senza
+tastiera. Tieni le domande in =interactive= e il lavoro nel corpo, e
+ogni comando che scrivi sarà anche una parola nota per il prossimo.
+Quando il lavoro cresce, staccalo in funzioni che non toccano niente:
+è il nucleo e il guscio del capitolo 10.
+
+* Aggancia, non riscrivere
+
+Per cambiare ciò che Emacs fa in un certo momento c'è un posto
+previsto: l'hook (capitolo 5). Chi ha scritto il salvataggio ha
+lasciato un gancio prima e uno dopo, e tu ci appendi la tua funzione.
+Con l'ultimo argomento a =t= la appendi per questo buffer soltanto.
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (insert "riga   \n")
+  (add-hook 'before-save-hook #'delete-trailing-whitespace nil t)
+  (run-hooks 'before-save-hook)
+  (buffer-string))
+#+end_src
+
+#+RESULTS:
+: "riga
+: "
+
+Esiste anche =advice-add=, che avvolge una funzione qualsiasi, altrui
+compresa, e ne cambia il comportamento per tutti. Orazio ha la regola
+anche per questo: /nec deus intersit, nisi dignus vindice nodus/, non
+intervenga un dio, se il nodo non è degno di chi lo scioglie.
+L'advice è il dio calato dalla macchina. Prima cerca il gancio, poi
+una variabile che già regola la cosa (=C-h v=, =M-x customize-group=);
+l'advice è per quando non c'è né l'uno né l'altra.
+
+* Quando non puoi, dillo a chi ha sbagliato
+
+Gli errori sono di due specie. Se si è rotto il programma, =error=. Se
+è la persona ad aver chiesto una cosa che qui non si può fare (non c'è
+una regione, il buffer non è di un file), =user-error=: il messaggio
+compare in basso e basta. La differenza la fa il debugger, che per gli
+sbagli della persona non si apre:
+
+#+begin_src emacs-lisp
+(and (memq 'user-error debug-ignored-errors) t)
+#+end_src
+
+#+RESULTS:
+: t
+
+Scrivi il messaggio per chi lo leggerà mentre fa altro: che cosa manca,
+non che cosa è fallito.
+
+* Dai un nome che si trovi
+
+Emacs Lisp non ha moduli: tutti i nomi stanno in una stanza sola. Per
+questo ogni nome tuo comincia con il tuo prefisso, =intonaco-= qui, e
+quelli che non sono per gli altri hanno due trattini,
+=intonaco-bench--command=. Non è burocrazia. È ciò che fa funzionare
+=M-x= e =C-h f=: scrivi il prefisso, e hai davanti tutto ciò che hai
+fatto.
+
+La prima riga della documentazione è una frase intera, e dice che cosa
+fa la funzione a chi la chiama. È quella che =C-h f= e =M-x= mostrano,
+ed è spesso tutto ciò che di te verrà letto.
+
+* Prova sul vivo
+
+Non scrivere dieci righe e poi provarle. Scrivi un'espressione, =C-x
+C-e=, guarda; la successiva. L'editor in cui scrivi è il programma che
+stai cambiando, e ti risponde subito (capitolo 7). Quando una funzione
+fa ciò che deve, =C-M-x= la definisce, e il tasto dopo la usa già.
+
+Ciò che hai provato a mano e vuoi che resti vero, scrivilo in un test:
+il nucleo si prova senza aprire niente, e i comandi si provano sul
+banco, con =with-temp-buffer=, come fanno gli esempi di questa pagina.
+
+* In breve
+
+/Sumite materiam vestris, qui scribitis, aequam viribus/: prendete,
+voi che scrivete, una materia pari alle vostre forze. Un comando
+piccolo che usi ogni giorno vale più di un pacchetto.
+
+- Il lavoro è la giuntura: le parole ci sono già.
+- La materia è il buffer. Le stringhe vanno sul banco.
+- Fallo a mano, chiedi i nomi, poi lima i comandi fatti per la mano.
+- Che cos'è un pezzo lo sa il modo: chiedilo.
+- Lascia punto, buffer e variabili come li hai trovati.
+- Le domande in =interactive=, il lavoro nel corpo.
+- Prima il gancio, poi la variabile, poi l'advice.
+- Lo sbaglio della persona è =user-error=.
+- Prefisso tuo, prima riga che dica che cosa fa.
+- Un'espressione alla volta, valutata subito.
+
+← [[file:README.org][Torna all'indice]]
