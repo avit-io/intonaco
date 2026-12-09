@@ -52,9 +52,9 @@ quelli del testo per le persone da =text-mode=.
 #+RESULTS:
 : (lisp-data-mode prog-mode)
 
-È così che Intonaco accende i numeri di riga relativi «in tutti i
-linguaggi» senza nominarne nessuno: li aggancia a =prog-mode=, e ogni
-modo di programmazione, presente e futuro, li riceve.
+È così che Intonaco segna la colonna 80 «in tutti i linguaggi» senza
+nominarne nessuno: la aggancia a =prog-mode=, e ogni modo di
+programmazione, presente e futuro, la riceve.
 
 * Gli hook: «quando succede questo, chiama queste funzioni»
 
@@ -71,12 +71,14 @@ mette due funzioni nell'hook di =prog-mode=:
 #+RESULTS:
 : (t t)
 
-E l'effetto si vede accendendo un modo di programmazione e un modo di
-testo, ciascuno in un buffer nuovo:
+I numeri di riga stanno anche negli hook di =text-mode= e di =conf-mode=:
+servono in ogni file, YAML e configurazioni compresi. La colonna 80 solo
+dove si scrive codice, e l'effetto si vede accendendo un modo di
+programmazione e un modo di testo, ciascuno in un buffer nuovo:
 
 #+begin_src emacs-lisp
-(list (with-temp-buffer (emacs-lisp-mode) display-line-numbers-mode)
-      (with-temp-buffer (text-mode) display-line-numbers-mode))
+(list (with-temp-buffer (emacs-lisp-mode) display-fill-column-indicator-mode)
+      (with-temp-buffer (text-mode) display-fill-column-indicator-mode))
 #+end_src
 
 #+RESULTS:
