@@ -61,20 +61,17 @@ programmazione, presente e futuro, la riceve.
 Un /hook/ è una lista di funzioni che Emacs chiama in un momento
 preciso. Ogni modo principale, quando si accende, chiama il suo hook, e
 prima quelli dei modi da cui discende. Intonaco, in =lisp/intonaco-look.el=,
-mette due funzioni nell'hook di =prog-mode=:
+mette una funzione nell'hook di =prog-mode=:
 
 #+begin_src emacs-lisp
-(list (and (memq #'display-line-numbers-mode prog-mode-hook) t)
-      (and (memq #'display-fill-column-indicator-mode prog-mode-hook) t))
+(and (memq #'display-fill-column-indicator-mode prog-mode-hook) t)
 #+end_src
 
 #+RESULTS:
-: (t t)
+: t
 
-I numeri di riga stanno anche negli hook di =text-mode= e di =conf-mode=:
-servono in ogni file, YAML e configurazioni compresi. La colonna 80 solo
-dove si scrive codice, e l'effetto si vede accendendo un modo di
-programmazione e un modo di testo, ciascuno in un buffer nuovo:
+L'effetto si vede accendendo un modo di programmazione e un modo di
+testo, ciascuno in un buffer nuovo:
 
 #+begin_src emacs-lisp
 (list (with-temp-buffer (emacs-lisp-mode) display-fill-column-indicator-mode)
@@ -83,6 +80,10 @@ programmazione e un modo di testo, ciascuno in un buffer nuovo:
 
 #+RESULTS:
 : (t nil)
+
+I numeri di riga, invece, non passano da un hook: sono accesi in ogni
+buffer (=global-display-line-numbers-mode=), perché servono ovunque si
+voglia saltare a una riga.
 
 Gli hook sono il modo normale di personalizzare Emacs: non si cambia il
 codice di un modo, gli si dice «quando ti accendi, fai anche questo».

@@ -34,11 +34,9 @@
   (setq standard-display-table (make-display-table)))
 (set-display-table-slot standard-display-table 'vertical-border ?│)
 
-;; Relative numbers wherever a file is edited: code (`prog-mode'), prose and
-;; YAML (`text-mode'), configuration files (`conf-mode').  Buffers that are
-;; not files (shell, help, minibuffer) stay without.
-(dolist (hook '(prog-mode-hook text-mode-hook conf-mode-hook))
-  (add-hook hook #'display-line-numbers-mode))
+;; Relative numbers everywhere: one rule, no cases to remember.  Emacs
+;; itself leaves out the minibuffer.
+(global-display-line-numbers-mode 1)
 ;; Column 80 only where code is written:
 ;; `prog-mode-hook' runs in every buffer of a programming language.
 (add-hook 'prog-mode-hook #'display-fill-column-indicator-mode)
