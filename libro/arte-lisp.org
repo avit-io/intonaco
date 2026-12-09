@@ -24,20 +24,79 @@ Un comando tuo è questo: parole note, accostate. Emacs ha già qualche
 migliaio di comandi e di funzioni; quasi tutto ciò che ti serve c'è, e
 il lavoro è la giuntura.
 
-* La materia è il buffer
+* L'effetto sta al bordo
 
-Negli altri linguaggi il testo è una stringa, e la si passa di mano in
-mano. Qui il testo sta in un buffer (capitolo 3), e ci si lavora
-dentro, con il punto. Se il testo che hai è una stringa, mettila su un
-banco: =with-temp-buffer= ne fa uno, e lo butta quando hai finito.
+Le funzioni di Emacs che toccano il testo hanno un argomento che non
+si scrive: il /buffer corrente/. =insert= non dice dove inserisce,
+=point-min= non dice di quale buffer. Lo leggono da uno stato, come in
+Racket =display= legge =(current-output-port)=. Sono primitive
+dell'editor e non hanno un'altra forma: l'implicito non si toglie.
 
-Sul banco hai tutti gli arnesi dell'editor, perché i comandi che dai
-alla tastiera sono funzioni, e le funzioni si chiamano:
+Si confina. Ci sono tre casi, e in tutti e tre da fuori si vedono solo
+valori.
+
+*Il dato è un valore.* Allora niente buffer: valori in ingresso, valori
+in uscita, come hai imparato altrove.
 
 #+begin_src emacs-lisp
+(string-join (seq-sort #'string< (split-string "pera\nmela\nuva" "\n"))
+             "\n")
+#+end_src
+
+#+RESULTS:
+: "mela
+: pera
+: uva"
+
+*Il buffer serve come arnese.* Chi sa che cos'è una parola, una frase,
+un'espressione è l'editor, e lavora solo su un buffer. Allora il buffer
+si apre e si chiude /dentro/ una funzione, che da fuori prende una
+stringa e ne restituisce una:
+
+#+begin_src emacs-lisp
+(defun intonaco-libro-ordina (testo)
+  "Restituisce TESTO con le righe in ordine."
+  (with-temp-buffer
+    (insert testo)
+    (sort-lines nil (point-min) (point-max))
+    (buffer-string)))
+
+(intonaco-libro-ordina "pera\nmela\nuva\n")
+#+end_src
+
+#+RESULTS:
+: "mela
+: pera
+: uva
+: "
+
+Dentro si legge così. =with-temp-buffer= crea un buffer vuoto, lo rende
+corrente per la durata del corpo, e vale quanto l'ultima espressione.
+=insert= e =sort-lines= restituiscono =nil=: non valgono niente,
+/fanno/, sul buffer corrente. =buffer-string= non fa niente: lo
+/legge/. Lo stato esiste fra la parentesi che apre =with-temp-buffer= e
+quella che lo chiude, come una variabile locale; chi chiama
+=intonaco-libro-ordina= non lo vede.
+
+Quale delle due specie sia una funzione, la firma non lo dice. Lo dice
+la prima riga della documentazione, con il verbo: /Insert.../,
+/Sort.../, /Delete.../ fanno; /Return.../ restituisce.
+
+*Il buffer è quello della persona.* È il comando, e qui l'effetto è lo
+scopo. Sta in fondo, e prima c'è solo calcolo:
+
+#+begin_src emacs-lisp
+(defun intonaco-libro-ordina-regione (inizio fine)
+  "Mette in ordine le righe fra INIZIO e FINE."
+  (interactive "r")
+  (let ((nuovo (intonaco-libro-ordina (buffer-substring inizio fine))))
+    (delete-region inizio fine)
+    (goto-char inizio)
+    (insert nuovo)))
+
 (with-temp-buffer
   (insert "pera\nmela\nuva\n")
-  (sort-lines nil (point-min) (point-max))
+  (intonaco-libro-ordina-regione (point-min) (point-max))
   (buffer-string))
 #+end_src
 
@@ -47,8 +106,60 @@ alla tastiera sono funzioni, e le funzioni si chiamano:
 : uva
 : "
 
-=sort-lines= è lo stesso che chiami con =M-x=. Non hai dovuto dividere
-la stringa in righe, ordinare una lista, ricucirla.
+Tre righe di effetto, tutte dopo il =let=. È il nucleo e il guscio del
+capitolo 10: un editor esiste per cambiare buffer, e non si tratta di
+evitarlo, ma di sapere sempre in quale riga succede.
+
+* Leggi la firma, e impara i nomi
+
+Le parole note bisogna conoscerle, e Lisp non ti aiuta con i tipi: una
+funzione non dichiara che cosa prende. Lo dice con i nomi degli
+argomenti, e con la documentazione, dove gli stessi nomi tornano in
+maiuscolo. È poco, ed è sempre a un tasto:
+
+- mentre scrivi, appena dopo il nome della funzione, la firma compare
+  in basso, nell'area dell'eco. È =eldoc=, ed è acceso;
+- =C-h f= (=describe-function=) la dà intera, con la documentazione e
+  il file dove la funzione è definita;
+- e la si può chiedere, come tutto:
+
+#+begin_src emacs-lisp
+(list (help-function-arglist 'count-words t)
+      (func-arity 'count-words))
+#+end_src
+
+#+RESULTS:
+: ((start end &optional totals) (2 . 3))
+
+Due argomenti obbligatori e uno a scelta, dopo =&optional=; =&rest=
+raccoglie tutti quelli che seguono.
+
+La grammatica sta nei nomi, e si impara presto perché è fatta di poche
+abitudini. =start= e =end= (o =beg= e =end=) sono due posizioni nel
+buffer: ogni funzione che li prende lavora su un tratto di testo, e le
+puoi dare la regione. Un nome che finisce in =-p= fa una domanda e
+risponde sì o no. =with-= prepara qualcosa, esegue il corpo e
+smonta; =save-= ricorda qualcosa e lo rimette. Il primo pezzo del nome
+dice di che cosa si parla: =buffer-=, =window-=, =string-=, =file-=.
+Sono abitudini, come quelle dei tasti: forti, e con le loro eccezioni.
+
+Per sapere quali parole ci sono, per argomento, c'è =M-x shortdoc=:
+scegli un gruppo e hai le sue funzioni in fila, ciascuna con un
+esempio e il risultato. I gruppi sono questi (il nome con due trattini
+non è per noi; qui lo si guarda soltanto):
+
+#+begin_src emacs-lisp
+(progn (require 'shortdoc)
+       (mapcar #'car shortdoc--groups))
+#+end_src
+
+#+RESULTS:
+: (keymaps text-properties number process overlay buffer sequence regexp vector comparison symbol list hash-table file file-name string alist treesit)
+
+Quando un esempio non basta, =C-h S= (=info-lookup-symbol=) sul nome
+apre il manuale di Emacs Lisp alla pagina che lo spiega, con le
+funzioni vicine: è lì che si impara un argomento intero. E =C-h f= con
+un pezzo di nome e =TAB= elenca ciò che comincia così.
 
 * Scrivi il gesto che faresti a mano
 
@@ -223,7 +334,9 @@ voi che scrivete, una materia pari alle vostre forze. Un comando
 piccolo che usi ogni giorno vale più di un pacchetto.
 
 - Il lavoro è la giuntura: le parole ci sono già.
-- La materia è il buffer. Le stringhe vanno sul banco.
+- Il buffer corrente è un argomento che non si scrive: non si toglie,
+  si confina. Valori finché si può, l'effetto in fondo.
+- La firma è nei nomi: =eldoc= mentre scrivi, =C-h f=, =M-x shortdoc=.
 - Fallo a mano, chiedi i nomi, poi lima i comandi fatti per la mano.
 - Che cos'è un pezzo lo sa il modo: chiedilo.
 - Lascia punto, buffer e variabili come li hai trovati.
