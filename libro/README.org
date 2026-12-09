@@ -69,6 +69,10 @@ spiegano com'è fatto Emacs; l'arte dice come si lavora un testo, a chi
 il modello lo ha già, ed è scritta in un'altra voce. Si legge dopo il
 quarto, e ci si torna.
 
+Ha una gemella, [[file:arte-lisp.org][L'arte di Emacs Lisp]]: non il linguaggio, che si impara
+altrove e di cui il capitolo 10 dice la parte da tenere, ma come si
+scrive un comando per Emacs. Si legge dopo il decimo.
+
 Chi arriva da Neovim troverà qualche confronto. Non servono per capire,
 servono a sapere dove guardare: le due cose risolvono problemi simili con
 idee diverse, ed è proprio la differenza delle idee che conta.
