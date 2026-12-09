@@ -39,7 +39,9 @@ let
     vundo
     treesit-auto
     haskell-mode
+    haskell-ts-mode
     nix-mode
+    nix-ts-mode
     gleam-ts-mode
     treesit-grammars.with-all-grammars
     # keys

@@ -83,8 +83,10 @@ In that case package.el downloads nothing.")
       recentf-save-file (intonaco-state "recent")
       save-place-file (intonaco-state "places")
       project-list-file (intonaco-state "projects")
-      transient-history-file (intonaco-state "transient-history.el")
-      treesit-extra-load-path (list (intonaco-state "tree-sitter")))
+      transient-history-file (intonaco-state "transient-history.el"))
+;; Added, not assigned: with Nix the path already holds the grammars of the
+;; package, and assigning it would hide them all.
+(add-to-list 'treesit-extra-load-path (intonaco-state "tree-sitter") t)
 (make-directory (intonaco-state "auto-save/") t)
 (when (file-exists-p custom-file)
   (load custom-file nil t))
