@@ -95,7 +95,11 @@ In that case package.el downloads nothing.")
 
 (setq-default indent-tabs-mode nil      ; spaces, not tabs
               tab-width 4
-              fill-column 80)
+              fill-column 80
+              ;; A long line is never wrapped, anywhere (nowrap): it runs off
+              ;; the right edge, marked with $.  To read prose in one buffer:
+              ;; M-x toggle-truncate-lines.
+              truncate-lines t)
 
 (setq create-lockfiles nil              ; no .#file next to the sources
       make-backup-files t
