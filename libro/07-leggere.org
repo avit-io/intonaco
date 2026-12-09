@@ -183,11 +183,11 @@ L'ordine in cui leggere il repository è l'ordine in cui Emacs lo esegue:
 #+begin_src emacs-lisp
 (seq-filter (lambda (m) (featurep m))
             '(intonaco-base intonaco-look intonaco-search intonaco-code
-              intonaco-tmux intonaco-bench intonaco-keys))
+              intonaco-tmux intonaco-clipboard intonaco-bench intonaco-keys))
 #+end_src
 
 #+RESULTS:
-: (intonaco-base intonaco-look intonaco-search intonaco-code intonaco-tmux intonaco-bench intonaco-keys)
+: (intonaco-base intonaco-look intonaco-search intonaco-code intonaco-tmux intonaco-clipboard intonaco-bench intonaco-keys)
 
 Ogni file comincia con un commento, e il commento ha un paragrafo «For
 beginners» che spiega le idee di Lisp che quel file usa. Il metodo di

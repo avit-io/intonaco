@@ -2,20 +2,16 @@
 
 ;;; Commentary:
 ;; tmux remains the manager of sessions and windows; Emacs does not play
-;; multiplexer.  This module talks to it in three ways:
+;; multiplexer.  This module talks to it in two ways:
 ;;
-;; - `intonaco-tmux-sessionizer'  opens the sessionizer in a popup
-;;                                 (Primeagen's C-f)
 ;; - `intonaco-tmux-window'       a new tmux window at the project root
 ;; - `intonaco-tmux-send'         sends the region or the line to a pane
 ;;                                 (REPL, tests, server)
 ;;
-;; and `intonaco-tmux-clipboard-mode' copies to the system clipboard
-;; through OSC 52, even from `emacs -nw' inside tmux.
-;;
 ;; Convention: the Emacs daemon has the same name as the tmux session
-;; (`intonaco-sessionizer' starts it that way), so `daemonp' tells which
-;; session this Emacs belongs to.
+;; (bin/intonaco-session starts it that way), so `daemonp' tells which
+;; session this Emacs belongs to.  Picking a project and changing session
+;; is not Emacs's business: that is tmux and whatever sessionizer one has.
 ;;
 ;; A library: loading it changes nothing.  The arguments for tmux are
 ;; built by pure functions, tested without tmux.
@@ -29,9 +25,6 @@
 ;;   whoever calls tmux goes through it, and the tests put a fake
 ;;   function there that records the calls.  Functions are values, as in
 ;;   Racket; `funcall' calls the one held in a variable.
-;; - `define-minor-mode' writes in one go the mode's variable, the
-;;   function that turns it on and off, and its documentation.  The body
-;;   runs at every change of state.
 ;; - `interactive' turns a function into a command, callable with M-x or
 ;;   from a key; its list says how to ask for the arguments.
 
@@ -49,18 +42,11 @@
   "The tmux executable."
   :type 'string)
 
-(defcustom intonaco-tmux-sessionizer "intonaco-sessionizer"
-  "Command that picks a project and opens or reaches its session."
-  :type 'string)
-
-(defcustom intonaco-tmux-popup '("-w" "80%" "-h" "60%")
-  "Size options for `display-popup'."
-  :type '(repeat string))
-
-(defcustom intonaco-tmux-target ":shell"
+(defcustom intonaco-tmux-target "{last}"
   "Default pane for `intonaco-tmux-send'.
-If it starts with \":\" it is a window of this Emacs's session:
-\":shell\" is the one the sessionizer opens next to the editor."
+\"{last}\" is the pane one was in before this one: the shell, the REPL or
+the tests open beside the editor.  If it starts with \":\" it is a window
+of this Emacs's session: \":2\", \":shell\"."
   :type 'string)
 
 (defvar intonaco-tmux-run-function #'intonaco-tmux--run
@@ -89,10 +75,6 @@ Tests replace it.")
 
 ;;;; Arguments (pure functions)
 
-(defun intonaco-tmux--sessionizer-arguments ()
-  "Arguments that open the sessionizer in a popup."
-  `("display-popup" "-E" ,@intonaco-tmux-popup ,intonaco-tmux-sessionizer))
-
 (defun intonaco-tmux--window-arguments (directory &optional command)
   "Arguments for a new window in DIRECTORY running COMMAND."
   `("new-window" "-c" ,directory ,@(and command (list command))))
@@ -108,16 +90,11 @@ Tests replace it.")
   (list `("send-keys" "-t" ,target "-l" ,text)
         `("send-keys" "-t" ,target "Enter")))
 
-(defun intonaco-tmux--osc52 (text)
-  "OSC 52 sequence that puts TEXT on the terminal's clipboard."
-  (format "\e]52;c;%s\a"
-          (base64-encode-string (encode-coding-string text 'utf-8) t)))
-
 ;;;; Running
 
 (defun intonaco-tmux--run (arguments &optional async)
   "Run tmux with ARGUMENTS.
-If ASYNC, do not wait (popups need this).  Otherwise return the output,
+If ASYNC, do not wait.  Otherwise return the output,
 or signal a readable error."
   (unless (executable-find intonaco-tmux-program)
     (user-error "Cannot find tmux"))
@@ -137,14 +114,6 @@ or signal a readable error."
     (user-error "This Emacs is not running inside tmux")))
 
 ;;;; Commands
-
-;;;###autoload
-(defun intonaco-tmux-sessionizer ()
-  "Open the sessionizer in a tmux popup."
-  (interactive)
-  (intonaco-tmux--require)
-  (funcall intonaco-tmux-run-function
-           (intonaco-tmux--sessionizer-arguments) t))
 
 ;;;###autoload
 (defun intonaco-tmux-window (&optional command)
@@ -174,32 +143,6 @@ With a prefix argument, ask for the target."
     (dolist (arguments (intonaco-tmux--send-arguments target text))
       (funcall intonaco-tmux-run-function arguments))
     (deactivate-mark)))
-
-;;;; Clipboard through OSC 52
-
-(defvar intonaco-tmux--previous-cut nil
-  "`interprogram-cut-function' before `intonaco-tmux-clipboard-mode'.")
-
-(defun intonaco-tmux-copy (text)
-  "Put TEXT on the clipboard: OSC 52 in terminals, the usual way in GUI frames."
-  (cond ((display-graphic-p)
-         (when intonaco-tmux--previous-cut
-           (funcall intonaco-tmux--previous-cut text)))
-        ((not noninteractive)
-         (send-string-to-terminal (intonaco-tmux--osc52 text)))))
-
-;;;###autoload
-(define-minor-mode intonaco-tmux-clipboard-mode
-  "Copy to the system clipboard through OSC 52 from terminal frames.
-Needs `set -g set-clipboard on' in tmux (see tmux/intonaco.conf)."
-  :global t
-  :group 'intonaco-tmux
-  (if intonaco-tmux-clipboard-mode
-      (unless (eq interprogram-cut-function #'intonaco-tmux-copy)
-        (setq intonaco-tmux--previous-cut interprogram-cut-function
-              interprogram-cut-function #'intonaco-tmux-copy))
-    (when (eq interprogram-cut-function #'intonaco-tmux-copy)
-      (setq interprogram-cut-function intonaco-tmux--previous-cut))))
 
 (provide 'intonaco-tmux)
 ;;; intonaco-tmux.el ends here

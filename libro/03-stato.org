@@ -211,7 +211,8 @@ vivo in sottofondo (un /daemon/), i frame possono andare e venire:
 =emacsclient= apre un frame su un Emacs che c'è già, con tutti i suoi
 buffer. Chiudere il frame non chiude il daemon.
 
-In Intonaco ogni sessione di tmux ha il suo daemon, con lo stesso nome:
+In Intonaco ogni sessione di tmux ha il suo daemon, con lo stesso nome
+(lo apre =intonaco-session=, capitolo 8):
 un progetto, una sessione, un Emacs con i buffer di quel progetto. Si
 chiude la finestra dell'editor, la si riapre, e i buffer sono dove li si
 era lasciati.

@@ -1,5 +1,5 @@
 # nix flake check, at the revisions flake.lock names: the Emacs tests, the whole configuration
-# started alone, the Go tests, the package.
+# started alone, the package.
 name: check
 
 on:

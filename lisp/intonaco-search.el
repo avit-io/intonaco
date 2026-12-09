@@ -6,7 +6,7 @@
 ;; benefits: M-x, C-x C-f, C-x b, and our bench recipes.
 ;;
 ;; The project is that of project.el; *switching* project is the job of
-;; tmux and the sessionizer.
+;; tmux, not of Emacs.
 ;;
 ;; For beginners -- how to read a `use-package':
 ;;

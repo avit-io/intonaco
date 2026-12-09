@@ -9,18 +9,19 @@ va, e dove mettere le mani per cambiarla.
 * Un progetto, una sessione, un Emacs
 
 La forma di tutto viene da Primeagen: un progetto per sessione di tmux.
-Il sessionizer (=prefix f= in tmux, =C-z f= in Emacs) sceglie una cartella
-con fzf e porta il terminale nella sua sessione, creandola se non c'è,
-con due finestre: =editor= e =shell=.
+Scegliere il progetto e passare da una sessione all'altra è affare di
+tmux e del sessionizer che ognuno ha: Intonaco non ne porta uno.
 
-Nella finestra =editor= gira =emacsclient=, collegato a un daemon che ha
-il nome della sessione (capitolo 3). Le conseguenze si ricavano:
+Intonaco porta il comando =intonaco-session=. Dentro una sessione apre
+=emacsclient=, collegato a un daemon che ha il nome della sessione
+(capitolo 3), e lo avvia se non c'è; il nome lo chiede a tmux. Le
+conseguenze si ricavano:
 
 - ogni progetto ha il suo processo Emacs, con i suoi buffer, come ogni
   progetto in Neovim ha il suo =nvim=; i buffer di un progetto non si
   mescolano con quelli di un altro;
-- chiudere la finestra =editor= chiude il frame, non il daemon: si
-  riapre e i buffer sono lì;
+- chiudere la finestra dell'editor chiude il frame, non il daemon: si
+  rilancia =intonaco-session= e i buffer sono lì;
 - per passare a un altro progetto non si cambia niente in Emacs: si
   cambia sessione di tmux. Per questo, dentro Emacs, i comandi del
   progetto non chiedono mai /quale/ progetto: è quello della sessione.
@@ -35,8 +36,9 @@ qualsiasi, non è un daemon:
 #+RESULTS:
 : nil
 
-In una sessione del sessionizer la risposta è il nome della sessione, ed
-è così che =lisp/intonaco-tmux.el= sa a quale sessione appartiene.
+In un Emacs aperto con =intonaco-session= la risposta è il nome della
+sessione, ed è così che =lisp/intonaco-tmux.el= sa a quale sessione
+appartiene.
 
 * C-z: una tabella di tabelle
 
@@ -55,20 +57,19 @@ una tabella; dentro, =p= e =l= portano ad altre due:
 #+end_src
 
 #+RESULTS:
-| tasto | comando                   |
-|-------+---------------------------|
-| C-z R | recompile                 |
-| C-z b | consult-buffer            |
-| C-z f | intonaco-tmux-sessionizer |
-| C-z g | magit-status              |
-| C-z l | → una tabella             |
-| C-z o | intonaco-ocra-toggle      |
-| C-z p | → una tabella             |
-| C-z q | intonaco-bench-notebook   |
-| C-z r | intonaco-bench-recipe     |
-| C-z s | intonaco-tmux-send        |
-| C-z t | intonaco-tmux-window      |
-| C-z u | vundo                     |
+| tasto | comando                 |
+|-------+-------------------------|
+| C-z R | recompile               |
+| C-z b | consult-buffer          |
+| C-z g | magit-status            |
+| C-z l | → una tabella           |
+| C-z o | intonaco-ocra-toggle    |
+| C-z p | → una tabella           |
+| C-z q | intonaco-bench-notebook |
+| C-z r | intonaco-bench-recipe   |
+| C-z s | intonaco-tmux-send      |
+| C-z t | intonaco-tmux-window    |
+| C-z u | vundo                   |
 
 =C-z= normalmente sospende Emacs, cosa che dentro tmux non serve a
 niente; ed è uno dei pochi tasti comodi che arrivano intatti in ogni
@@ -171,20 +172,28 @@ codice.
 
 * Copiare dal terminale: una variabile che contiene una funzione
 
-Emacs nel terminale, dentro tmux, magari via ssh, non può parlare con
-gli appunti del sistema. Ma il terminale sì, con una sequenza speciale
-(OSC 52). Intonaco la usa così: Emacs, ogni volta che qualcosa entra
-nel kill ring, chiama la funzione che sta nella variabile
-=interprogram-cut-function=. Il modo secondario
-=intonaco-tmux-clipboard-mode=, quando si accende, mette lì la sua; quando
-si spegne, rimette quella di prima.
+Emacs nel terminale, dentro tmux, magari via ssh, non può parlare da
+solo con gli appunti del sistema. Intonaco gli dà due strade, e prende
+la prima che c'è: i comandi del sistema (=wl-copy= e =wl-paste=, gli
+stessi che usano gli altri programmi del terminale), con cui si copia e
+si incolla; oppure una sequenza speciale che il terminale capisce (OSC
+52), con cui si può solo copiare.
+
+In tutti e due i casi il meccanismo è lo stesso: Emacs, ogni volta che
+qualcosa entra nel kill ring, chiama la funzione che sta nella
+variabile =interprogram-cut-function=, e prima di incollare chiede a
+quella che sta in =interprogram-paste-function= se un altro programma ha
+messo qualcosa negli appunti. Il modo secondario
+=intonaco-clipboard-mode=, quando si accende, mette lì le sue; quando si
+spegne, rimette quelle di prima.
 
 #+begin_src emacs-lisp
-(list intonaco-tmux-clipboard-mode interprogram-cut-function)
+(list intonaco-clipboard-mode interprogram-cut-function
+      interprogram-paste-function)
 #+end_src
 
 #+RESULTS:
-: (t intonaco-tmux-copy)
+: (t intonaco-clipboard-copy intonaco-clipboard-paste)
 
 È un piccolo esempio di un'abitudine di Emacs: molti comportamenti non
 sono scritti nel codice dei comandi, ma in variabili che contengono

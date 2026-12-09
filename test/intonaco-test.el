@@ -10,6 +10,7 @@
 (require 'ert)
 (require 'cl-lib)
 (require 'intonaco-tmux)
+(require 'intonaco-clipboard)
 (require 'intonaco-ocra)
 (require 'intonaco-bench)
 (load (expand-file-name "../tools/good-parts.el" (file-name-directory (or load-file-name buffer-file-name))) nil t)
@@ -21,10 +22,6 @@
 ;;;; tmux
 
 (ert-deftest intonaco-tmux-arguments ()
-  (let ((intonaco-tmux-popup '("-w" "80%"))
-        (intonaco-tmux-sessionizer "s"))
-    (should (equal (intonaco-tmux--sessionizer-arguments)
-                   '("display-popup" "-E" "-w" "80%" "s"))))
   (should (equal (intonaco-tmux--window-arguments "/p/" "go test ./...")
                  '("new-window" "-c" "/p/" "go test ./...")))
   (should (equal (intonaco-tmux--window-arguments "/p/")
@@ -51,19 +48,50 @@
     (should (member '("send-keys" "-t" "work:2" "-l" "(+ 1 2)") calls))
     (should (member '("send-keys" "-t" "work:2" "Enter") calls))))
 
-(ert-deftest intonaco-tmux-osc52 ()
-  (should (equal (intonaco-tmux--osc52 "ciao") "\e]52;c;Y2lhbw==\a"))
-  (should (equal (intonaco-tmux--osc52 "è") "\e]52;c;w6g=\a")))
+;;;; Clipboard
 
-(ert-deftest intonaco-tmux-clipboard-mode-is-reversible ()
+(ert-deftest intonaco-clipboard-osc52 ()
+  (should (equal (intonaco-clipboard--osc52 "ciao") "\e]52;c;Y2lhbw==\a"))
+  (should (equal (intonaco-clipboard--osc52 "è") "\e]52;c;w6g=\a")))
+
+(ert-deftest intonaco-clipboard-mode-is-reversible ()
   (let ((interprogram-cut-function #'ignore)
-        (intonaco-tmux--previous-cut nil))
-    (intonaco-tmux-clipboard-mode 1)
-    (intonaco-tmux-clipboard-mode 1)     ; twice: no recursion
-    (should (eq interprogram-cut-function #'intonaco-tmux-copy))
-    (should (eq intonaco-tmux--previous-cut #'ignore))
-    (intonaco-tmux-clipboard-mode -1)
-    (should (eq interprogram-cut-function #'ignore))))
+        (interprogram-paste-function #'always)
+        (intonaco-clipboard--previous nil)
+        (intonaco-clipboard-mode nil))
+    (intonaco-clipboard-mode 1)
+    (intonaco-clipboard-mode 1)          ; twice: the ones of before are not lost
+    (should (eq interprogram-cut-function #'intonaco-clipboard-copy))
+    (should (eq interprogram-paste-function #'intonaco-clipboard-paste))
+    (should (equal intonaco-clipboard--previous '(ignore . always)))
+    (intonaco-clipboard-mode -1)
+    (should (eq interprogram-cut-function #'ignore))
+    (should (eq interprogram-paste-function #'always))))
+
+(ert-deftest intonaco-clipboard-goes-through-the-commands ()
+  "With the commands there, copying and pasting go through them.
+A file stands for the system clipboard."
+  (let* ((board (make-temp-file "clipboard"))
+         (intonaco-clipboard-copy-command (list "sh" "-c" (format "cat > %s" board)))
+         (intonaco-clipboard-paste-command (list "cat" board))
+         (intonaco-clipboard--last nil))
+    (intonaco-clipboard-copy "perché no")
+    (should (equal (with-temp-buffer (insert-file-contents board) (buffer-string))
+                   "perché no"))
+    ;; What Emacs has just copied is not offered back to it.
+    (should (equal (intonaco-clipboard-paste) nil))
+    ;; What another program puts there is, and once only.
+    (write-region "da fuori" nil board nil 'silent)
+    (should (equal (intonaco-clipboard-paste) "da fuori"))
+    (should (equal (intonaco-clipboard-paste) nil))
+    (delete-file board)))
+
+(ert-deftest intonaco-clipboard-without-the-commands ()
+  "Without the commands there is nothing to paste, and copying does not fail."
+  (let ((intonaco-clipboard-copy-command '("no-such-command-here"))
+        (intonaco-clipboard-paste-command '("no-such-command-here")))
+    (should (equal (intonaco-clipboard-paste) nil))
+    (should (equal (intonaco-clipboard-copy "x") nil))))
 
 ;;;; Ocra
 
@@ -92,6 +120,17 @@
     (should (equal custom-enabled-themes '(ocra)))
     (should (equal (face-foreground 'font-lock-string-face) "#38641f"))
     (disable-theme 'ocra)))
+
+(ert-deftest intonaco-ocra-starts-as-the-state-says ()
+  (let* ((state (make-temp-file "state" t))
+         (process-environment (cons (concat "XDG_STATE_HOME=" state) process-environment)))
+    (should (eq (intonaco-ocra-variant-at-startup) 'dark))    ; no file
+    (make-directory (expand-file-name "ocra" state))
+    (write-region "light\n" nil (expand-file-name "ocra/mode" state) nil 'silent)
+    (should (eq (intonaco-ocra-variant-at-startup) 'light))
+    (write-region "dark\n" nil (expand-file-name "ocra/mode" state) nil 'silent)
+    (should (eq (intonaco-ocra-variant-at-startup) 'dark))
+    (delete-directory state t)))
 
 ;;;; Bench
 
@@ -145,7 +184,9 @@
 
 (ert-deftest intonaco-starts-alone ()
   "The whole configuration loads in a clean Emacs, without bottega and without Scalpello.
-It needs the packages: the check of the flake runs it with the Emacs that has them."
+It needs the packages: the check of the flake runs it with the Emacs that has them.
+The packages must be activated too, not only found: the modes are on and the
+autoloaded commands are known."
   (skip-unless (locate-library "vertico"))
   (let* ((root intonaco-test--root)
          (state (make-temp-file "state" t))
@@ -155,11 +196,11 @@ It needs the packages: the check of the flake runs it with the Emacs that has th
                                     "--eval" (format "(setq intonaco-state-dir %S)" (file-name-as-directory state))
                                     "-l" (expand-file-name "early-init.el" root)
                                     "-l" (expand-file-name "init.el" root)
-                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\")))")
+                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\") vertico-mode marginalia-mode (fboundp 'consult-buffer)))")
                       (buffer-string)))))
     (delete-directory state t)
     (should (equal (car out) 0))
-    (should (string-suffix-p "(t nil project-find-file)" (string-trim (cadr out))))))
+    (should (string-suffix-p "(t nil project-find-file t t t)" (string-trim (cadr out))))))
 
 ;;;; The good parts
 

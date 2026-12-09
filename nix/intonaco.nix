@@ -4,9 +4,9 @@
 #   bin/intonaco              → the configured Emacs (alias of bin/emacs)
 #   bin/emacs                 → the same, so `emacsclient -a ''` starts this one
 #   bin/emacsclient           → finds the bin/emacs above
-#   bin/intonaco-sessionizer  → with fzf and this emacsclient on the PATH
-#   share/intonaco/           → early-init.el, init.el, lisp/, tmux/, ocra/
-#   share/intonaco/tmux/ocra.conf → the colours of Ocra for tmux, from bottega (bottega-ocra.el)
+#   bin/intonaco-session      → this Emacs for the current tmux session: a frame on the daemon
+#                               named like the session
+#   share/intonaco/           → early-init.el, init.el, lisp/, ocra/
 #
 # The configuration is in the Nix store (read-only): the state goes to
 # $XDG_STATE_HOME/intonaco, as set in early-init.el.
@@ -19,10 +19,8 @@
 , emacs
 , racket
 , ripgrep
-, fzf
 , direnv
-, intonaco-sessionizer
-, ocra # bottega's lisp/: the palette (bottega-ocra.eld) and what writes the colours for tmux
+, ocra # bottega's lisp/: the palette (bottega-ocra.eld)
 }:
 
 let
@@ -54,16 +52,12 @@ let
     version = "0.1.0";
     src = lib.fileset.toSource {
       root = ../.;
-      fileset = lib.fileset.unions [ ../early-init.el ../init.el ../lisp ../tmux ];
+      fileset = lib.fileset.unions [ ../early-init.el ../init.el ../lisp ];
     };
-    nativeBuildInputs = [ emacs ];
     installPhase = ''
       mkdir -p $out/ocra
-      cp -r early-init.el init.el lisp tmux $out/
+      cp -r early-init.el init.el lisp $out/
       cp ${ocra}/bottega-ocra.eld $out/ocra/
-      export HOME=$TMPDIR
-      emacs --batch -Q -L ${ocra} -l bottega-ocra -f bottega-ocra-batch tmux > $out/tmux/ocra.conf
-      emacs --batch -Q -L ${ocra} -l bottega-ocra -f bottega-ocra-batch tmux-light > $out/tmux/ocra-light.conf
     '';
   };
 in
@@ -89,8 +83,9 @@ stdenvNoCC.mkDerivation {
     makeWrapper ${emacsWithPackages}/bin/emacsclient $out/bin/emacsclient \
       --prefix PATH : "$out/bin"
 
-    makeWrapper ${lib.getExe intonaco-sessionizer} $out/bin/intonaco-sessionizer \
-      --prefix PATH : "$out/bin:${lib.makeBinPath [ fzf ]}"
+    # tmux is not wrapped in: the command is for use inside tmux, which is then on the PATH.
+    makeWrapper ${../bin/intonaco-session} $out/bin/intonaco-session \
+      --prefix PATH : "$out/bin"
     runHook postInstall
   '';
 

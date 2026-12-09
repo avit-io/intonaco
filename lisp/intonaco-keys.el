@@ -11,7 +11,6 @@
 ;;   <leader>pv  netrw         C-z p v   dired-jump
 ;;   <leader>u   undotree      C-z u     vundo
 ;;   <leader>gs  fugitive      C-z g     magit-status
-;;   C-f         sessionizer   C-z f     intonaco-tmux-sessionizer
 ;;
 ;;   and for the world of garzoncello:
 ;;               recipes       C-z r     intonaco-bench-recipe
@@ -56,7 +55,6 @@
   "p" intonaco-project-map
   "l" intonaco-lsp-map
   ;; tmux
-  "f" #'intonaco-tmux-sessionizer
   "t" #'intonaco-tmux-window
   "s" #'intonaco-tmux-send
   ;; bench

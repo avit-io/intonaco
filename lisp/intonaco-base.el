@@ -45,7 +45,12 @@ In that case package.el downloads nothing.")
 
 (setq package-user-dir (intonaco-state "elpa"))
 
-(unless intonaco-packages-from-nix
+;; early-init.el turns off the activation at startup, so it is done here.
+;; Being on `load-path' is not enough: the autoloads (what makes
+;; `vertico-mode' a known command before vertico is loaded) come only
+;; with the activation.
+(if intonaco-packages-from-nix
+    (package-activate-all)
   (setq package-archives
         '(("gnu"    . "https://elpa.gnu.org/packages/")
           ("nongnu" . "https://elpa.nongnu.org/nongnu/")

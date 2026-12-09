@@ -42,7 +42,8 @@ può sempre cambiare idea, ma con il modello di Emacs in mano.
 
 * La prima settimana: lavorare, e chiedere
 
-Si usa Emacs per il lavoro vero, su un progetto solo, con il sessionizer.
+Si usa Emacs per il lavoro vero, su un progetto solo, nella sua sessione
+di tmux (=intonaco-session=).
 Le regole della settimana sono tre:
 
 - *quando non si sa un tasto, si usa =M-x= e il nome*, indovinandone un
