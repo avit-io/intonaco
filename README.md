@@ -27,9 +27,13 @@ Serve [Nix](https://nixos.org) con i flake.
 
 ```
 nix run github:avit-io/intonaco              # Emacs, già pronto, nel terminale
-nix run github:avit-io/intonaco#sessionizer  # scegli un progetto e aprine la sessione
+nix run github:avit-io/intonaco#session      # Emacs per la sessione di tmux in cui si è
 nix profile install github:avit-io/intonaco  # per tenerlo
 ```
+
+Dentro tmux, `intonaco-session` apre Emacs sul daemon che ha il nome della sessione, e lo avvia se
+non c'è: un progetto, una sessione, un Emacs con i buffer di quel progetto. Scegliere il progetto e
+cambiare sessione resta a tmux e al sessionizer che ognuno ha.
 
 Con home-manager, sulla macchina di lavoro:
 
@@ -45,20 +49,15 @@ Con home-manager, sulla macchina di lavoro:
 ```
 
 Su NixOS, o in un nixpkgs proprio, c'è l'overlay: `intonaco.overlays.default` dà `pkgs.intonaco`
-(il terminale) e `pkgs.intonaco-gui`. Il pacchetto porta con sé il frammento per tmux:
+(il terminale) e `pkgs.intonaco-gui`.
 
-```
-source-file ~/.nix-profile/share/intonaco/tmux/intonaco.conf
-source-file ~/.nix-profile/share/intonaco/tmux/ocra.conf
-```
-
-Tutto ciò da cui dipende è fissato in `flake.lock`: nixpkgs (Emacs e i suoi pacchetti, Go, Racket per
+Tutto ciò da cui dipende è fissato in `flake.lock`: nixpkgs (Emacs e i suoi pacchetti, Racket per
 racket-mode) e, di bottega, solo Ocra, la tavolozza dei colori. La configurazione sta nello store, in
 sola lettura; lo stato (la cronologia, le copie, le cache) va in `$XDG_STATE_HOME/intonaco`.
 
 Senza Nix si clona il repository in `~/.config/emacs`: i pacchetti arrivano da ELPA e MELPA al primo
 avvio, nell'ultima versione e non fissati; la tavolozza di Ocra si trova in un clone di bottega
-accanto, `../bottega`. Il sessionizer si compila con `go install ./cmd/intonaco-sessionizer`.
+accanto, `../bottega`. `bin/intonaco-session` è uno script di shell: basta averlo nel `PATH`.
 
 ## I tasti
 
@@ -67,7 +66,6 @@ mostra da sé che cosa contiene.
 
 | | |
 |---|---|
-| `prefix f`, `C-z f` | il sessionizer: un progetto, una sessione, un daemon di Emacs |
 | `C-z p f`, `C-z p s`, `C-z p v` | trovare un file, cercare nel progetto, la cartella |
 | `C-z l a`, `C-z l r`, `C-z l f` | il linguaggio: azioni, rinominare, formattare (eglot) |
 | `C-z r`, `C-z q` | le ricette del progetto, il quaderno |
@@ -83,8 +81,7 @@ mostra da sé che cosa contiene.
 | `lisp/` | la configurazione (`base`, `look`, `search`, `code`, `keys`) e le librerie di casa (`ocra`, `tmux`, `bench`) |
 | `test/` | i test delle librerie di casa, l'avvio intero da solo, gli esempi del libro |
 | `libro/` | il libricino, in Org (`make libro` ricalcola le risposte degli esempi) |
-| `cmd/intonaco-sessionizer/` | il sessionizer, in Go |
-| `tmux/` | il frammento di configurazione per tmux |
+| `bin/intonaco-session` | Emacs per la sessione di tmux in cui si è |
 | `nix/`, `flake.nix` | il pacchetto, l'overlay, il modulo per home-manager, i controlli |
 | `tools/` | il logo, disegnato a puntini (`make logo`), come quelli di bottega e di Scalpello; gli esempi del libro, valutati |
 
@@ -104,6 +101,6 @@ Scalpello è fatto così.
 ## Controllare
 
 ```
-nix flake check         # i test di Lisp e di Go, l'avvio da solo, il pacchetto
+nix flake check         # i test, l'avvio da solo, il pacchetto
 make test               # senza Nix: i soli test
 ```

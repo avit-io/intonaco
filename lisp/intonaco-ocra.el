@@ -33,6 +33,8 @@
 
 ;;; Code:
 
+(require 'subr-x)
+
 ;;;; The colours: a data file of bottega
 
 (defvar intonaco-dir)                  ; init.el's
@@ -217,6 +219,21 @@ The result has the shape `custom-theme-set-faces' wants:
 
 (defvar intonaco-ocra-variant nil
   "The variant turned on: `light', `dark' or nil.")
+
+(defun intonaco-ocra-variant-at-startup ()
+  "The variant to start with: what the file ocra/mode says, or `dark'.
+The file is in $XDG_STATE_HOME (usually ~/.local/state).  It is where Ocra
+is kept light or dark for everything that wears it, the terminal and tmux
+as well as the editors: whoever changes it writes `light' or `dark' there."
+  (let ((file (expand-file-name "ocra/mode" (or (getenv "XDG_STATE_HOME")
+                                                "~/.local/state"))))
+    (if (and (file-readable-p file)
+             (equal (string-trim (with-temp-buffer
+                                   (insert-file-contents file)
+                                   (buffer-string)))
+                    "light"))
+        'light
+      'dark)))
 
 ;;;###autoload
 (defun intonaco-ocra-activate (variant)

@@ -1,0 +1,14 @@
+#!/bin/sh
+# intonaco-session: Emacs for this tmux session.
+#
+# Inside tmux it opens a frame on the daemon named like the session, and starts
+# the daemon if it is not there: one project, one session, one Emacs with the
+# buffers of that project. Closing the frame does not close the daemon.
+# Outside tmux it is Emacs, alone.
+#
+# The name of the session is asked of tmux: who made the session, and how one
+# moves between sessions, is not this command's business.
+if [ -n "${TMUX:-}" ]; then
+  exec emacsclient -s "$(tmux display-message -p '#S')" -t -a '' "$@"
+fi
+exec emacs "$@"

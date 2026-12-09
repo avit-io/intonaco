@@ -23,7 +23,7 @@
 ;; If something goes wrong we fall back on a theme shipped with Emacs:
 ;; `condition-case' is Lisp's try/catch.
 (condition-case err
-    (intonaco-ocra-activate 'dark)
+    (intonaco-ocra-activate (intonaco-ocra-variant-at-startup))
   (error
    (message "Ocra not available (%s): using modus-vivendi"
             (error-message-string err))

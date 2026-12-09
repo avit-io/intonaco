@@ -2,8 +2,7 @@
   description = "Intonaco: Emacs as one wants it, the look and the standard tools, ready for Nix";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-  # From bottega only Ocra: the palette (lisp/bottega-ocra.eld) and what writes the colours for tmux
-  # (lisp/bottega-ocra.el). As source, without evaluating its flake.
+  # From bottega only Ocra: the palette (lisp/bottega-ocra.eld). As source, without evaluating its flake.
   inputs.bottega = { url = "github:avit-io/bottega"; flake = false; };
 
   outputs = { self, nixpkgs, bottega }:
@@ -16,21 +15,20 @@
       # For those who want Intonaco in their own nixpkgs: NixOS, home-manager, Scalpello.
       overlays.default = final: prev: {
         intonaco-ocra = "${bottega}/lisp";
-        intonaco-sessionizer = final.callPackage ./nix/sessionizer.nix { };
         intonaco = final.callPackage ./nix/intonaco.nix { emacs = final.emacs-nox; ocra = final.intonaco-ocra; };
         intonaco-gui = final.callPackage ./nix/intonaco.nix { emacs = final.emacs; ocra = final.intonaco-ocra; };
       };
 
       packages.${system} = {
         default = pkgs.intonaco;
-        inherit (pkgs) intonaco intonaco-gui intonaco-sessionizer;
+        inherit (pkgs) intonaco intonaco-gui;
       };
 
-      # nix run github:avit-io/intonaco              → Emacs in the terminal
-      # nix run github:avit-io/intonaco#sessionizer  → pick a project
+      # nix run github:avit-io/intonaco          → Emacs in the terminal
+      # nix run github:avit-io/intonaco#session  → Emacs for this tmux session
       apps.${system} = {
         default = { type = "app"; program = "${pkgs.intonaco}/bin/intonaco"; };
-        sessionizer = { type = "app"; program = "${pkgs.intonaco}/bin/intonaco-sessionizer"; };
+        session = { type = "app"; program = "${pkgs.intonaco}/bin/intonaco-session"; };
       };
 
       # home-manager: imports = [ intonaco.homeManagerModules.default ]; programs.intonaco.enable = true;
@@ -47,9 +45,6 @@
         };
 
       checks.${system} = {
-        # The Go tests run in the checkPhase of buildGoModule.
-        sessionizer = pkgs.intonaco-sessionizer;
-
         # The house libraries, the whole configuration started alone, and the book's examples
         # evaluated again, with the Emacs that has its packages.
         lisp = pkgs.runCommand "intonaco-test-lisp"
@@ -73,7 +68,7 @@
       };
 
       devShells.${system}.default = pkgs.mkShell {
-        packages = [ pkgs.intonaco pkgs.go pkgs.gopls pkgs.tmux pkgs.fzf pkgs.ripgrep pkgs.gnumake ];
+        packages = [ pkgs.intonaco pkgs.tmux pkgs.ripgrep pkgs.gnumake ];
         OCRA = "${pkgs.intonaco-ocra}";
       };
 

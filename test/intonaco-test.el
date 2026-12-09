@@ -21,10 +21,6 @@
 ;;;; tmux
 
 (ert-deftest intonaco-tmux-arguments ()
-  (let ((intonaco-tmux-popup '("-w" "80%"))
-        (intonaco-tmux-sessionizer "s"))
-    (should (equal (intonaco-tmux--sessionizer-arguments)
-                   '("display-popup" "-E" "-w" "80%" "s"))))
   (should (equal (intonaco-tmux--window-arguments "/p/" "go test ./...")
                  '("new-window" "-c" "/p/" "go test ./...")))
   (should (equal (intonaco-tmux--window-arguments "/p/")
@@ -93,6 +89,17 @@
     (should (equal (face-foreground 'font-lock-string-face) "#38641f"))
     (disable-theme 'ocra)))
 
+(ert-deftest intonaco-ocra-starts-as-the-state-says ()
+  (let* ((state (make-temp-file "state" t))
+         (process-environment (cons (concat "XDG_STATE_HOME=" state) process-environment)))
+    (should (eq (intonaco-ocra-variant-at-startup) 'dark))    ; no file
+    (make-directory (expand-file-name "ocra" state))
+    (write-region "light\n" nil (expand-file-name "ocra/mode" state) nil 'silent)
+    (should (eq (intonaco-ocra-variant-at-startup) 'light))
+    (write-region "dark\n" nil (expand-file-name "ocra/mode" state) nil 'silent)
+    (should (eq (intonaco-ocra-variant-at-startup) 'dark))
+    (delete-directory state t)))
+
 ;;;; Bench
 
 (defconst intonaco-test--workshops
@@ -145,7 +152,9 @@
 
 (ert-deftest intonaco-starts-alone ()
   "The whole configuration loads in a clean Emacs, without bottega and without Scalpello.
-It needs the packages: the check of the flake runs it with the Emacs that has them."
+It needs the packages: the check of the flake runs it with the Emacs that has them.
+The packages must be activated too, not only found: the modes are on and the
+autoloaded commands are known."
   (skip-unless (locate-library "vertico"))
   (let* ((root intonaco-test--root)
          (state (make-temp-file "state" t))
@@ -155,11 +164,11 @@ It needs the packages: the check of the flake runs it with the Emacs that has th
                                     "--eval" (format "(setq intonaco-state-dir %S)" (file-name-as-directory state))
                                     "-l" (expand-file-name "early-init.el" root)
                                     "-l" (expand-file-name "init.el" root)
-                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\")))")
+                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\") vertico-mode marginalia-mode (fboundp 'consult-buffer)))")
                       (buffer-string)))))
     (delete-directory state t)
     (should (equal (car out) 0))
-    (should (string-suffix-p "(t nil project-find-file)" (string-trim (cadr out))))))
+    (should (string-suffix-p "(t nil project-find-file t t t)" (string-trim (cadr out))))))
 
 ;;;; The good parts
 
