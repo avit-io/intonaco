@@ -45,7 +45,9 @@
 (use-package eglot
   :ensure nil
   :defer t
-  :hook ((go-ts-mode haskell-mode haskell-ts-mode nix-mode nix-ts-mode gleam-ts-mode) . eglot-ensure)
+  :hook ((go-ts-mode haskell-mode haskell-ts-mode nix-mode nix-ts-mode gleam-ts-mode
+          yaml-ts-mode terraform-mode intonaco-helm-mode)
+         . eglot-ensure)
   :custom
   (eglot-autoshutdown t)
   (eglot-sync-connect nil)
@@ -78,6 +80,60 @@
 (use-package haskell-mode :defer t)
 (use-package nix-mode :mode "\\.nix\\'")
 (use-package gleam-ts-mode :mode "\\.gleam\\'")
+
+;;;; Infrastructure: YAML, Helm, Terraform
+;; YAML has its mode in Emacs (yaml-ts-mode) and its server in Intonaco's
+;; package, because YAML is everywhere and belongs to no project.  The
+;; servers of Terraform (terraform-ls) and of Helm (helm_ls) come from the
+;; project's devShell, like the others.
+
+;; No tree-sitter mode is packaged for Terraform: the classic one.
+(use-package terraform-mode :mode "\\.tf\\(vars\\)?\\'")
+
+;; The templates of a Helm chart are not YAML: they are Go templates that
+;; write YAML, and a YAML server marks every {{ }} as an error.  So they
+;; are a language of their own, with its grammar (gotmpl) and its server
+;; (helm_ls).  The grammar colours what is inside {{ }}; the YAML around
+;; it stays plain.
+(define-derived-mode intonaco-helm-mode prog-mode "Helm"
+  "The templates of a Helm chart: Go templates that write YAML."
+  (setq-local comment-start "# ")
+  (when (treesit-ready-p 'gotmpl)
+    (treesit-parser-create 'gotmpl)
+    (setq-local treesit-font-lock-feature-list
+                '((comment) (keyword string) (function variable)))
+    (setq-local treesit-font-lock-settings
+                (treesit-font-lock-rules
+                 :language 'gotmpl :feature 'comment
+                 '((comment) @font-lock-comment-face)
+                 :language 'gotmpl :feature 'string
+                 '([(interpreted_string_literal) (raw_string_literal)] @font-lock-string-face)
+                 :language 'gotmpl :feature 'keyword
+                 '(["if" "else" "end" "range" "with" "define" "template" "block"]
+                   @font-lock-keyword-face)
+                 :language 'gotmpl :feature 'function
+                 '((function_call function: (identifier) @font-lock-function-call-face))
+                 :language 'gotmpl :feature 'variable
+                 '((field name: (identifier) @font-lock-property-use-face)
+                   (field_identifier) @font-lock-property-use-face
+                   (variable) @font-lock-variable-use-face)))
+    (treesit-major-mode-setup)))
+
+(defun intonaco-helm-template ()
+  "Choose the mode of a file under templates/: Helm's, inside a chart.
+A chart is a directory with a Chart.yaml.  Outside one, the file gets
+the mode it would have had without this rule."
+  (cond ((locate-dominating-file default-directory "Chart.yaml") (intonaco-helm-mode))
+        ((string-match-p "\\.ya?ml\\'" (buffer-file-name)) (yaml-ts-mode))
+        (t (fundamental-mode))))
+
+;; After treesit-auto (above), which fills `auto-mode-alist' too: the
+;; last added comes first.
+(add-to-list 'auto-mode-alist
+             '("/templates/.*\\.\\(ya?ml\\|tpl\\)\\'" . intonaco-helm-template))
+
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs '(intonaco-helm-mode . ("helm_ls" "serve"))))
 
 ;; Agda ships its mode together with the compiler: we load it only when
 ;; needed, asking `agda-mode locate' where it lives.
