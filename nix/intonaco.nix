@@ -32,6 +32,8 @@ let
     orderless
     marginalia
     consult
+    corfu
+    corfu-terminal
     # code
     envrc
     racket-mode
