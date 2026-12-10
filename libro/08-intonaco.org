@@ -112,10 +112,10 @@ possono togliere uno per uno, e Emacs continua a funzionare: è
 Lo stesso vale dentro il buffer, mentre si scrive: /corfu/ mostra accanto
 al cursore ciò che propone il modo o il server del linguaggio, cioè il
 completamento di sempre (=C-M-i=) senza doverlo chiamare. =RET= prende la
-proposta, =C-n= e =C-p= scorrono, =C-g= chiude. /corfu-terminal/ serve
-solo a disegnare quel menu in un terminale; /cape/ aggiunge alle
-proposte le parole dei buffer aperti, per i file in cui nessun linguaggio
-ha qualcosa da dire.
+proposta, =C-n= e =C-p= scorrono, =C-g= chiude. In un terminale quel
+menu si vede da Emacs 31 in poi. /cape/ aggiunge alle proposte le parole
+dei buffer aperti, per i file in cui nessun linguaggio ha qualcosa da
+dire.
 
 * Il progetto
 

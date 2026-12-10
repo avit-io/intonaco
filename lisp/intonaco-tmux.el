@@ -69,7 +69,7 @@ Tests replace it.")
 (defun intonaco-tmux--root ()
   "Root of the current project, or the buffer's directory."
   (expand-file-name
-   (if-let ((project (project-current nil)))
+   (if-let* ((project (project-current nil)))
        (project-root project)
      default-directory)))
 
