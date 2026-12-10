@@ -1,7 +1,7 @@
 {
   description = "Intonaco: Emacs as one wants it, the look and the standard tools, ready for Nix";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   # From bottega only Ocra: the palette (lisp/bottega-ocra.eld). As source, without evaluating its flake.
   inputs.bottega = { url = "github:avit-io/bottega"; flake = false; };
 

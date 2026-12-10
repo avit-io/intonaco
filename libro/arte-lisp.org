@@ -170,7 +170,7 @@ non è per noi; qui lo si guarda soltanto):
 #+end_src
 
 #+RESULTS:
-: (keymaps text-properties number process overlay buffer sequence regexp vector comparison symbol list hash-table file file-name string alist treesit)
+: (keymaps text-properties number process overlay buffer sequence regexp vector comparison symbol list hash-table file file-name string map alist treesit)
 
 Quando un esempio non basta, =C-h S= (=info-lookup-symbol=) sul nome
 apre il manuale di Emacs Lisp alla pagina che lo spiega, con le

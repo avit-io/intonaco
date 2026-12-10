@@ -42,17 +42,12 @@
 ;; The same in the buffer: while a word is being typed, a small menu by
 ;; the cursor with what the language server (eglot) or the mode proposes.
 ;; RET takes the candidate, C-n and C-p move, C-g closes.  By hand: C-M-i.
+;; The menu is a small frame: in a terminal it needs Emacs 31.
 (use-package corfu
   :init (global-corfu-mode 1)
   :custom
   (corfu-auto t)
   (corfu-cycle t))
-
-;; In a terminal Emacs 30 cannot draw corfu's menu (it is a small frame):
-;; corfu-terminal draws it with text.  From Emacs 31 the terminal can.
-(use-package corfu-terminal
-  :if (not (featurep 'tty-child-frames))
-  :init (corfu-terminal-mode 1))
 
 ;; Where no language proposes anything (YAML, prose), the words of the
 ;; open buffers: what M-/ does, inside the same menu.  It goes last (90),

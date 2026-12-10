@@ -133,7 +133,7 @@ ENVIRONMENT is a list of \"VAR=value\", like `process-environment'."
 
 (defun intonaco-bench--root ()
   "Root of the current project."
-  (if-let ((project (project-current nil)))
+  (if-let* ((project (project-current nil)))
       (expand-file-name (project-root project))
     (user-error "You are not in a project")))
 
