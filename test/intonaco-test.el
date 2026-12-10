@@ -30,8 +30,19 @@
                  "scalpello:2"))
   (should (equal (intonaco-tmux--full-target "%7" "scalpello") "%7"))
   (should (equal (intonaco-tmux--send-arguments "x:2" "make")
-                 '(("send-keys" "-t" "x:2" "-l" "make")
+                 '(("send-keys" "-t" "x:2" "-l" "--" "make")
                    ("send-keys" "-t" "x:2" "Enter")))))
+
+(ert-deftest intonaco-tmux-arguments-are-only-text ()
+  "What tmux would read as its own is written so that it is plain text."
+  ;; A # in the name of a directory: -c is a format, and #(...) would run.
+  (should (equal (intonaco-tmux--window-arguments "/p/x#(id)/")
+                 '("new-window" "-c" "/p/x##(id)/")))
+  ;; A ; at the end would end the command, and be lost.
+  (should (equal (car (intonaco-tmux--send-arguments "x:2" "select 1;"))
+                 '("send-keys" "-t" "x:2" "-l" "--" "select 1\\;")))
+  (should (equal (car (intonaco-tmux--send-arguments "x:2" "a; b"))
+                 '("send-keys" "-t" "x:2" "-l" "--" "a; b"))))
 
 (ert-deftest intonaco-tmux-sends-the-current-line ()
   (let ((calls nil)
@@ -45,8 +56,12 @@
         (goto-char (point-min))
         (forward-line 1)
         (intonaco-tmux-send ":2")))
-    (should (member '("send-keys" "-t" "work:2" "-l" "(+ 1 2)") calls))
-    (should (member '("send-keys" "-t" "work:2" "Enter") calls))))
+    ;; In this order: the text, then Enter.
+    (should (equal (seq-take (reverse (seq-filter (lambda (call) (equal (car call) "send-keys"))
+                                                  calls))
+                             2)
+                   '(("send-keys" "-t" "work:2" "-l" "--" "(+ 1 2)")
+                     ("send-keys" "-t" "work:2" "Enter"))))))
 
 ;;;; Clipboard
 
@@ -85,6 +100,16 @@ A file stands for the system clipboard."
     (should (equal (intonaco-clipboard-paste) "da fuori"))
     (should (equal (intonaco-clipboard-paste) nil))
     (delete-file board)))
+
+(ert-deftest intonaco-clipboard-does-not-paste-a-complaint ()
+  "A paste command that fails, or prints nothing, gives nothing to paste."
+  (let ((intonaco-clipboard--last nil))
+    (let ((intonaco-clipboard-paste-command '("sh" "-c" "echo Nothing is copied >&2; exit 1")))
+      (should (equal (intonaco-clipboard-paste) nil)))
+    (let ((intonaco-clipboard-paste-command '("sh" "-c" "echo stdout too; exit 1")))
+      (should (equal (intonaco-clipboard-paste) nil)))
+    (let ((intonaco-clipboard-paste-command '("true")))
+      (should (equal (intonaco-clipboard-paste) nil)))))
 
 (ert-deftest intonaco-clipboard-without-the-commands ()
   "Without the commands there is nothing to paste, and copying does not fail."

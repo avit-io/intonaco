@@ -3,7 +3,7 @@
 ;;; Commentary:
 ;; Large, mature tools: they are used, not rewritten.
 ;;
-;; Two languages have a special place.  Racket is the language of
+;; One language has a special place.  Racket is the language of
 ;; garzoncello: racket-mode brings a real prompt (REPL) and
 ;; `racket-xp-mode', which checks the file as you write.
 ;;

@@ -38,7 +38,9 @@ A configuration built on Intonaco may set it first, to keep its own.")
 
 ;; `locate-library' looks for a module without loading it.  If vertico is
 ;; already there, the flake put the packages in place.
-(defconst intonaco-packages-from-nix
+;; `defvar' and not `defconst': it is decided once, at startup.  A `defconst' would decide
+;; again when this file is loaded again, after package.el has put vertico there itself.
+(defvar intonaco-packages-from-nix
   (and (locate-library "vertico") t)
   "Non-nil if the packages come ready-made (Nix flake).
 In that case package.el downloads nothing.")
@@ -55,6 +57,9 @@ In that case package.el downloads nothing.")
         '(("gnu"    . "https://elpa.gnu.org/packages/")
           ("nongnu" . "https://elpa.nongnu.org/nongnu/")
           ("melpa"  . "https://melpa.org/packages/")))
+  ;; MELPA numbers its versions by date, so by itself it would always win.  With the
+  ;; priorities it gives only what the GNU archives, which sign their packages, do not have.
+  (setq package-archive-priorities '(("gnu" . 30) ("nongnu" . 20) ("melpa" . 10)))
   (package-initialize))
 
 ;; use-package is a macro: it writes for us the repetitive code needed to
