@@ -76,8 +76,10 @@ Tests replace it.")
 ;;;; Arguments (pure functions)
 
 (defun intonaco-tmux--window-arguments (directory &optional command)
-  "Arguments for a new window in DIRECTORY running COMMAND."
-  `("new-window" "-c" ,directory ,@(and command (list command))))
+  "Arguments for a new window in DIRECTORY running COMMAND.
+tmux reads what follows -c as a format, where #(...) runs a command: a #
+of the directory's name is doubled, which is how a format says a plain #."
+  `("new-window" "-c" ,(string-replace "#" "##" directory) ,@(and command (list command))))
 
 (defun intonaco-tmux--full-target (target session)
   "TARGET with SESSION in front, if it is relative (\":N\")."
@@ -86,8 +88,12 @@ Tests replace it.")
     target))
 
 (defun intonaco-tmux--send-arguments (target text)
-  "List of invocations that type TEXT into TARGET and press Enter."
-  (list `("send-keys" "-t" ,target "-l" ,text)
+  "List of invocations that type TEXT into TARGET and press Enter.
+The -- is for a text that begins with a dash, which tmux would take for an
+option.  And tmux takes a ; at the end of an argument for the end of the
+command: written \\; it is a plain one."
+  (list `("send-keys" "-t" ,target "-l" "--"
+          ,(replace-regexp-in-string ";\\'" "\\;" text t t))
         `("send-keys" "-t" ,target "Enter")))
 
 ;;;; Running

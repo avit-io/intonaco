@@ -26,7 +26,8 @@
 ;;   function that turns it on and off, and its documentation.  The body
 ;;   runs at every change of state.
 ;; - `call-process-region' runs a program giving it text on its input;
-;;   `call-process' with destination t collects what it prints.
+;;   `call-process' with destination (t nil) collects what it prints,
+;;   leaving out its errors, and returns its exit code.
 
 ;;; Code:
 
@@ -78,12 +79,16 @@
          (when (cdr intonaco-clipboard--previous)
            (funcall (cdr intonaco-clipboard--previous))))
         ((intonaco-clipboard--there-p intonaco-clipboard-paste-command)
+         ;; Destination (t nil): what the command prints, without what it complains about.
+         ;; And only if it went well: wl-paste fails when nothing is copied, and its
+         ;; complaint is not text to paste.
          (let ((text (with-temp-buffer
                        (let ((coding-system-for-read 'utf-8))
-                         (apply #'call-process
-                                (car intonaco-clipboard-paste-command) nil t nil
-                                (cdr intonaco-clipboard-paste-command)))
-                       (buffer-string))))
+                         (if (eq 0 (apply #'call-process
+                                          (car intonaco-clipboard-paste-command) nil '(t nil) nil
+                                          (cdr intonaco-clipboard-paste-command)))
+                             (buffer-string)
+                           "")))))
            (unless (or (string-empty-p text)
                        (equal text intonaco-clipboard--last))
              (setq intonaco-clipboard--last text)
