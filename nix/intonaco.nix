@@ -50,6 +50,8 @@ let
     treesit-grammars.with-all-grammars
     # keys
     which-key
+    # writing Emacs Lisp
+    sinopia
   ];
   emacsWithPackages = emacs.pkgs.withPackages packages;
 

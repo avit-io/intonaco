@@ -153,6 +153,17 @@ the mode it would have had without this rule."
 (add-to-list 'auto-mode-alist '("\\.l?agda\\'" . intonaco-agda))
 (add-to-list 'auto-mode-alist '("\\.lagda\\.md\\'" . intonaco-agda))
 
+;;;; Emacs Lisp: Sinopia
+
+;; Sinopia (https://github.com/avit-io/sinopia) is a library, not a mode:
+;; nothing is turned on here.  A file that uses it says (require 'sinopia),
+;; and libro/11-sinopia.org shows what for.  With Nix it is among the
+;; packages.  It is not on ELPA: without Nix it is taken from its
+;; repository, the first time, and if that fails Emacs starts all the same.
+(unless (or intonaco-packages-from-nix (locate-library "sinopia"))
+  (with-demoted-errors "Sinopia: %S"
+    (package-vc-install '(sinopia :url "https://github.com/avit-io/sinopia" :lisp-dir "lisp"))))
+
 ;;;; Git and history
 
 (use-package magit

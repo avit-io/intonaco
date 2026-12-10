@@ -198,11 +198,11 @@ autoloaded commands are known."
                                     "--eval" "(setq treesit-extra-load-path '(\"/grammars/\"))"
                                     "-l" (expand-file-name "early-init.el" root)
                                     "-l" (expand-file-name "init.el" root)
-                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\") vertico-mode marginalia-mode global-corfu-mode (fboundp 'consult-buffer) (and (member \"/grammars/\" treesit-extra-load-path) t)))")
+                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\") vertico-mode marginalia-mode global-corfu-mode (fboundp 'consult-buffer) (and (member \"/grammars/\" treesit-extra-load-path) t) (and (require 'sinopia nil t) t)))")
                       (buffer-string)))))
     (delete-directory state t)
     (should (equal (car out) 0))
-    (should (string-suffix-p "(t nil project-find-file t t t t t)" (string-trim (cadr out))))))
+    (should (string-suffix-p "(t nil project-find-file t t t t t t)" (string-trim (cadr out))))))
 
 ;;;; The good parts
 

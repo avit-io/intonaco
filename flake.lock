@@ -35,7 +35,28 @@
     "root": {
       "inputs": {
         "bottega": "bottega",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "sinopia": "sinopia"
+      }
+    },
+    "sinopia": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796898148,
+        "narHash": "sha256-fRZULLd6OqtDlfHGArDISdy2qUp6KG9MF2iIBRgxoUE=",
+        "owner": "avit-io",
+        "repo": "sinopia",
+        "rev": "99ce29f0626cf17c05e4b600d870c249cd8378c9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "avit-io",
+        "repo": "sinopia",
+        "type": "github"
       }
     }
   },
