@@ -53,11 +53,12 @@ Su NixOS, o in un nixpkgs proprio, c'è l'overlay: `intonaco.overlays.default` d
 (il terminale) e `pkgs.intonaco-gui`.
 
 Tutto ciò da cui dipende è fissato in `flake.lock`: nixpkgs (Emacs e i suoi pacchetti, Racket per
-racket-mode) e, di bottega, solo Ocra, la tavolozza dei colori. La configurazione sta nello store, in
+racket-mode), di bottega solo Ocra, la tavolozza dei colori, e [Sinopia](https://github.com/avit-io/sinopia),
+la libreria con cui si scrivono i comandi (capitolo 11 del libro). La configurazione sta nello store, in
 sola lettura; lo stato (la cronologia, le copie, le cache) va in `$XDG_STATE_HOME/intonaco`.
 
 Senza Nix si clona il repository in `~/.config/emacs`: i pacchetti arrivano da ELPA e MELPA al primo
-avvio, nell'ultima versione e non fissati; la tavolozza di Ocra si trova in un clone di bottega
+avvio, nell'ultima versione e non fissati (Sinopia dal suo repository); la tavolozza di Ocra si trova in un clone di bottega
 accanto, `../bottega`. `bin/intonaco-session` è uno script di shell: basta averlo nel `PATH`.
 
 ## I tasti

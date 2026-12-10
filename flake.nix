@@ -5,7 +5,10 @@
   # From bottega only Ocra: the palette (lisp/bottega-ocra.eld). As source, without evaluating its flake.
   inputs.bottega = { url = "github:avit-io/bottega"; flake = false; };
 
-  outputs = { self, nixpkgs, bottega }:
+  # Sinopia: Emacs Lisp by its ways in and out, with laws as tests. A package of this Emacs.
+  inputs.sinopia = { url = "github:avit-io/sinopia"; inputs.nixpkgs.follows = "nixpkgs"; };
+
+  outputs = { self, nixpkgs, bottega, sinopia }:
     let
       # ponytail: x86_64-linux only, like bottega and Scalpello; genAttrs over systems when needed.
       system = "x86_64-linux";
@@ -29,11 +32,12 @@
     in
     {
       # For those who want Intonaco in their own nixpkgs: NixOS, home-manager, Scalpello.
-      overlays.default = final: prev: {
+      # Sinopia's overlay comes with it: who takes this one has `sinopia' among the Emacs packages.
+      overlays.default = nixpkgs.lib.composeExtensions sinopia.overlays.default (final: prev: {
         intonaco-ocra = "${bottega}/lisp";
         intonaco = final.callPackage ./nix/intonaco.nix { emacs = final.emacs-nox; ocra = final.intonaco-ocra; };
         intonaco-gui = final.callPackage ./nix/intonaco.nix { emacs = final.emacs; ocra = final.intonaco-ocra; };
-      };
+      });
 
       packages.${system} = {
         default = pkgs.intonaco;

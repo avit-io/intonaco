@@ -1,0 +1,230 @@
+#+title: 11. Sinopia: un comando con le sue leggi
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Il capitolo 10 dice quale Emacs Lisp tenere, e finisce con una forma: il
+nucleo puro al centro, il guscio ai bordi. [[file:arte-lisp.org][L'arte di Emacs Lisp]] dice lo
+stesso con un'altra voce: l'effetto sta al bordo. Sono regole, e una
+regola la si tiene a mano.
+
+[[https://github.com/avit-io/sinopia][Sinopia]] è una libreria piccola che di quella forma fa degli arnesi. In
+Intonaco c'è già. Non è un modo e non accende niente: la chiede il file
+che la usa.
+
+#+begin_src emacs-lisp
+(require 'sinopia)
+#+end_src
+
+#+RESULTS:
+: sinopia
+
+Qui se ne usa un pezzo, quello che serve a chi scrive un comando. Il
+resto (le schede dei tipi, le stringhe lette come valori) è nel [[https://github.com/avit-io/sinopia/blob/main/libro/README.org][suo
+libro]].
+
+* Leggere, calcolare, cambiare
+
+Un comando fa tre cose. Sinopia le tiene separate, e dà un nome a
+ognuna:
+
+| leggere   | =sinopia-snapshot-read= | il buffer diventa un valore, l'/istantanea/ |
+| calcolare | una funzione tua        | dall'istantanea a un /edit/: il /piano/     |
+| cambiare  | =sinopia-edit-apply=    | l'edit diventa un effetto                   |
+
+Tu scrivi solo la riga di mezzo. Le altre due sono le uniche funzioni
+che toccano il buffer, e sono già provate.
+
+* Il piano
+
+Un esempio che si capisce senza spiegarlo: togliere gli spazi in fondo
+alle righe. (Emacs lo sa fare, con =delete-trailing-whitespace=; nel
+lavoro vero si chiede a chi sa già.)
+
+#+begin_src emacs-lisp :results silent
+(defun mio-spazi-in-fondo-piano (istantanea)
+  "L'edit che toglie gli spazi in fondo alle righe del testo di ISTANTANEA."
+  (let ((testo (sinopia-snapshot-text istantanea))
+        (inizio (sinopia-snapshot-start istantanea)))
+    (named-let prossimo ((da 0) (edit sinopia-edit-none))
+      (if (string-match "[ \t]+$" testo da)
+          (prossimo (match-end 0)
+                    (append edit (sinopia-edit (+ inizio (match-beginning 0))
+                                               (+ inizio (match-end 0))
+                                               "")))
+        edit))))
+#+end_src
+
+Non c'è un buffer, non c'è =insert=, non c'è il punto. Entra un valore,
+esce un valore: un edit è la lista delle sostituzioni, con le posizioni
+che il testo aveva quando è stato letto.
+
+#+begin_src emacs-lisp
+(mio-spazi-in-fondo-piano (sinopia-snapshot :text "uno  \ndue\ntre \t"))
+#+end_src
+
+#+RESULTS:
+: ((4 6 "") (14 16 ""))
+
+Le sostituzioni sono in ordine e non si toccano, quindi messe in fila
+sono già un edit. Quando non ne sei sicuro, =sinopia-edit-merge= le
+unisce e ti dice se si pestano.
+
+Che cosa l'edit /vuol dire/ si chiede senza applicarlo:
+
+#+begin_src emacs-lisp
+(let ((testo "uno  \ndue\ntre \t"))
+  (sinopia-edit-denote (mio-spazi-in-fondo-piano (sinopia-snapshot :text testo))
+                       testo))
+#+end_src
+
+#+RESULTS:
+: "uno
+: due
+: tre"
+
+* Il comando
+
+È il piano, applicato. Tutto il guscio sta qui:
+
+#+begin_src emacs-lisp :results silent
+(defun mio-spazi-in-fondo ()
+  "Toglie gli spazi in fondo alle righe del buffer."
+  (interactive "*")
+  (sinopia-edit-command #'mio-spazi-in-fondo-piano))
+#+end_src
+
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (insert "uno  \ndue\ntre \t")
+  (mio-spazi-in-fondo)
+  (buffer-string))
+#+end_src
+
+#+RESULTS:
+: "uno
+: due
+: tre"
+
+Quello che =sinopia-edit-apply= promette vale per ogni comando scritto
+così, senza che tu faccia niente: un solo =C-/= disfa tutto; il punto
+resta sul suo testo; se a metà qualcosa va storto, il buffer è com'era.
+
+* Le leggi al posto degli esempi
+
+Un esempio dice che con ="uno  "= funziona. Una legge dice che cosa
+deve valere /sempre/, e Sinopia la prova su cento testi che genera lei.
+
+La prima: tolti una volta, non ce ne sono più.
+
+#+begin_src emacs-lisp
+(sinopia-law-check
+ (sinopia-law 'mio-spazi-una-volta-basta
+              "Sul testo pulito il piano non ha più niente da fare."
+              (list (sinopia-gen-string "ab \t\n"))
+              (lambda (testo)
+                (let ((pulito (sinopia-edit-denote
+                               (mio-spazi-in-fondo-piano (sinopia-snapshot :text testo))
+                               testo)))
+                  (equal (mio-spazi-in-fondo-piano (sinopia-snapshot :text pulito))
+                         sinopia-edit-none)))))
+#+end_src
+
+#+RESULTS:
+: nil
+
+=nil=: nessun caso la rompe. La seconda: il piano tocca solo spazi.
+
+#+begin_src emacs-lisp
+(sinopia-law-check
+ (sinopia-law 'mio-spazi-solo-spazi
+              "Tolti gli spazi da prima e da dopo, il testo è lo stesso."
+              (list (sinopia-gen-string "ab \t\n"))
+              (lambda (testo)
+                (let ((senza (lambda (s) (replace-regexp-in-string "[ \t]" "" s))))
+                  (equal (funcall senza testo)
+                         (funcall senza (sinopia-edit-denote
+                                         (mio-spazi-in-fondo-piano
+                                          (sinopia-snapshot :text testo))
+                                         testo)))))))
+#+end_src
+
+#+RESULTS:
+: nil
+
+Quando una legge non tiene, la risposta è il caso che la rompe, dentro
+una lista, ed è piccolo: i casi crescono. Una legge sbagliata apposta,
+«il piano non fa mai niente»:
+
+#+begin_src emacs-lisp
+(sinopia-law-check
+ (sinopia-law 'mio-spazi-mai-niente
+              "Il piano non ha mai niente da fare."
+              (list (sinopia-gen-string "ab \t\n"))
+              (lambda (testo)
+                (equal (mio-spazi-in-fondo-piano (sinopia-snapshot :text testo))
+                       sinopia-edit-none))))
+#+end_src
+
+#+RESULTS:
+: ((" "))
+
+* Nei test
+
+Una legge diventa un test di ERT con il suo nome. Nel file dei test del
+tuo codice:
+
+#+begin_src emacs-lisp :eval no
+(require 'sinopia)
+
+(sinopia-law-ert
+ (sinopia-law 'mio-spazi-una-volta-basta
+              "Sul testo pulito il piano non ha più niente da fare."
+              (list (sinopia-gen-string "ab \t\n"))
+              (lambda (testo) ...)))
+#+end_src
+
+Poi gira con gli altri, =make test=. Se fallisce, ERT mostra il caso.
+
+* Dove metterlo
+
+Dove il capitolo 7 dice di mettere il codice proprio: in una
+configurazione costruita sopra Intonaco, o nel repository. Il file
+comincia con =(require 'sinopia)=; il piano e il comando stanno insieme,
+con il tuo prefisso; le leggi nel file dei test.
+
+Sinopia arriva con Intonaco. Con Nix è fra i pacchetti di questo Emacs.
+Senza Nix non è su ELPA: Intonaco la prende dal suo repository al primo
+avvio.
+
+* Un tasto come valore
+
+Un altro pezzo che in Intonaco torna utile: i tasti. ="C-z p f"= è una
+stringa; letta, è la sequenza degli eventi, e ci si lavora sopra.
+
+#+begin_src emacs-lisp
+(sinopia-codec-read sinopia-key "C-z p f")
+#+end_src
+
+#+RESULTS:
+: (ok [26 112 102])
+
+Una stringa che non è un tasto non diventa un errore: diventa un valore
+che lo dice.
+
+#+begin_src emacs-lisp
+(car (sinopia-codec-read sinopia-key "c-z"))
+#+end_src
+
+#+RESULTS:
+: err
+
+* Che cosa portarsi via
+
+- Un comando è un piano (puro, tuo) fra due funzioni che toccano il
+  buffer (di Sinopia, già provate).
+- Il piano si prova su stringhe, con =sinopia-snapshot= e
+  =sinopia-edit-denote=. Nessun buffer.
+- Una legge dice che cosa vale sempre; =sinopia-law-check= cerca il caso
+  che la rompe, =sinopia-law-ert= ne fa un test.
+- =(require 'sinopia)= in testa al file. Il resto è nel suo libro.
+
+← [[file:README.org][Torna all'indice]]
