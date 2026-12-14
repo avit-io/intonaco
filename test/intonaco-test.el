@@ -1,9 +1,9 @@
 ;;; intonaco-test.el --- Tests of the house libraries  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
-;; They run with no external packages and without tmux.  Ocra's palette is
-;; bottega's data file: bottega's lisp/ goes on the load-path too.
-;;   emacs --batch -L lisp -L ../bottega/lisp -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
+;; They run with no external packages and without tmux.  Ocra's themes are tested in
+;; avit-io/ocra.
+;;   emacs --batch -L lisp -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
 
 ;;; Code:
 
@@ -11,7 +11,6 @@
 (require 'cl-lib)
 (require 'intonaco-tmux)
 (require 'intonaco-clipboard)
-(require 'intonaco-ocra)
 (require 'intonaco-bench)
 (load (expand-file-name "../tools/good-parts.el" (file-name-directory (or load-file-name buffer-file-name))) nil t)
 
@@ -117,45 +116,6 @@ A file stands for the system clipboard."
         (intonaco-clipboard-paste-command '("no-such-command-here")))
     (should (equal (intonaco-clipboard-paste) nil))
     (should (equal (intonaco-clipboard-copy "x") nil))))
-
-;;;; Ocra
-
-(ert-deftest intonaco-ocra-palette-is-complete ()
-  "Every role the table of faces uses exists in Ocra."
-  (let ((names (mapcar #'car (intonaco-ocra-read))))
-    (dolist (row intonaco-ocra-faces)
-      (dolist (role (list (nth 1 row) (nth 2 row)))
-        (when role
-          (should (memq role names)))))))
-
-(ert-deftest intonaco-ocra-attributes ()
-  (should (equal (intonaco-ocra--attributes '(x ink surface bold italic) 'light)
-                 '(:foreground "#15130f" :background "#efe0b4"
-                   :weight bold :slant italic)))
-  (should (equal (intonaco-ocra--attributes '(x nil nil (wave cinabro)) 'dark)
-                 '(:underline (:style wave :color "#ee8f78"))))
-  (should-error (intonaco-ocra--attributes '(x nil nil sparkling) 'dark)))
-
-(ert-deftest intonaco-ocra-themes-toggle ()
-  (let ((custom-enabled-themes custom-enabled-themes))
-    (intonaco-ocra-activate 'dark)
-    (should (equal custom-enabled-themes '(ocra-scura)))
-    (should (equal (face-background 'default) "#2a2418"))
-    (intonaco-ocra-toggle)
-    (should (equal custom-enabled-themes '(ocra)))
-    (should (equal (face-foreground 'font-lock-string-face) "#38641f"))
-    (disable-theme 'ocra)))
-
-(ert-deftest intonaco-ocra-starts-as-the-state-says ()
-  (let* ((state (make-temp-file "state" t))
-         (process-environment (cons (concat "XDG_STATE_HOME=" state) process-environment)))
-    (should (eq (intonaco-ocra-variant-at-startup) 'dark))    ; no file
-    (make-directory (expand-file-name "ocra" state))
-    (write-region "light\n" nil (expand-file-name "ocra/mode" state) nil 'silent)
-    (should (eq (intonaco-ocra-variant-at-startup) 'light))
-    (write-region "dark\n" nil (expand-file-name "ocra/mode" state) nil 'silent)
-    (should (eq (intonaco-ocra-variant-at-startup) 'dark))
-    (delete-directory state t)))
 
 ;;;; Bench
 

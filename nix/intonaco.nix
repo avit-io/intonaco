@@ -6,7 +6,7 @@
 #   bin/emacsclient           → finds the bin/emacs above
 #   bin/intonaco-session      → this Emacs for the current tmux session: a frame on the daemon
 #                               named like the session
-#   share/intonaco/           → early-init.el, init.el, lisp/, ocra/
+#   share/intonaco/           → early-init.el, init.el, lisp/
 #
 # The configuration is in the Nix store (read-only): the state goes to
 # $XDG_STATE_HOME/intonaco, as set in early-init.el.
@@ -21,7 +21,6 @@
 , ripgrep
 , direnv
 , yaml-language-server
-, ocra # bottega's lisp/: the palette (bottega-ocra.eld)
 }:
 
 let
@@ -52,6 +51,8 @@ let
     which-key
     # writing Emacs Lisp
     sinopia
+    # the look: the Ocra themes (avit-io/ocra)
+    ocra
   ];
   emacsWithPackages = emacs.pkgs.withPackages packages;
 
@@ -63,9 +64,8 @@ let
       fileset = lib.fileset.unions [ ../early-init.el ../init.el ../lisp ];
     };
     installPhase = ''
-      mkdir -p $out/ocra
+      mkdir -p $out
       cp -r early-init.el init.el lisp $out/
-      cp ${ocra}/bottega-ocra.eld $out/ocra/
     '';
   };
 in

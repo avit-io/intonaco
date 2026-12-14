@@ -63,7 +63,7 @@ una tabella; dentro, =p= e =l= portano ad altre due:
 | C-z b | consult-buffer          |
 | C-z g | magit-status            |
 | C-z l | → una tabella           |
-| C-z o | intonaco-ocra-toggle    |
+| C-z o | ocra-theme-toggle       |
 | C-z p | → una tabella           |
 | C-z q | intonaco-bench-notebook |
 | C-z r | intonaco-bench-recipe   |

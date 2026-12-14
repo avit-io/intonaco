@@ -202,7 +202,7 @@ E =pcase-let= smonta senza confrontare, come =match-define=:
 #+RESULTS:
 : (intonaco 2)
 
-=lisp/intonaco-ocra.el= li usa entrambi per leggere la tabella dei colori.
+=ocra-theme.el=, in [[https://github.com/avit-io/ocra][avit-io/ocra]], li usa entrambi per leggere la tabella dei colori.
 
 ** Le liste associative e map
 
