@@ -2,15 +2,16 @@
   description = "Intonaco: Emacs as one wants it, the look and the standard tools, ready for Nix";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-  # From bottega only Ocra: the palette (lisp/bottega-ocra.eld). As source, without evaluating its flake.
-  inputs.bottega = { url = "github:avit-io/bottega"; flake = false; };
+  # Ocra, the visual language of avit-io: its Emacs themes (ocra-theme, ocra-lisp), and the
+  # colours of the site.
+  inputs.ocra = { url = "github:avit-io/ocra"; inputs.nixpkgs.follows = "nixpkgs"; };
 
   # Sinopia: Emacs Lisp by its ways in and out, with laws as tests. A package of this Emacs.
   inputs.sinopia = { url = "github:avit-io/sinopia"; inputs.nixpkgs.follows = "nixpkgs"; };
 
-  outputs = { self, nixpkgs, bottega, sinopia }:
+  outputs = { self, nixpkgs, ocra, sinopia }:
     let
-      # ponytail: x86_64-linux only, like bottega and Scalpello; genAttrs over systems when needed.
+      # ponytail: x86_64-linux only, like Scalpello; genAttrs over systems when needed.
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; overlays = [ self.overlays.default ]; };
 
@@ -26,18 +27,22 @@
         } ''
         export HOME=$TMPDIR
         cp -r $src src && chmod -R u+w src && cd src
-        make site OCRA=${pkgs.intonaco-ocra}
+        make site OCRA=${ocra}/lisp
         cp -r _build/intonaco $out
       '';
     in
     {
       # For those who want Intonaco in their own nixpkgs: NixOS, home-manager, Scalpello.
-      # Sinopia's overlay comes with it: who takes this one has `sinopia' among the Emacs packages.
-      overlays.default = nixpkgs.lib.composeExtensions sinopia.overlays.default (final: prev: {
-        intonaco-ocra = "${bottega}/lisp";
-        intonaco = final.callPackage ./nix/intonaco.nix { emacs = final.emacs-nox; ocra = final.intonaco-ocra; };
-        intonaco-gui = final.callPackage ./nix/intonaco.nix { emacs = final.emacs; ocra = final.intonaco-ocra; };
-      });
+      # The overlays of Sinopia and Ocra come with it: who takes this one has `sinopia' and `ocra'
+      # among the Emacs packages.
+      overlays.default = nixpkgs.lib.composeManyExtensions [
+        sinopia.overlays.default
+        ocra.overlays.default
+        (final: prev: {
+          intonaco = final.callPackage ./nix/intonaco.nix { emacs = final.emacs-nox; };
+          intonaco-gui = final.callPackage ./nix/intonaco.nix { emacs = final.emacs; };
+        })
+      ];
 
       packages.${system} = {
         default = pkgs.intonaco;
@@ -78,10 +83,10 @@
           } ''
           export HOME=$TMPDIR
           cp -r $src/. . && chmod -R u+w .
-          ${pkgs.intonaco.emacsWithPackages}/bin/emacs --batch -Q -L lisp -L ${pkgs.intonaco-ocra} \
+          ${pkgs.intonaco.emacsWithPackages}/bin/emacs --batch -Q -L lisp \
             --eval '(setq byte-compile-error-on-warn t)' -f batch-byte-compile \
-            lisp/intonaco-ocra.el lisp/intonaco-tmux.el lisp/intonaco-clipboard.el lisp/intonaco-bench.el
-          ${pkgs.intonaco.emacsWithPackages}/bin/emacs --batch -Q -L lisp -L ${pkgs.intonaco-ocra} \
+            lisp/intonaco-tmux.el lisp/intonaco-clipboard.el lisp/intonaco-bench.el
+          ${pkgs.intonaco.emacsWithPackages}/bin/emacs --batch -Q -L lisp \
             -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
           touch $out
         '';
@@ -92,7 +97,7 @@
 
       devShells.${system}.default = pkgs.mkShell {
         packages = [ pkgs.intonaco pkgs.tmux pkgs.ripgrep pkgs.gnumake ];
-        OCRA = "${pkgs.intonaco-ocra}";
+        OCRA = "${ocra}/lisp";
       };
 
       formatter.${system} = pkgs.nixpkgs-fmt;

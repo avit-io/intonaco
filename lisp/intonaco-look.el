@@ -12,7 +12,10 @@
 
 ;;; Code:
 
-(require 'intonaco-ocra)
+;; Ocra is a package of its own (avit-io/ocra): without it Intonaco starts all the same, in a
+;; theme of Emacs (below).
+(require 'ocra-theme nil t)
+(require 'ocra-lisp nil t)
 
 (menu-bar-mode -1)
 (when (fboundp 'tool-bar-mode) (tool-bar-mode -1))
@@ -23,11 +26,14 @@
 ;; If something goes wrong we fall back on a theme shipped with Emacs:
 ;; `condition-case' is Lisp's try/catch.
 (condition-case err
-    (intonaco-ocra-activate (intonaco-ocra-variant-at-startup))
+    (ocra-theme-activate (ocra-theme-variant-at-startup))
   (error
    (message "Ocra not available (%s): using modus-vivendi"
             (error-message-string err))
    (load-theme 'modus-vivendi t)))
+
+;; The roles of Ocra in the classic Lisp modes, which alone do not know them.
+(when (fboundp 'ocra-lisp-setup) (ocra-lisp-setup))
 
 ;; A continuous vertical border between windows in the terminal.
 (unless standard-display-table

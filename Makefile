@@ -1,8 +1,8 @@
 # Commands for working on the repository without Nix. With Nix: `nix flake check`.
 
 EMACS ?= emacs
-# Ocra's palette is a data file of bottega: a clone beside this one, or OCRA=… its lisp/.
-OCRA  ?= ../bottega/lisp
+# Ocra (avit-io/ocra): a clone beside this one, or OCRA=… its lisp/.
+OCRA  ?= ../ocra/lisp
 
 .PHONY: test test-lisp compile logo libro site
 
@@ -14,7 +14,7 @@ test-lisp:
 # The house libraries only: the other modules want the external packages.
 compile:
 	$(EMACS) --batch -Q -L lisp -L $(OCRA) --eval '(setq byte-compile-error-on-warn t)' \
-	  -f batch-byte-compile lisp/intonaco-ocra.el lisp/intonaco-tmux.el lisp/intonaco-clipboard.el lisp/intonaco-bench.el
+	  -f batch-byte-compile lisp/intonaco-tmux.el lisp/intonaco-clipboard.el lisp/intonaco-bench.el
 	rm -f lisp/*.elc
 
 # The book (libro/*.org): every example evaluated again with the whole configuration loaded, and
@@ -28,9 +28,9 @@ logo:
 	$(EMACS) --batch -Q -l tools/logo.el > logo.svg
 
 # The site, in _build/intonaco: the book, a page a chapter, with Org's own HTML export
-# (tools/sito.el), in the colours of Ocra, which bottega writes.
+# (tools/sito.el), in the colours of Ocra, which ocra writes.
 site:
 	mkdir -p _build/intonaco
-	$(EMACS) --batch -Q -L $(OCRA) -l bottega-ocra -f bottega-ocra-batch css > _build/intonaco/ocra.css
+	$(EMACS) --batch -Q -L $(OCRA) -l ocra -f ocra-batch css > _build/intonaco/ocra.css
 	$(EMACS) --batch -Q -l tools/sito.el -f intonaco-sito-build
 	@echo "Open _build/intonaco/index.html"

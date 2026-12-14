@@ -70,6 +70,9 @@
   (treesit-auto-add-to-auto-mode-alist 'all)
   (global-treesit-auto-mode 1))
 
+;; Level 4: every feature a tree-sitter mode knows, so that Ocra colours each by its role.
+(setq treesit-font-lock-level 4)
+
 ;;;; The other languages
 
 (use-package go-ts-mode

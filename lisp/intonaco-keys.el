@@ -15,7 +15,7 @@
 ;;   and for the world of garzoncello:
 ;;               recipes       C-z r     intonaco-bench-recipe
 ;;               notebook      C-z q     intonaco-bench-notebook
-;;               light/dark    C-z o     intonaco-ocra-toggle
+;;               light/dark    C-z o     ocra-theme-toggle
 ;;
 ;; This is the only module of Intonaco that touches the global map.  A
 ;; configuration built on it adds its own keys to `intonaco-leader-map'
@@ -33,7 +33,7 @@
 
 (require 'intonaco-tmux)
 (require 'intonaco-bench)
-(require 'intonaco-ocra)
+(require 'ocra-theme nil t)
 
 (defvar-keymap intonaco-project-map
   :doc "Project: find and search."
@@ -62,7 +62,7 @@
   "R" #'recompile
   "q" #'intonaco-bench-notebook
   ;; look
-  "o" #'intonaco-ocra-toggle
+  "o" #'ocra-theme-toggle
   ;; tools
   "u" #'vundo
   "g" #'magit-status
