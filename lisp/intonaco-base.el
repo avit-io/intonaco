@@ -98,10 +98,19 @@ In that case package.el downloads nothing.")
   "Directories whose subdirectories are projects, known to Emacs from the start.
 `C-x p p', and the spaces of Ponteggio, offer them, not only the projects
 already visited.  A project is a directory under version control, one level
-down.  Set it with M-x customize-variable: it is kept in `custom-file'."
+down.  Set it in `intonaco-settings-file', or with M-x customize-variable,
+which keeps it in `custom-file'."
   :type '(repeat directory)
   :group 'project)
 
+(defconst intonaco-settings-file
+  (expand-file-name "intonaco/settings.el"
+                    (or (getenv "XDG_CONFIG_HOME") "~/.config"))
+  "The settings of this machine, if the file is there: what a system declares.
+It is read before `custom-file', so that what one customizes wins.")
+
+(when (file-exists-p intonaco-settings-file)
+  (load intonaco-settings-file nil t))
 (when (file-exists-p custom-file)
   (load custom-file nil t))
 

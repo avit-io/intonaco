@@ -175,22 +175,29 @@ autoloaded commands are known."
   (skip-unless (locate-library "vertico"))
   (let* ((root intonaco-test--root)
          (state (make-temp-file "state" t))
-         ;; A directory of projects, with one never visited: Emacs knows it from the start.
+         ;; A directory of projects, with one never visited, in the settings of the machine:
+         ;; Emacs knows it from the start.
          (projects (make-temp-file "projects" t))
          (_ (make-directory (expand-file-name "a/.git" projects) t))
+         (config (make-temp-file "config" t))
+         (_ (make-directory (expand-file-name "intonaco" config)))
+         (_ (write-region (format "(setq intonaco-project-dirs '(%S))" projects) nil
+                          (expand-file-name "intonaco/settings.el" config)))
          (out (with-temp-buffer
-                (list (call-process (expand-file-name invocation-name invocation-directory) nil t nil
+                (list (let ((process-environment (cons (concat "XDG_CONFIG_HOME=" config)
+                                                       process-environment)))
+                        (call-process (expand-file-name invocation-name invocation-directory) nil t nil
                                     "--batch" "-Q"
                                     "--eval" (format "(setq intonaco-state-dir %S)" (file-name-as-directory state))
-                                    "--eval" (format "(setq intonaco-project-dirs '(%S))" projects)
                                     ;; The grammars Nix brings: the configuration must not hide them.
                                     "--eval" "(setq treesit-extra-load-path '(\"/grammars/\"))"
                                     "-l" (expand-file-name "early-init.el" root)
                                     "-l" (expand-file-name "init.el" root)
-                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\") (keymap-lookup nil \"C-c p t\") ponteggio-mode ponteggio-garzone-terminal (and (locate-library \"vterm\") t) vertico-mode marginalia-mode global-corfu-mode (fboundp 'consult-buffer) (and (member \"/grammars/\" treesit-extra-load-path) t) (and (require 'sinopia nil t) t) (with-temp-buffer (text-mode) (and display-line-numbers t)) (progn (require 'term) (with-temp-buffer (term-mode) display-line-numbers)) (length (project-known-project-roots))))")
+                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\") (keymap-lookup nil \"C-c p t\") ponteggio-mode ponteggio-garzone-terminal (and (locate-library \"vterm\") t) vertico-mode marginalia-mode global-corfu-mode (fboundp 'consult-buffer) (and (member \"/grammars/\" treesit-extra-load-path) t) (and (require 'sinopia nil t) t) (with-temp-buffer (text-mode) (and display-line-numbers t)) (progn (require 'term) (with-temp-buffer (term-mode) display-line-numbers)) (length (project-known-project-roots))))"))
                       (buffer-string)))))
     (delete-directory state t)
     (delete-directory projects t)
+    (delete-directory config t)
     (should (equal (car out) 0))
     (should (string-suffix-p "(t nil project-find-file ponteggio-terminal t ponteggio-garzone-vterm t t t t t t t t nil 1)" (string-trim (cadr out))))))
 
