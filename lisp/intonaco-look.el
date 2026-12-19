@@ -40,9 +40,17 @@
   (setq standard-display-table (make-display-table)))
 (set-display-table-slot standard-display-table 'vertical-border ?│)
 
-;; Relative numbers everywhere: one rule, no cases to remember.  Emacs
-;; itself leaves out the minibuffer.
-(global-display-line-numbers-mode 1)
+;; Relative numbers everywhere a line is a line: not in a terminal.
+;; There the program draws a screen as wide as the terminal says, and
+;; the numbers take some of it: vterm reckons them wider than they are,
+;; and what is drawn wraps, and stays when the screen is drawn again.
+(define-globalized-minor-mode intonaco-look-line-numbers-mode display-line-numbers-mode
+  (lambda ()
+    (unless (or (minibufferp) (derived-mode-p 'term-mode 'vterm-mode))
+      (display-line-numbers-mode 1)))
+  :group 'display-line-numbers)
+(intonaco-look-line-numbers-mode 1)
+
 ;; Column 80 only where code is written:
 ;; `prog-mode-hook' runs in every buffer of a programming language.
 (add-hook 'prog-mode-hook #'display-fill-column-indicator-mode)
