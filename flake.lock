@@ -57,16 +57,19 @@
         "nixpkgs": [
           "nixpkgs"
         ],
+        "ocra": [
+          "ocra"
+        ],
         "sinopia": [
           "sinopia"
         ]
       },
       "locked": {
-        "lastModified": 1797694442,
-        "narHash": "sha256-IV4eMcR7Vbuk5lua4swxXMqaQVYGhcTcl/LcCqOiIec=",
+        "lastModified": 1797696330,
+        "narHash": "sha256-/VMnFJ1vqCgU/bJMDDQgb93DDd1f4j98rJcl/74N1+0=",
         "owner": "avit-io",
         "repo": "ponteggio",
-        "rev": "c98f71b75b4dc58edf4ea8c652aebcbe8f939028",
+        "rev": "5088fbe7d5addd9687cce01beb584946c92fd667",
         "type": "github"
       },
       "original": {
