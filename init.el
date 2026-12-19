@@ -9,6 +9,7 @@
 ;;     look      the Ocra theme, mode line, line numbers
 ;;     search    completion and search in the project
 ;;     code      LSP, tree-sitter, git, languages
+;;     ponteggio tiles, a space for each project, terminals and agents
 ;;     keys      the only place with global keys; it goes last
 ;;
 ;;   house libraries (they only define; their tests are in test/)
@@ -40,6 +41,7 @@
 (require 'intonaco-look)
 (require 'intonaco-search)
 (require 'intonaco-code)
+(require 'intonaco-ponteggio)
 (require 'intonaco-tmux)
 (require 'intonaco-clipboard)
 (require 'intonaco-bench)

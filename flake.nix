@@ -9,7 +9,15 @@
   # Sinopia: Emacs Lisp by its ways in and out, with laws as tests. A package of this Emacs.
   inputs.sinopia = { url = "github:avit-io/sinopia"; inputs.nixpkgs.follows = "nixpkgs"; };
 
-  outputs = { self, nixpkgs, ocra, sinopia }:
+  # Ponteggio: tiles on a frame, a space for each project, terminals and agents. A package of this
+  # Emacs; its Sinopia is this one.
+  inputs.ponteggio = {
+    url = "github:avit-io/ponteggio";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.sinopia.follows = "sinopia";
+  };
+
+  outputs = { self, nixpkgs, ocra, sinopia, ponteggio }:
     let
       # ponytail: x86_64-linux only, like Scalpello; genAttrs over systems when needed.
       system = "x86_64-linux";
@@ -33,11 +41,12 @@
     in
     {
       # For those who want Intonaco in their own nixpkgs: NixOS, home-manager, Scalpello.
-      # The overlays of Sinopia and Ocra come with it: who takes this one has `sinopia' and `ocra'
-      # among the Emacs packages.
+      # The overlays of Sinopia, Ocra and Ponteggio come with it: who takes this one has
+      # `sinopia', `ocra' and `ponteggio' among the Emacs packages.
       overlays.default = nixpkgs.lib.composeManyExtensions [
         sinopia.overlays.default
         ocra.overlays.default
+        ponteggio.overlays.default
         (final: prev: {
           intonaco = final.callPackage ./nix/intonaco.nix { emacs = final.emacs-nox; };
           intonaco-gui = final.callPackage ./nix/intonaco.nix { emacs = final.emacs; };

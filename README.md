@@ -72,6 +72,8 @@ mostra da sé che cosa contiene.
 | `C-z l a`, `C-z l r`, `C-z l f` | il linguaggio: azioni, rinominare, formattare (eglot) |
 | `C-z r`, `C-z q` | le ricette del progetto, il quaderno |
 | `C-z t`, `C-z s` | una finestra di tmux, mandarle la riga |
+| `C-c p p`, `C-c p t`, `C-c p l` | [Ponteggio](https://avit-io.github.io/ponteggio/): lo spazio di un progetto, il suo terminale, mandargli la riga |
+| `C-c p g`, `C-c p n` | un agente in una tessera, la prossima che ti aspetta |
 | `C-z o` | Ocra chiara o scura |
 | `C-z g`, `C-z u`, `C-z b` | magit, l'albero degli annullamenti, i buffer |
 
@@ -80,7 +82,7 @@ mostra da sé che cosa contiene.
 | | |
 |---|---|
 | `early-init.el`, `init.el` | l'avvio: che cosa si carica e in che ordine |
-| `lisp/` | la configurazione (`base`, `look`, `search`, `code`, `keys`) e le librerie di casa (`ocra`, `tmux`, `clipboard`, `bench`) |
+| `lisp/` | la configurazione (`base`, `look`, `search`, `code`, `ponteggio`, `keys`) e le librerie di casa (`ocra`, `tmux`, `clipboard`, `bench`) |
 | `test/` | i test delle librerie di casa, l'avvio intero da solo, gli esempi del libro |
 | `libro/` | il libricino, in Org (`make libro` ricalcola le risposte degli esempi) |
 | `site/` | il sito: il libricino una pagina a capitolo, nei colori di Ocra (`make site`, `nix build .#site`) |
