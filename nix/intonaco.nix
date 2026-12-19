@@ -21,6 +21,7 @@
 , ripgrep
 , direnv
 , yaml-language-server
+, claude-agent-acp
 }:
 
 let
@@ -85,10 +86,11 @@ stdenvNoCC.mkDerivation {
     ln -s ${config} $out/share/intonaco
 
     # Racket is on the PATH for racket-mode, which needs `racket' for the prompt and the checking.
-    # The YAML server too: YAML belongs to no project. As a suffix, so that a project's own wins.
+    # The YAML server too: YAML belongs to no project. And claude-agent-acp, through which a
+    # session of Ponteggio speaks to Claude Code. As a suffix, so that a project's own wins.
     makeWrapper ${emacsWithPackages}/bin/emacs $out/bin/emacs \
       --add-flags "--init-directory=${config}" \
-      --suffix PATH : "${lib.makeBinPath [ racket ripgrep direnv yaml-language-server ]}" \
+      --suffix PATH : "${lib.makeBinPath [ racket ripgrep direnv yaml-language-server claude-agent-acp ]}" \
       --prefix PATH : "$out/bin"
     ln -s emacs $out/bin/intonaco
 
