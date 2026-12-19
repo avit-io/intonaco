@@ -93,8 +93,24 @@ In that case package.el downloads nothing.")
 ;; package, and assigning it would hide them all.
 (add-to-list 'treesit-extra-load-path (intonaco-state "tree-sitter") t)
 (make-directory (intonaco-state "auto-save/") t)
+
+(defcustom intonaco-project-dirs nil
+  "Directories whose subdirectories are projects, known to Emacs from the start.
+`C-x p p', and the spaces of Ponteggio, offer them, not only the projects
+already visited.  A project is a directory under version control, one level
+down.  Set it with M-x customize-variable: it is kept in `custom-file'."
+  :type '(repeat directory)
+  :group 'project)
+
 (when (file-exists-p custom-file)
   (load custom-file nil t))
+
+;; Each start, so that a project cloned since is there too.
+(require 'project)
+(let ((inhibit-message t))
+  (seq-do (lambda (dir)
+            (when (file-directory-p dir) (project-remember-projects-under dir)))
+          intonaco-project-dirs))
 
 ;;;; Habits
 
