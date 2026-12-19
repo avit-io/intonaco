@@ -15,6 +15,7 @@
     url = "github:avit-io/ponteggio";
     inputs.nixpkgs.follows = "nixpkgs";
     inputs.sinopia.follows = "sinopia";
+    inputs.ocra.follows = "ocra";
   };
 
   outputs = { self, nixpkgs, ocra, sinopia, ponteggio }:
