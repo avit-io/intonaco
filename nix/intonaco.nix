@@ -51,6 +51,9 @@ let
     which-key
     # writing Emacs Lisp
     sinopia
+    # tiles, spaces, terminals and agents
+    ponteggio
+    vterm
     # the look: the Ocra themes (avit-io/ocra)
     ocra
   ];

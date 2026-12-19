@@ -52,10 +52,34 @@
         "type": "github"
       }
     },
+    "ponteggio": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "sinopia": [
+          "sinopia"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797694442,
+        "narHash": "sha256-IV4eMcR7Vbuk5lua4swxXMqaQVYGhcTcl/LcCqOiIec=",
+        "owner": "avit-io",
+        "repo": "ponteggio",
+        "rev": "c98f71b75b4dc58edf4ea8c652aebcbe8f939028",
+        "type": "github"
+      },
+      "original": {
+        "owner": "avit-io",
+        "repo": "ponteggio",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "nixpkgs": "nixpkgs",
         "ocra": "ocra",
+        "ponteggio": "ponteggio",
         "sinopia": "sinopia"
       }
     },
