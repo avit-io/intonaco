@@ -22,7 +22,13 @@
     let
       # ponytail: x86_64-linux only, like Scalpello; genAttrs over systems when needed.
       system = "x86_64-linux";
-      pkgs = import nixpkgs { inherit system; overlays = [ self.overlays.default ]; };
+      pkgs = import nixpkgs {
+        inherit system;
+        overlays = [ self.overlays.default ];
+        # claude-agent-acp is unfree, and so is the Claude Code it runs: only these two.
+        config.allowUnfreePredicate = pkg:
+          builtins.elem (nixpkgs.lib.getName pkg) [ "claude-agent-acp" "claude-code" ];
+      };
 
       # The site: the book (libro/), a page a chapter, with Org's own HTML export, in the colours
       # of Ocra (make site). It needs only Emacs: nothing is evaluated, the answers are in the files.
