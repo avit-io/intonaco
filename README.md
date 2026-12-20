@@ -72,8 +72,8 @@ mostra da sé che cosa contiene.
 | `C-z l a`, `C-z l r`, `C-z l f` | il linguaggio: azioni, rinominare, formattare (eglot) |
 | `C-z r`, `C-z q` | le ricette del progetto, il quaderno |
 | `C-z t`, `C-z s` | una finestra di tmux, mandarle la riga |
-| `C-c p p`, `C-c p t`, `C-c p l` | [Ponteggio](https://avit-io.github.io/ponteggio/): lo spazio di un progetto, il suo terminale, mandargli la riga |
-| `C-c p g`, `C-c p n` | un agente accanto, il prossimo che ti aspetta |
+| `C-c p t`, `C-c p l` | [Ponteggio](https://avit-io.github.io/ponteggio/): il terminale del progetto, mandargli la riga |
+| `C-c p g`, `C-c p s`, `C-c p n` | un agente accanto, andare a uno, il prossimo che ti aspetta |
 | `C-z o` | Ocra chiara o scura |
 | `C-z g`, `C-z u`, `C-z b` | magit, l'albero degli annullamenti, i buffer |
 
