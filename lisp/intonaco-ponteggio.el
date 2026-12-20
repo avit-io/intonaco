@@ -13,8 +13,6 @@
 ;;             of them all): in the map of its
 ;;             mode, so that they are heard in a terminal too, where the other keys go to
 ;;             the shell
-;;   beside    what Ponteggio shows opens on the right of the window one is in, or where a
-;;             window shows it already: one rule of `display-buffer-alist'
 ;;   the line  how many wait for you, and where, in the mode line
 ;;   vterm     the terminal of agents: it draws better than `term'
 ;;
@@ -36,12 +34,6 @@
 ;; A terminal as wide as its window: vterm keeps it at least 80 columns, and an agent beside a
 ;; file in a narrower window draws lines wider than it, which break.
 (setopt vterm-min-window-width 20)
-
-;; An agent beside the file one works on, not in its place.
-(add-to-list 'display-buffer-alist
-             '((category . ponteggio)
-               (display-buffer-reuse-window display-buffer-in-direction)
-               (direction . right)))
 
 (keymap-set ponteggio-mode-map "C-c p" ponteggio-command-map)
 (ponteggio-mode 1)

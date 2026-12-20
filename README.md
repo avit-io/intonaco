@@ -73,7 +73,7 @@ mostra da sé che cosa contiene.
 | `C-z r`, `C-z q` | le ricette del progetto, il quaderno |
 | `C-z t`, `C-z s` | una finestra di tmux, mandarle la riga |
 | `C-c p t`, `C-c p l` | [Ponteggio](https://avit-io.github.io/ponteggio/): il terminale del progetto, mandargli la riga |
-| `C-c p g`, `C-c p s`, `C-c p n`, `C-c p e` | un garzone accanto, andare a uno, il prossimo che ti aspetta, l'elenco di tutti |
+| `C-c p g`, `C-c p s`, `C-c p n`, `C-c p e` | un garzone, andare a uno, il prossimo che ti aspetta, l'elenco di tutti |
 | `C-z o` | Ocra chiara o scura |
 | `C-z g`, `C-z u`, `C-z b` | magit, l'albero degli annullamenti, i buffer |
 
