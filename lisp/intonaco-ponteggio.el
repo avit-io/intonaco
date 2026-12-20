@@ -32,6 +32,10 @@
 ;; The terminal of agents.  `ponteggio-garzone-vterm' says so if vterm is missing.
 (setopt ponteggio-garzone-terminal #'ponteggio-garzone-vterm)
 
+;; A terminal as wide as its window: vterm keeps it at least 80 columns, and an agent beside a
+;; file in a narrower window draws lines wider than it, which break.
+(setopt vterm-min-window-width 20)
+
 ;; An agent beside the file one works on, not in its place.
 (add-to-list 'display-buffer-alist
              '((category . ponteggio)
