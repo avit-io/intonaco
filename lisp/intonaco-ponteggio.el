@@ -1,18 +1,21 @@
-;;; intonaco-ponteggio.el --- Ponteggio: tiles, spaces, terminals and agents  -*- lexical-binding: t; -*-
+;;; intonaco-ponteggio.el --- Ponteggio: agents and terminals in buffers  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
-;; Ponteggio (github:avit-io/ponteggio) arranges the buffers one works in as tiles, keeps a
-;; space for each project in a tab, opens the terminal of the project, and starts agents
-;; that write code beside it, saying who waits for you.  Its guide is its site:
+;; Ponteggio (github:avit-io/ponteggio) keeps agents and terminals in Emacs buffers, each in
+;; the directory where it was opened, and says who waits for you.  It says which buffer,
+;; never where: the windows are Emacs's, and ours.  Its guide is its site:
 ;; https://avit-io.github.io/ponteggio/
 ;;
 ;; This module turns it on as Intonaco wants it:
 ;;
-;;   C-c p     the commands of Ponteggio (C-c p p a space, C-c p t the terminal, C-c p l the
-;;             line to it, C-c p g an agent, C-c p n who waits): in the map of its mode, so
-;;             that they are heard in a terminal too, where the other keys go to the shell
-;;   the line  the tiles one sees, and who waits, in the mode line
-;;   vterm     the terminal of tiles and agents: it draws better than `term'
+;;   C-c p     the commands of Ponteggio (C-c p t the terminal, C-c p l the line to it,
+;;             C-c p g an agent, C-c p s go to one, C-c p n who waits): in the map of its
+;;             mode, so that they are heard in a terminal too, where the other keys go to
+;;             the shell
+;;   beside    what Ponteggio shows opens on the right of the window one is in, or where a
+;;             window shows it already: one rule of `display-buffer-alist'
+;;   the line  how many wait for you, and where, in the mode line
+;;   vterm     the terminal of agents: it draws better than `term'
 ;;
 ;; tmux stays as it is: Ponteggio lives inside the Emacs of a session, and can take its place
 ;; little by little.  The hooks of an agent reach Emacs as a server, and the Emacs of
@@ -26,8 +29,14 @@
 
 (require 'ponteggio)
 
-;; The terminal of tiles and agents.  `ponteggio-garzone-vterm' says so if vterm is missing.
+;; The terminal of agents.  `ponteggio-garzone-vterm' says so if vterm is missing.
 (setopt ponteggio-garzone-terminal #'ponteggio-garzone-vterm)
+
+;; An agent beside the file one works on, not in its place.
+(add-to-list 'display-buffer-alist
+             '((category . ponteggio)
+               (display-buffer-reuse-window display-buffer-in-direction)
+               (direction . right)))
 
 (keymap-set ponteggio-mode-map "C-c p" ponteggio-command-map)
 (ponteggio-mode 1)
