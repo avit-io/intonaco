@@ -9,7 +9,8 @@
 ;; This module turns it on as Intonaco wants it:
 ;;
 ;;   C-c p     the commands of Ponteggio (C-c p t the terminal, C-c p l the line to it,
-;;             C-c p g an agent, C-c p s go to one, C-c p n who waits): in the map of its
+;;             C-c p g a garzone, C-c p s go to one, C-c p n who waits, C-c p e the list
+;;             of them all): in the map of its
 ;;             mode, so that they are heard in a terminal too, where the other keys go to
 ;;             the shell
 ;;   beside    what Ponteggio shows opens on the right of the window one is in, or where a
