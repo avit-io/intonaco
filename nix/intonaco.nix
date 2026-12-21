@@ -54,7 +54,7 @@ let
     sinopia
     # tiles, spaces, terminals and agents
     ponteggio
-    vterm
+    eat
     # the look: the Ocra themes (avit-io/ocra)
     ocra
   ];

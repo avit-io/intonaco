@@ -14,7 +14,7 @@
 ;;             mode, so that they are heard in a terminal too, where the other keys go to
 ;;             the shell
 ;;   the line  how many wait for you, and where, in the mode line
-;;   vterm     the terminal of agents: it draws better than `term'
+;;   eat       the terminal of agents, all in Lisp: it draws better than `term'
 ;;
 ;; tmux stays as it is: Ponteggio lives inside the Emacs of a session, and can take its place
 ;; little by little.  The hooks of an agent reach Emacs as a server, and the Emacs of
@@ -28,12 +28,8 @@
 
 (require 'ponteggio)
 
-;; The terminal of agents.  `ponteggio-garzone-vterm' says so if vterm is missing.
-(setopt ponteggio-garzone-terminal #'ponteggio-garzone-vterm)
-
-;; A terminal as wide as its window: vterm keeps it at least 80 columns, and an agent beside a
-;; file in a narrower window draws lines wider than it, which break.
-(setopt vterm-min-window-width 20)
+;; The terminal of agents.  `ponteggio-garzone-eat' says so if eat is missing.
+(setopt ponteggio-garzone-terminal #'ponteggio-garzone-eat)
 
 (keymap-set ponteggio-mode-map "C-c p" ponteggio-command-map)
 (ponteggio-mode 1)
