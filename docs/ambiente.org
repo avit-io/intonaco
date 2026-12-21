@@ -1,0 +1,49 @@
+#+title: L'ambiente di un file
+#+language: it
+
+Quali programmi usa Emacs quando apri un file: il server del linguaggio,
+il compilatore, Racket, una shell, un garzone.
+
+* La regola
+
+*L'ambiente di un file è quello del =.envrc= più vicino, risalendo le sue
+cartelle.* Se non ce n'è nessuno, è quello della macchina.
+
+È la regola di direnv nel terminale, e non ce n'è un'altra: non conta il
+repository, né il linguaggio, né il tab, né che cosa hai aperto prima.
+
+#+begin_example
+shop-api/
+  .envrc          Go 1.24
+  main.go         → Go 1.24
+  docs/note.md    → Go 1.24
+infra/
+  .envrc          Terraform 1.9
+  rete.tf         → Terraform 1.9
+appunti.txt       → la macchina
+#+end_example
+
+* Che cosa è sempre vero
+
+1. *Prima l'ambiente, poi il resto.* Un file ha il suo ambiente prima
+   che Emacs vi avvii qualcosa.
+2. *Un programma serve un ambiente solo.* Ciò che parte per un =.envrc=
+   non serve i file di un altro.
+3. *Se manca si vede.* Un =.envrc= che non hai permesso, o che fallisce,
+   è nella mode line del file: =envrc: denied=, =envrc: error=.
+
+* Chi lo fa
+
+- =direnv= legge il =.envrc=, =envrc= ne dà il risultato a ogni buffer.
+- Intonaco chiede l'ambiente prima dei ganci del modo, in un punto solo
+  e per tutti i modi: envrc da sé lo dà dopo.
+- racket-mode tiene un Racket solo per tutti i file: Intonaco gliene fa
+  tenere uno per =.envrc=.
+
+* Dove non arriva
+
+- *I server dei linguaggi* sono uno per repository, perché così li tiene
+  eglot. È lo stesso finché un repository ha un =.envrc= solo; con più
+  d'uno, il server ha l'ambiente del primo file aperto.
+- *Un ambiente letto resta.* Se il =.envrc= o il =flake.nix= cambiano,
+  =M-x envrc-reload= lo rilegge; ciò che è già partito va riavviato.
