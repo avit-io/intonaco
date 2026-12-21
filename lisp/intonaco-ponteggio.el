@@ -38,5 +38,17 @@
   (add-to-list 'project-switch-commands '(ponteggio-garzone "Garzone" ?a) t)
   (add-to-list 'project-switch-commands '(ponteggio-terminal "Terminal" ?t) t))
 
+;; Going to a garzone is going where it is: the window that shows it, in its tab.  Emacs looks
+;; in the current tab only, and would show it a second time over what one has here.  One that
+;; is in no tab opens here, as Ponteggio does.
+(defun intonaco-ponteggio-in-a-tab-p (buffer &rest _)
+  "Whether a tab of this frame shows BUFFER."
+  (and (tab-bar-get-buffer-tab buffer) t))
+
+(add-to-list 'display-buffer-alist
+             '((and (category . ponteggio) intonaco-ponteggio-in-a-tab-p)
+               display-buffer-in-tab
+               (reusable-frames . this)))
+
 (provide 'intonaco-ponteggio)
 ;;; intonaco-ponteggio.el ends here

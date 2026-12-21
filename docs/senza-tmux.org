@@ -75,7 +75,8 @@ Intonaco non ne apre e non ne chiama nessuno: il nome lo dai dopo,
 quando sai che cosa ci fai, come ai garzoni.
 
 Un tab è una vista, e niente vi si riferisce: un garzone non sa in
-quale tab sta, e Ponteggio decide quale buffer, mai dove.
+quale tab sta, e Ponteggio decide quale buffer, mai dove. Dove lo dice
+Intonaco: se un tab lo mostra già si va lì, se no si apre dove si è.
 
 * Il terminale è un vetro
 

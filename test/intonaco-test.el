@@ -237,6 +237,37 @@ autoloaded commands are known."
     (should (equal (car out) 0))
     (should (string-suffix-p "(t nil intonaco-bench-recipe consult-ripgrep nil ponteggio-terminal t ponteggio-garzone-eat t t t t t t t t nil nil t t 1 t 97 116)" (string-trim (cadr out))))))
 
+;;;; The garzoni and the tabs
+
+(ert-deftest intonaco-ponteggio-goes-to-the-tab-of-a-garzone ()
+  "One goes to a garzone in the tab that shows it, and the tab one leaves is as it was.
+One that no tab shows opens here, and makes no tab."
+  (skip-unless (locate-library "ponteggio"))
+  (require 'intonaco-ponteggio)
+  (let ((shown (lambda () (seq-map (lambda (window) (buffer-name (window-buffer window)))
+                                   (window-list nil 'no (frame-first-window))))))
+    (switch-to-buffer "*file*")
+    (delete-other-windows)
+    (select-window (split-window-right))
+    (switch-to-buffer "*notes*")
+    (get-buffer-create "*in no tab*")
+    (tab-bar-new-tab)
+    (delete-other-windows)
+    (switch-to-buffer "*garzone*")
+    (tab-bar-select-tab 1)
+    (unwind-protect
+        (progn
+          (ponteggio-go "*garzone*")
+          (should (equal (funcall shown) '("*garzone*")))
+          (tab-bar-select-tab 1)
+          (should (equal (funcall shown) '("*file*" "*notes*")))
+          (ponteggio-go "*in no tab*")
+          (should (equal (funcall shown) '("*file*" "*in no tab*")))
+          (should (equal (length (tab-bar-tabs)) 2)))
+      (tab-bar-close-other-tabs)
+      (delete-other-windows)
+      (seq-do #'kill-buffer '("*file*" "*notes*" "*garzone*" "*in no tab*")))))
+
 ;;;; The good parts
 
 (ert-deftest intonaco-keeps-to-the-good-parts ()
