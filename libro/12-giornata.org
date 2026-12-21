@@ -87,6 +87,9 @@ E i tre gesti per raggiungerli, da qualunque tab:
 | =C-c p s= | uno per nome                    |
 | =C-c p e= | l'elenco di tutti               |
 
+Se il garzone è già in un tab, vai in quel tab, alla sua finestra; se non
+è in nessuno, si apre dove sei.
+
 Il ritmo è questo: affidi un lavoro, torni al tuo, vedi =!=, =C-c p n=,
 rispondi, =C-x t RET RET= o =C-x b RET= e sei di nuovo dov'eri.
 
