@@ -32,6 +32,29 @@
             (error-message-string err))
    (load-theme 'modus-vivendi t)))
 
+;; The cells do not fill the window of a terminal: the edge that is left has the terminal's own
+;; background, and shows when it is not the one of Emacs.  OSC 11 sets it, OSC 111 gives it back.
+(defun intonaco-look--terminal-send (frame sequence)
+  "Send SEQUENCE to the terminal of FRAME, if it is in one."
+  (when (frame-parameter frame 'tty)
+    (send-string-to-terminal sequence (frame-terminal frame))))
+
+(defun intonaco-look-paint-terminals (&rest _)
+  "Give every terminal the background of Emacs."
+  (dolist (frame (frame-list))
+    (let ((background (face-background 'default frame)))
+      (when (and background (string-prefix-p "#" background))
+        (intonaco-look--terminal-send frame (format "\e]11;%s\a" background))))))
+
+(defun intonaco-look-unpaint-terminal (frame)
+  "Give the terminal of FRAME, about to go, its own background back."
+  (unless (frame-parameter frame 'parent-frame)
+    (intonaco-look--terminal-send frame "\e]111\a")))
+
+(add-hook 'server-after-make-frame-hook #'intonaco-look-paint-terminals)
+(add-hook 'enable-theme-functions #'intonaco-look-paint-terminals)
+(add-hook 'delete-frame-functions #'intonaco-look-unpaint-terminal)
+
 ;; The roles of Ocra in the classic Lisp modes, which alone do not know them.
 (when (fboundp 'ocra-lisp-setup) (ocra-lisp-setup))
 
