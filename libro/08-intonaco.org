@@ -40,6 +40,14 @@ In un Emacs aperto con =intonaco-session= la risposta è il nome della
 sessione, ed è così che =lisp/intonaco-tmux.el= sa a quale sessione
 appartiene.
 
+La barra dei tab fa da riga di stato, come quella di tmux: a sinistra il
+nome della sessione, poi i tab con il loro numero, a destra la cartella
+della finestra scelta e =global-mode-string=, dove stanno i garzoni di
+Ponteggio e l'ora. La barra è del frame, come la riga di tmux è della
+sessione; la mode line è di una finestra, e tiene ciò che è del buffer.
+Per questo =global-mode-string= sta nella barra e non nella mode line:
+lì si leggerebbe una volta per finestra.
+
 * C-z: una tabella di tabelle
 
 Tutti i tasti di Intonaco stanno in =lisp/intonaco-keys.el=, l'unico file
