@@ -21,6 +21,7 @@
 (when (fboundp 'tool-bar-mode) (tool-bar-mode -1))
 (when (fboundp 'scroll-bar-mode) (scroll-bar-mode -1))
 (blink-cursor-mode -1)
+(setq visible-cursor nil)   ; the same in a terminal, where "very visible" is blinking
 
 ;; The colours of avit-io, in Emacs.  C-c o toggles light and dark.
 ;; If something goes wrong we fall back on a theme shipped with Emacs:
