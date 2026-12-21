@@ -84,17 +84,16 @@ comando, =C-h k=; dal comando ai tasti, =C-h w=. Le stesse risposte,
 nel Lisp:
 
 #+begin_src emacs-lisp
-(list (key-binding (kbd "C-z p f"))
+(list (key-binding (kbd "C-x p f"))
       (seq-remove (lambda (s) (string-prefix-p "<menu-bar>" s))
                   (mapcar #'key-description (where-is-internal 'project-find-file))))
 #+end_src
 
 #+RESULTS:
-: (project-find-file ("C-x p f" "C-z p f"))
+: (project-find-file ("C-x p f"))
 
-=project-find-file= ha due tasti: =C-x p f=, che è di Emacs, e =C-z p f=,
-che è di Intonaco. Intonaco aggiunge, non toglie: chi trova in giro una
-spiegazione con i tasti di Emacs, li trova tutti al loro posto.
+Il tasto è quello di Emacs, e Intonaco non gliene dà un altro: chi trova
+in giro una spiegazione con i tasti di Emacs, li trova al loro posto.
 
 C'è anche un aiuto che arriva senza chiederlo: quando si chiama per nome
 con =M-x= un comando che ha un tasto, Emacs lo dice nella riga in fondo

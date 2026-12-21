@@ -4,8 +4,7 @@
 #   bin/intonaco              → the configured Emacs (alias of bin/emacs)
 #   bin/emacs                 → the same, so `emacsclient -a ''` starts this one
 #   bin/emacsclient           → finds the bin/emacs above
-#   bin/intonaco-session      → this Emacs for the current tmux session: a frame on the daemon
-#                               named like the session
+#   bin/intonaco-session      → a frame on the daemon of this Emacs, started if it is not there
 #   share/intonaco/           → early-init.el, init.el, lisp/
 #
 # The configuration is in the Nix store (read-only): the state goes to
@@ -52,7 +51,7 @@ let
     which-key
     # writing Emacs Lisp
     sinopia
-    # tiles, spaces, terminals and agents
+    # agents and terminals in buffers
     ponteggio
     eat
     # the look: the Ocra themes (avit-io/ocra)
@@ -97,7 +96,6 @@ stdenvNoCC.mkDerivation {
     makeWrapper ${emacsWithPackages}/bin/emacsclient $out/bin/emacsclient \
       --prefix PATH : "$out/bin"
 
-    # tmux is not wrapped in: the command is for use inside tmux, which is then on the PATH.
     makeWrapper ${../bin/intonaco-session} $out/bin/intonaco-session \
       --prefix PATH : "$out/bin"
     runHook postInstall

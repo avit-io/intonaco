@@ -99,8 +99,7 @@
   "Copy to and paste from the system clipboard in terminal frames.
 With the commands `intonaco-clipboard-copy-command' and
 `intonaco-clipboard-paste-command' if they are there; otherwise with
-OSC 52, which only copies and, inside tmux, needs `set-clipboard' on
-or external."
+OSC 52, which only copies."
   :global t
   :group 'intonaco-clipboard
   (if intonaco-clipboard-mode

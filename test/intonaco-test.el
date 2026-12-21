@@ -1,7 +1,7 @@
 ;;; intonaco-test.el --- Tests of the house libraries  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
-;; They run with no external packages and without tmux.  Ocra's themes are tested in
+;; They run with no external packages.  Ocra's themes are tested in
 ;; avit-io/ocra.
 ;;   emacs --batch -L lisp -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
 
@@ -9,7 +9,6 @@
 
 (require 'ert)
 (require 'cl-lib)
-(require 'intonaco-tmux)
 (require 'intonaco-clipboard)
 (require 'intonaco-bench)
 (load (expand-file-name "../tools/good-parts.el" (file-name-directory (or load-file-name buffer-file-name))) nil t)
@@ -18,49 +17,86 @@
   (expand-file-name ".." (file-name-directory (or load-file-name buffer-file-name)))
   "The repository: this file is in its test/.")
 
-;;;; tmux
+;;;; The daemon
 
-(ert-deftest intonaco-tmux-arguments ()
-  (should (equal (intonaco-tmux--window-arguments "/p/" "go test ./...")
-                 '("new-window" "-c" "/p/" "go test ./...")))
-  (should (equal (intonaco-tmux--window-arguments "/p/")
-                 '("new-window" "-c" "/p/")))
-  (should (equal (intonaco-tmux--full-target ":2" "scalpello")
-                 "scalpello:2"))
-  (should (equal (intonaco-tmux--full-target "%7" "scalpello") "%7"))
-  (should (equal (intonaco-tmux--send-arguments "x:2" "make")
-                 '(("send-keys" "-t" "x:2" "-l" "--" "make")
-                   ("send-keys" "-t" "x:2" "Enter")))))
+(defun intonaco-test--eval (socket form)
+  "What the daemon at SOCKET answers to FORM, or nil if it does not answer."
+  (with-temp-buffer
+    (when (equal (call-process (expand-file-name "emacsclient" invocation-directory) nil '(t nil) nil
+                               "-s" socket "--eval" (prin1-to-string form))
+                 0)
+      (car (read-from-string (buffer-string))))))
 
-(ert-deftest intonaco-tmux-arguments-are-only-text ()
-  "What tmux would read as its own is written so that it is plain text."
-  ;; A # in the name of a directory: -c is a format, and #(...) would run.
-  (should (equal (intonaco-tmux--window-arguments "/p/x#(id)/")
-                 '("new-window" "-c" "/p/x##(id)/")))
-  ;; A ; at the end would end the command, and be lost.
-  (should (equal (car (intonaco-tmux--send-arguments "x:2" "select 1;"))
-                 '("send-keys" "-t" "x:2" "-l" "--" "select 1\\;")))
-  (should (equal (car (intonaco-tmux--send-arguments "x:2" "a; b"))
-                 '("send-keys" "-t" "x:2" "-l" "--" "a; b"))))
+(defun intonaco-test--until (question)
+  "Ask QUESTION until it says yes, for ten seconds at most."
+  (seq-some (lambda (_) (or (funcall question) (progn (sleep-for 0.1) nil)))
+            (number-sequence 1 100)))
 
-(ert-deftest intonaco-tmux-sends-the-current-line ()
-  (let ((calls nil)
-        (process-environment (cons "TMUX=/tmp/fake,1,0" process-environment)))
-    (let ((intonaco-tmux-run-function
-           (lambda (arguments &optional _)
-             (push arguments calls)
-             (when (equal (car arguments) "display-message") "work"))))
-      (with-temp-buffer
-        (insert "first\n(+ 1 2)   \nlast")
-        (goto-char (point-min))
-        (forward-line 1)
-        (intonaco-tmux-send ":2")))
-    ;; In this order: the text, then Enter.
-    (should (equal (seq-take (reverse (seq-filter (lambda (call) (equal (car call) "send-keys"))
-                                                  calls))
-                             2)
-                   '(("send-keys" "-t" "work:2" "-l" "--" "(+ 1 2)")
-                     ("send-keys" "-t" "work:2" "Enter"))))))
+(defun intonaco-test--terminal (socket columns &rest files)
+  "A terminal COLUMNS wide with a frame on the daemon at SOCKET, on FILES."
+  (let* ((process-environment (cons "TERM=vt100" process-environment))
+         (terminal (make-process :name "terminal" :connection-type 'pty :noquery t
+                                 :command `("sh" "-c" ,(format "stty rows 30 cols %d; exec \"$@\"" columns)
+                                            "sh" ,(expand-file-name "emacsclient" invocation-directory)
+                                            "-s" ,socket "-t" ,@files))))
+    (should (intonaco-test--until
+             (lambda () (equal (intonaco-test--eval socket '(length (frame-list))) 2))))
+    terminal))
+
+(defun intonaco-test--shown (socket)
+  "The tabs, and the windows with their widths, of the terminal at SOCKET."
+  (intonaco-test--eval
+   socket
+   '(let ((frame (seq-find (lambda (frame) (frame-parameter frame 'tty)) (frame-list))))
+      (list (seq-map (lambda (tab) (alist-get 'name (cdr tab))) (funcall tab-bar-tabs-function frame))
+            (seq-map (lambda (window) (cons (buffer-name (window-buffer window)) (window-total-width window)))
+                     (window-list frame 'no-minibuffer (frame-first-window frame)))))))
+
+(defun intonaco-test--close (socket terminal)
+  "Let the daemon at SOCKET see its frames, then make TERMINAL disappear."
+  (intonaco-test--eval socket '(progn (intonaco-daemon--note) t))
+  (delete-process terminal)
+  (should (intonaco-test--until
+           (lambda () (equal (intonaco-test--eval socket '(length (frame-list))) 1)))))
+
+(ert-deftest intonaco-daemon-gives-a-terminal-its-tabs-back ()
+  "A terminal opened again finds the tabs and the windows; one for a file takes none."
+  (let* ((directory (make-temp-file "daemon" t))
+         (socket (expand-file-name "s" directory))
+         (daemon (make-process :name "daemon" :noquery t :buffer nil
+                               :command (list (expand-file-name invocation-name invocation-directory)
+                                              (concat "--fg-daemon=" socket) "-Q"
+                                              "-L" (expand-file-name "lisp" intonaco-test--root)
+                                              "-l" "intonaco-daemon" "--eval" "(intonaco-daemon-mode 1)"))))
+    (unwind-protect
+        (progn
+          (should (intonaco-test--until (lambda () (intonaco-test--eval socket t))))
+          (let ((first (intonaco-test--terminal socket 120)))
+            (intonaco-test--eval
+             socket '(with-selected-frame (seq-find (lambda (frame) (frame-parameter frame 'tty)) (frame-list))
+                       (tab-bar-rename-tab "issue")
+                       (tab-bar-new-tab)
+                       (tab-bar-rename-tab "notes")
+                       (switch-to-buffer (get-buffer-create "left"))
+                       (set-window-buffer (split-window-right 40) (get-buffer-create "right"))
+                       t))
+            (let ((shown (intonaco-test--shown socket)))
+              (should (equal shown '(("issue" "notes") (("left" . 40) ("right" . 80)))))
+              (intonaco-test--close socket first)
+              ;; git, meanwhile, opens a file from a shell of its own.
+              (let ((git (intonaco-test--terminal socket 120 (expand-file-name "message" directory))))
+                (should (equal (length (car (intonaco-test--shown socket))) 1))
+                (intonaco-test--close socket git))
+              (let ((again (intonaco-test--terminal socket 120)))
+                (should (equal (intonaco-test--shown socket) shown))
+                (should (equal (intonaco-test--eval socket '(getenv "EMACS_SOCKET_NAME")) socket))
+                (intonaco-test--close socket again)))
+            ;; In a narrower terminal the windows keep their proportion, and its width is its own.
+            (intonaco-test--terminal socket 60)
+            (should (equal (intonaco-test--shown socket)
+                           '(("issue" "notes") (("left" . 20) ("right" . 40)))))))
+      (delete-process daemon)
+      (delete-directory directory t))))
 
 ;;;; Clipboard
 
@@ -163,7 +199,7 @@ A file stands for the system clipboard."
     (dolist (recipe (plist-get (cdr entry) :recipes))
       (should (stringp (nth 0 recipe)))
       (should (stringp (nth 1 recipe)))
-      (should (memq (nth 2 recipe) '(nil compile tmux))))))
+      (should (memq (nth 2 recipe) '(nil compile comint))))))
 
 ;;;; The base alone
 
@@ -193,13 +229,13 @@ autoloaded commands are known."
                                     "--eval" "(setq treesit-extra-load-path '(\"/grammars/\"))"
                                     "-l" (expand-file-name "early-init.el" root)
                                     "-l" (expand-file-name "init.el" root)
-                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\") (keymap-lookup nil \"C-c p t\") ponteggio-mode ponteggio-garzone-terminal (and (locate-library \"eat\") t) vertico-mode marginalia-mode global-corfu-mode (fboundp 'consult-buffer) (and (member \"/grammars/\" treesit-extra-load-path) t) (and (require 'sinopia nil t) t) (with-temp-buffer (text-mode) (and display-line-numbers t)) (progn (require 'term) (with-temp-buffer (term-mode) display-line-numbers)) (progn (require 'eat) (with-temp-buffer (eat-mode) display-line-numbers)) tab-bar-mode (and (memq 'tab-bar-format-global tab-bar-format) (not (seq-some (lambda (entry) (eq (car-safe entry) 'global-mode-string)) mode-line-misc-info))) (length (project-known-project-roots))))"))
+                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-c r\") (keymap-lookup nil \"C-x p g\") (keymap-lookup nil \"C-z\") (keymap-lookup nil \"C-c p t\") ponteggio-mode ponteggio-garzone-terminal (and (locate-library \"eat\") t) vertico-mode marginalia-mode global-corfu-mode (fboundp 'consult-buffer) (and (member \"/grammars/\" treesit-extra-load-path) t) (and (require 'sinopia nil t) t) (with-temp-buffer (text-mode) (and display-line-numbers t)) (progn (require 'term) (with-temp-buffer (term-mode) display-line-numbers)) (progn (require 'eat) (with-temp-buffer (eat-mode) display-line-numbers)) tab-bar-mode (and (memq 'tab-bar-format-global tab-bar-format) (not (seq-some (lambda (entry) (eq (car-safe entry) 'global-mode-string)) mode-line-misc-info))) (length (project-known-project-roots))))"))
                       (buffer-string)))))
     (delete-directory state t)
     (delete-directory projects t)
     (delete-directory config t)
     (should (equal (car out) 0))
-    (should (string-suffix-p "(t nil project-find-file ponteggio-terminal t ponteggio-garzone-eat t t t t t t t t nil nil t t 1)" (string-trim (cadr out))))))
+    (should (string-suffix-p "(t nil intonaco-bench-recipe consult-ripgrep nil ponteggio-terminal t ponteggio-garzone-eat t t t t t t t t nil nil t t 1)" (string-trim (cadr out))))))
 
 ;;;; The good parts
 

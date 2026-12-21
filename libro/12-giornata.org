@@ -1,0 +1,200 @@
+#+title: 12. Una giornata
+#+property: header-args:emacs-lisp :results value verbatim :lexical yes
+
+Come si lavora con un Emacs che resta acceso, dal terminale che si apre
+la mattina a quello che si chiude la sera. I capitoli prima dicono
+perché le cose sono così; questo dice che cosa fanno le mani. Provalo
+con Emacs aperto, un gesto alla volta.
+
+* L'idea, in tre righe
+
+- *I buffer sono le cose*: file, terminali, agenti. Restano finché
+  Emacs è acceso, che tu li guardi o no.
+- *I tab e le finestre sono viste*: le fai e le disfi senza che niente
+  si perda. Chiudere una finestra non chiude ciò che mostrava.
+- *Il terminale è una porta*: lo chiudi quando vuoi, e riaprendolo
+  ritrovi i tuoi tab.
+
+Se in un momento qualsiasi non sai dove è finita una cosa, non è
+persa: =C-x b= e un pezzo del nome.
+
+* La mattina: entrare
+
+Apri il terminale e lancia =intonaco-session= (o fai in modo che sia il
+terminale a lanciarlo). Sei in Emacs. In alto c'è la barra: a sinistra i
+tab, a destra gli agenti e l'ora.
+
+Il primo tab non ha un nome tuo: mostra quello del buffer. Daglielo
+appena sai che cosa stai facendo:
+
+| =C-x t r= | dai un nome a questo tab |
+
+* Cominciare un lavoro: un tab
+
+Un tab è per una cosa che stai facendo: una issue, una prova, le note.
+Non per un repository: in un tab ne apri quanti ne servono.
+
+| =C-x t RET= | chiede un nome: se il tab c'è ci va, se no lo apre con quel nome |
+
+È il gesto da imparare per primo, perché fa quasi tutto. Tre cose che
+conviene sapere:
+
+- =C-x t RET RET=, senza scrivere niente, torna al tab di prima;
+- basta un pezzo del nome: =no= trova =note=;
+- se il nome nuovo è un pezzo di uno che c'è (=issue= quando esiste
+  =issue-42=), =RET= sceglie quello che c'è. Con =M-RET= prende proprio
+  ciò che hai scritto.
+
+Poi, dentro il tab, vai dove devi:
+
+| =C-x p p= | un progetto fra quelli che Emacs conosce, e che cosa farci |
+| =C-x C-f= | un file o una cartella qualsiasi                         |
+| =C-x p f= | un file del progetto in cui sei                          |
+| =C-x p g= | cerca un testo nel progetto                              |
+
+* Guardare due cose insieme: le finestre
+
+| =C-x 3=, =C-x 2= | divide: a destra, sotto             |
+| =C-x o=          | passa all'altra                     |
+| =C-x 1=          | resta solo questa                   |
+| =C-x 0=          | chiude questa vista, non il buffer  |
+| =C-x t b=        | un buffer in un tab suo: lo zoom    |
+
+Dopo uno zoom, =C-x t 0= chiude il tab e torni com'eri.
+
+* Far lavorare qualcuno: i garzoni
+
+Un garzone è un agente in un terminale. Lavora in una cartella, ed è un
+buffer come gli altri.
+
+1. =C-c p g=: apre un garzone, e chiede in quale cartella. Dividi prima
+   la finestra (=C-x 3=) se lo vuoi accanto al file.
+2. Gli dici che cosa fare, come faresti nel suo terminale.
+3. =C-x x r=: gli dai un nome, per ciò che sta facendo (=fattura=).
+   Finché ne hai uno solo non serve; col secondo sì.
+4. Vai a fare altro. Non devi guardarlo: ti chiama la barra.
+
+A destra nella barra c'è un segno per ognuno:
+
+| =*= | lavora                          |
+| =!= | ti aspetta                      |
+| =~= | è uscito                        |
+
+E i tre gesti per raggiungerli, da qualunque tab:
+
+| =C-c p n= | il prossimo che ti aspetta      |
+| =C-c p s= | uno per nome                    |
+| =C-c p e= | l'elenco di tutti               |
+
+Il ritmo è questo: affidi un lavoro, torni al tuo, vedi =!=, =C-c p n=,
+rispondi, =C-x t RET RET= o =C-x b RET= e sei di nuovo dov'eri.
+
+* La shell
+
+| =C-c p t= | il terminale del progetto in cui sei: lo apre, o ci torna |
+| =C-c p l= | gli manda la riga, o la regione, su cui sei                |
+
+=git commit= da lì apre il messaggio in questo Emacs: lo scrivi, =C-x C-s=
+per salvarlo e =C-x #= per dire che hai finito.
+
+* Dentro un terminale i tasti sono del programma
+
+È il punto in cui si inciampa. In un file ogni tasto è di Emacs; in un
+terminale quasi tutti vanno al programma che ci gira. Restano di Emacs
+=C-x=, =C-c= e =M-x=: quindi cambiare finestra, tab e garzone funziona
+sempre.
+
+| =C-c C-c= | interrompe il programma (gli manda =C-c=)             |
+| =C-c C-e= | ferma i tasti: ora è testo, ti muovi, cerchi, copi (=M-w=) |
+| =C-c C-j= | torna al programma                                    |
+| =C-y=     | incolla                                               |
+
+Di chi è un tasto, in due righe: =C-x= è di Emacs, =C-c= e una lettera è
+della configurazione (=C-c p= Ponteggio, =C-c r= le ricette, =C-c o= i
+colori). Valgono anche qui dentro.
+
+Due trappole:
+
+- *=Esc= da solo aspetta il tasto dopo*, perché nel terminale =Esc= è
+  anche =M-=. Per fermare un agente usa =C-c C-c=.
+- *=C-z= in un terminale va al programma, e lo sospende.* In una shell
+  torna con =fg=. Un agente non ha una shell sotto, e resta fermo: dal
+  suo buffer si risveglia con =M-:= e
+
+#+begin_example
+(signal-process (get-buffer-process (current-buffer)) 'CONT)
+#+end_example
+
+* La sera: uscire
+
+Chiudi il terminale. Basta: i buffer, le shell e gli agenti restano,
+e continuano a lavorare. Quando lo riapri ritrovi i tab e le finestre;
+si perde solo ciò che hai cambiato nell'ultimo secondo.
+
+Se vuoi mettere in ordine prima:
+
+| =C-x k=   | chiude un buffer: di un agente, chiede conferma e lo ferma |
+| =C-x t 0= | chiude un tab; =C-x t u= lo riapre                         |
+
+Quando invece si spegne la macchina, o si riavvia Emacs, si riparte
+puliti: niente tab, niente buffer, niente agenti. I file salvati sono
+sul disco, com'è ovvio; il resto no. Dopo aver aggiornato Intonaco
+Emacs continua con la versione vecchia, finché non lo riavvii: scegli
+tu quando, salvando prima (=C-x s=). Se lo avvia la macchina:
+
+#+begin_src sh :eval never
+systemctl --user restart emacs
+#+end_src
+
+* Se vieni da tmux
+
+| In tmux                      | Qui                                             |
+|------------------------------+-------------------------------------------------|
+| attaccarsi, staccarsi        | aprire il terminale, chiuderlo                  |
+| il sessionizer               | =C-x t RET=, poi =C-x p p=                      |
+| la sessione di prima         | =C-x t RET RET=                                 |
+| una finestra                 | un tab: =C-x t 2=, =C-x t o=                    |
+| dividere in pannelli         | =C-x 3=, =C-x 2=, =C-x o=                       |
+| lo zoom                      | =C-x t b=, poi =C-x t 0=                        |
+| una shell in un pannello     | =C-c p t=                                       |
+| un agente in un pannello     | =C-c p g=                                       |
+| cercare quale agente aspetta | =C-c p n=                                       |
+| copiare                      | =C-c C-e=, poi =C-SPC=, =M-w=, =C-c C-j=        |
+
+L'abitudine da perdere è una: in tmux un pannello /è/ la shell, e se lo
+chiudi la perdi; qui la finestra la /mostra/. Quindi non c'è bisogno di
+tenere tutto in vista per paura di non ritrovarlo.
+
+* La prima settimana
+
+Non tutto insieme. Un gesto al giorno, usato apposta anche quando ne
+conosci un altro:
+
+1. *I tab*: =C-x t RET= per ogni cosa che cominci, e =RET RET= per
+   tornare indietro.
+2. *I buffer*: chiudi le finestre senza pensarci (=C-x 1=) e ritrova
+   tutto con =C-x b=.
+3. *Un garzone*: aprilo, dagli un lavoro, vai in un altro tab e aspetta
+   il =!=.
+4. *Due garzoni*, con un nome ciascuno, e =C-c p n= per passare da chi
+   ti aspetta.
+5. *Copiare* dal terminale, finché =C-c C-e= e =C-c C-j= non vengono da
+   soli. Poi chiudi il terminale con un garzone al lavoro, e riaprilo.
+
+Quando ti accorgi di rifare sempre la stessa sequenza di quattro tasti,
+è lì che un comando vale la pena (capitoli 7 e 11): prima no.
+
+* Quando qualcosa non va
+
+| Che cosa vedi                            | Che cosa fai                                      |
+|------------------------------------------+---------------------------------------------------|
+| sei in una domanda che non volevi        | =C-g=                                             |
+| i tasti finiscono nel programma sbagliato | =C-x o=, e guarda dov'è il cursore                |
+| un terminale non risponde ai tasti       | forse è fermo da =C-c C-e=: =C-c C-j=             |
+| un agente è uscito (=~=)                 | =C-c p G= dal suo buffer: riparte, sessione nuova |
+| non sai che cosa hai premuto             | =C-h l=                                           |
+| Emacs non risponde a niente              | =C-g= più volte; se no, riavviarlo, e si perde ciò che era aperto |
+
+L'ultima riga è il prezzo di avere un Emacs solo: salva spesso.
+
+← [[file:README.org][Torna all'indice]]

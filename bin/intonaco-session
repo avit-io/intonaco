@@ -1,14 +1,17 @@
 #!/bin/sh
-# intonaco-session: Emacs for this tmux session.
+# intonaco-session: into the Emacs that stays.
 #
-# Inside tmux it opens a frame on the daemon named like the session, and starts
-# the daemon if it is not there: one project, one session, one Emacs with the
-# buffers of that project. Closing the frame does not close the daemon.
-# Outside tmux it is Emacs, alone.
-#
-# The name of the session is asked of tmux: who made the session, and how one
-# moves between sessions, is not this command's business.
-if [ -n "${TMUX:-}" ]; then
-  exec emacsclient -s "$(tmux display-message -p '#S')" -t -a '' "$@"
+# From a terminal it opens a frame on the daemon, and starts the daemon if it is
+# not there. Closing the terminal closes the frame, not the daemon. From a
+# terminal inside Emacs it opens the file in the frame that is there, and who
+# asked (git commit) waits for C-x #.
+if [ -n "${INSIDE_EMACS:-}" ] && [ -n "${EMACS_SOCKET_NAME:-}" ]; then
+  exec emacsclient "$@"
 fi
-exec emacs "$@"
+# Where the daemon is a service, wait for it: just after the machine has started, -a '' would
+# start another beside it. Where it is not, this fails and -a '' starts the daemon.
+systemctl --user start emacs.service 2>/dev/null
+# Where the daemon is a service, wait for it: just after the machine has started, -a '' would
+# start another beside it. Where it is not, this fails and -a '' starts the daemon.
+systemctl --user start emacs.service 2>/dev/null
+exec emacsclient -t -a '' "$@"

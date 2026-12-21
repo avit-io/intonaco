@@ -23,8 +23,8 @@ prefisso, o quella di =C-h m=.
 *Non rifare Neovim.* Esiste /evil/, che porta i modi di Vim dentro Emacs,
 ed è un'ottima cosa per chi vuole quello. Ma vuol dire imparare due
 modelli insieme, e il secondo resta sempre un po' nascosto dietro il
-primo (il capitolo 4 dice in che cosa differiscono). Intonaco ha scelto di prendere da Neovim le idee (il progetto per
-sessione, la ricerca veloce, il leader) e non i tasti. Dopo un mese si
+primo (il capitolo 4 dice in che cosa differiscono). Intonaco ha scelto di prendere da Neovim le idee (il progetto,
+la ricerca veloce) e non i tasti. Dopo un mese si
 può sempre cambiare idea, ma con il modello di Emacs in mano.
 
 * Il primo giorno
@@ -42,8 +42,8 @@ può sempre cambiare idea, ma con il modello di Emacs in mano.
 
 * La prima settimana: lavorare, e chiedere
 
-Si usa Emacs per il lavoro vero, su un progetto solo, nella sua sessione
-di tmux (=intonaco-session=).
+Si usa Emacs per il lavoro vero, su un progetto solo, nell'Emacs che
+resta acceso (=intonaco-session=).
 Le regole della settimana sono tre:
 
 - *quando non si sa un tasto, si usa =M-x= e il nome*, indovinandone un
@@ -89,7 +89,7 @@ la configurazione.
 
 Il capitolo 8, e poi una cosa propria. Si sceglie un gesto che si ripete
 spesso e che costa più tasti del dovuto, si scrive un comando che lo fa
-(=defun=, =interactive=), lo si lega a un tasto sotto =C-z=, si valuta, si
+(=defun=, =interactive=), lo si lega a =C-c= e una lettera, si valuta, si
 usa. Non deve essere bello. Il punto è vedere il ciclo intero: un'idea,
 una funzione, una riga in una tabella, e il tasto dopo è già diverso.
 Da quel momento Emacs non è più un programma che si usa, ma uno che si

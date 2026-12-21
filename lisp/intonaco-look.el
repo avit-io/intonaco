@@ -1,7 +1,7 @@
 ;;; intonaco-look.el --- A bare interface  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
-;; Meant for the terminal inside tmux: no bars, the colours of Ocra, a
+;; Meant for the terminal: no bars, the colours of Ocra, a
 ;; mode line that says only what is needed.
 ;;
 ;; For beginners: the "mode line" is the line at the bottom of every
@@ -22,7 +22,7 @@
 (when (fboundp 'scroll-bar-mode) (scroll-bar-mode -1))
 (blink-cursor-mode -1)
 
-;; The colours of avit-io, in Emacs.  C-z o toggles light and dark.
+;; The colours of avit-io, in Emacs.  C-c o toggles light and dark.
 ;; If something goes wrong we fall back on a theme shipped with Emacs:
 ;; `condition-case' is Lisp's try/catch.
 (condition-case err
@@ -78,34 +78,18 @@ the buffer in the harpoon.")
                 (vc-mode vc-mode)                 ; the git branch, if any
                 mode-line-misc-info))
 
-;;;; The tab bar, a status line as tmux's
+;;;; The tab bar, a status line
 
-;; The mode line is of a window; the tab bar is of the frame, as the status line of tmux is of
-;; the session.  So what is of no buffer goes there, once, and not in every window: the
-;; session, the tabs, the directory of the selected window, and `global-mode-string', where
-;; Ponteggio's garzoni and the clock are.
-
-(defun intonaco-look-tab-bar-session ()
-  "The name of the session, as tmux's #S: the daemon's, nil if Emacs is none.
-Intonaco starts the daemon with the name of the tmux session."
-  (when (stringp (daemonp))
-    (propertize (format " %s " (daemonp)) 'face 'tab-bar-tab)))
-
-(defun intonaco-look-tab-bar-directory ()
-  "The directory of the selected window, as tmux's #{b:pane_current_path}."
-  (format " %s  "
-          (file-name-nondirectory
-           (directory-file-name
-            (buffer-local-value 'default-directory (window-buffer (selected-window)))))))
+;; The mode line is of a window; the tab bar is of the frame.  So what is of no buffer goes
+;; there, once, and not in every window: the tabs, and `global-mode-string', where Ponteggio's
+;; garzoni and the clock are.
 
 (setq tab-bar-show t
       tab-bar-tab-hints t
       tab-bar-close-button-show nil
       tab-bar-new-button-show nil
-      tab-bar-format '(intonaco-look-tab-bar-session
-                       tab-bar-format-tabs tab-bar-separator
+      tab-bar-format '(tab-bar-format-tabs tab-bar-separator
                        tab-bar-format-align-right
-                       intonaco-look-tab-bar-directory
                        tab-bar-format-global)
       display-time-24hr-format t
       display-time-default-load-average nil

@@ -96,29 +96,29 @@ L'=interactive= la rende un comando (capitolo 2): la stringa ="s..."= dice
 =M-x intonaco-libro-saluta= esiste davvero, in questo Emacs, e =C-h f= ne
 mostra la documentazione.
 
-E un comando si può legare a un tasto. La tabella di Intonaco è una
-variabile come le altre:
+E un comando si può legare a un tasto. =C-c= e una lettera sono di chi
+configura Emacs, cioè tuoi:
 
 #+begin_src emacs-lisp
 (progn
-  (keymap-set intonaco-leader-map "h" #'intonaco-libro-saluta)
-  (key-binding (kbd "C-z h")))
+  (keymap-global-set "C-c h" #'intonaco-libro-saluta)
+  (key-binding (kbd "C-c h")))
 #+end_src
 
 #+RESULTS:
 : intonaco-libro-saluta
 
-Valutato in Emacs, da questo momento =C-z h= chiede chi salutare. Non
+Valutato in Emacs, da questo momento =C-c h= chiede chi salutare. Non
 c'è stato bisogno di ricaricare niente: la tabella è cambiata, e il
 ciclo del capitolo 2, al prossimo tasto, la legge così com'è.
 
 Disfare è altrettanto semplice: si toglie il tasto dalla tabella, e
-=C-z h= torna a non essere niente.
+=C-c h= torna a non essere niente.
 
 #+begin_src emacs-lisp
 (progn
-  (keymap-unset intonaco-leader-map "h" t)
-  (key-binding (kbd "C-z h")))
+  (keymap-global-unset "C-c h" t)
+  (key-binding (kbd "C-c h")))
 #+end_src
 
 #+RESULTS:
@@ -183,11 +183,11 @@ L'ordine in cui leggere il repository è l'ordine in cui Emacs lo esegue:
 #+begin_src emacs-lisp
 (seq-filter (lambda (m) (featurep m))
             '(intonaco-base intonaco-look intonaco-search intonaco-code
-              intonaco-tmux intonaco-clipboard intonaco-bench intonaco-keys))
+              intonaco-daemon intonaco-clipboard intonaco-bench intonaco-keys))
 #+end_src
 
 #+RESULTS:
-: (intonaco-base intonaco-look intonaco-search intonaco-code intonaco-tmux intonaco-clipboard intonaco-bench intonaco-keys)
+: (intonaco-base intonaco-look intonaco-search intonaco-code intonaco-daemon intonaco-clipboard intonaco-bench intonaco-keys)
 
 Ogni file comincia con un commento, e il commento ha un paragrafo «For
 beginners» che spiega le idee di Lisp che quel file usa. Il metodo di

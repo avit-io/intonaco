@@ -34,7 +34,9 @@ cercare e aprire file: non fa più da sessione.
   parte sempre con lo stesso ambiente, e envrc dà a ogni buffer il suo.
   Il modulo di home-manager di Intonaco ha un'opzione,
   =programs.intonaco.daemon=, spenta di serie, che accende il servizio
-  di home-manager (=services.emacs=) con l'Emacs di Intonaco.
+  di home-manager (=services.emacs=) con l'Emacs di Intonaco. Gli dà
+  anche =COLORTERM=truecolor=: Emacs la legge dal suo ambiente, non da
+  quello del terminale, e senza mostra 256 colori.
 - *Chi parte dopo il daemon lo trova.* Quando il server parte, Emacs
   mette =EMACS_SOCKET_NAME= nel suo ambiente: una shell aperta in Emacs
   (=M-x shell=, =compile=, un terminale) la eredita, e un =emacsclient=
@@ -52,6 +54,7 @@ macchina, e chi lo chiama non deve cambiare. Cambia che cosa fa:
 if [ -n "${INSIDE_EMACS:-}" ] && [ -n "${EMACS_SOCKET_NAME:-}" ]; then
   exec emacsclient "$@"            # da un terminale di Emacs: nel frame che c'è
 fi
+systemctl --user start emacs.service 2>/dev/null   # se è un servizio, lo aspetta
 exec emacsclient -t -a '' "$@"    # da un terminale: un frame del daemon, qui
 #+end_src
 
@@ -61,6 +64,9 @@ exec emacsclient -t -a '' "$@"    # da un terminale: un frame del daemon, qui
 - Fuori, apre un frame del daemon nel terminale. =-a ''= resta per
   quando il servizio non c'è (una macchina senza home-manager): il
   daemon parte lo stesso, con il difetto dell'ambiente detto sopra.
+- Appena accesa la macchina il terminale può arrivare prima del daemon:
+  =systemctl= aspetta che il servizio sia pronto, così =-a ''= non ne
+  avvia un secondo.
 - Chiudere il terminale chiude il frame, non il daemon.
 
 * I tab
@@ -84,9 +90,9 @@ in ordine a mano. Perciò:
 
 - *La descrizione di ogni frame è del daemon.* Mentre Emacs è fermo
   (un timer d'inattività), Intonaco si tiene la descrizione di ogni
-  frame di un terminale: il suo /frameset/, il valore con cui Emacs
-  descrive un frame e i suoi tab, lo stesso di =desktop-save-mode= e
-  di =C-x r f=.
+  frame di un terminale: i suoi tab e lo stato delle sue finestre
+  (=window-state-get=). Non il /frameset/ intero di =desktop-save-mode=,
+  che rimetterebbe anche la misura e i colori del terminale di prima.
 - *Un frame nuovo riprende quella di un frame che non c'è più.* Quando
   apri un terminale (=server-after-make-frame-hook=), se un frame se
   n'è andato il nuovo ne riprende i tab e le finestre, sui buffer che
@@ -97,6 +103,9 @@ in ordine a mano. Perciò:
   =delete-frame-functions= né =delete-terminal-functions= vedono il
   frame. Per questo la descrizione si tiene aggiornata prima; ciò che
   cambi nell'ultimo secondo prima di chiudere si perde.
+- *Un frame aperto per un file non conta.* =git commit= da una shell
+  apre un frame per il messaggio: non prende i tab di chi se n'è andato,
+  e non lascia i suoi.
 - *Al riavvio si riparte puliti.* La descrizione vive nel daemon, non
   in un file: riavviato Emacs non c'è più, come non ci sono più i
   buffer.
@@ -107,10 +116,9 @@ finestre non c'è niente: c'è la loro descrizione, tenuta nel daemon, e
 rimessa su un frame nuovo, cioè una ricetta che si rilancia. Ponteggio
 non ne sa niente: è di Intonaco.
 
-Provato su un daemon con =emacsclient -t=: due tab, nel secondo due
-finestre con due file; chiuso il terminale e aperto un altro, i due tab
-tornano con le loro finestre. Le proporzioni no: una finestra larga 56
-colonne torna larga 80. È da sistemare prima del codice.
+Provato su un daemon con =emacsclient -t= e un garzone al lavoro: chiuso
+il terminale e aperto un altro, tornano i tab, le finestre e le loro
+proporzioni, anche se il nuovo è più largo o più stretto.
 
 * Al posto del sessionizer
 
@@ -151,14 +159,18 @@ Il nome della sessione e la cartella, che la barra di oggi mostra,
 escono: il primo era il nome della sessione di tmux, e il daemon è uno;
 la seconda è di un buffer, e sta nella mode line.
 
-* I terminali e =C-z=
+* I terminali e i tasti
 
 - =lisp/intonaco-tmux.el= esce, e con lui =C-z t= e =C-z s=: un
   terminale lo apre =C-c p t=, una riga la manda =C-c p l=.
-- =C-z= resta la mappa di Intonaco. In un frame di =emacsclient -t= il
-  =C-z= di serie sospende il client, e il terminale resta vuoto: la
-  ragione per tenerlo non è più tmux, ma questa, e il commento di
-  =intonaco-keys= lo dice.
+- =C-z= non è più la mappa di Intonaco. Era il /leader/ di Neovim, ed era
+  libero perché in tmux non serviva; accanto a =C-c p= di Ponteggio
+  erano due regole. Ne resta una, quella di Emacs: =C-x= è suo, =C-c= e
+  una lettera è della configurazione. Ciò che in =C-z= era un doppione
+  torna al tasto di Emacs (=C-x p f=, =C-x p g=, =C-x b=, =C-x g=), il
+  resto va su =C-c= (=l=, =r=, =q=, =o=, =u=). In un frame di =emacsclient -t= il
+  =C-z= di serie sospende il client, e il terminale resta vuoto: perciò
+  non fa niente.
 - Gli appunti: =intonaco-clipboard= manda OSC 52 al terminale, che
   senza tmux in mezzo lo riceve diretto.
 
@@ -208,7 +220,7 @@ Intonaco.
 Tutte decise, con la loro ragione, sopra: un daemon col nome di serie,
 avviato dalla macchina; l'ingresso che resta e cambia; i tab come viste,
 che un terminale riaperto ritrova; la barra coi tab, i garzoni e l'ora;
-=C-z= che resta; =comint= per il banco.
+=C-c= al posto di =C-z=; =comint= per il banco.
 
 * La prova
 

@@ -9,12 +9,12 @@
 ;;     look      the Ocra theme, mode line, line numbers
 ;;     search    completion and search in the project
 ;;     code      LSP, tree-sitter, git, languages
-;;     ponteggio tiles, a space for each project, terminals and agents
+;;     ponteggio agents and terminals in buffers, and who waits for you
 ;;     keys      the only place with global keys; it goes last
 ;;
 ;;   house libraries (they only define; their tests are in test/)
 ;;     ocra      the colours of Ocra as a theme
-;;     tmux      a bridge to tmux
+;;     daemon    a terminal opened again finds its tabs
 ;;     clipboard the system clipboard from the terminal
 ;;     bench     recipes and notebooks per project
 ;;
@@ -42,7 +42,7 @@
 (require 'intonaco-search)
 (require 'intonaco-code)
 (require 'intonaco-ponteggio)
-(require 'intonaco-tmux)
+(require 'intonaco-daemon)
 (require 'intonaco-clipboard)
 (require 'intonaco-bench)
 (require 'intonaco-keys)
@@ -50,5 +50,6 @@
 ;; Libraries do nothing when loaded: they are turned on here.
 ;; An argument of 1 turns a mode on, -1 turns it off.
 (intonaco-clipboard-mode 1)
+(when (daemonp) (intonaco-daemon-mode 1))
 
 ;;; init.el ends here

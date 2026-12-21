@@ -96,8 +96,8 @@ strumenti, in ordine di frequenza:
 #+RESULTS:
 : (12 55)
 
-Il ciclo che serve per i suoi /effetti/ (mandare una riga a tmux, aprire
-dei file) invece resta: un =dolist= che chiama una funzione per ogni
+Il ciclo che serve per i suoi /effetti/ (mandare una riga a un terminale,
+aprire dei file) invece resta: un =dolist= che chiama una funzione per ogni
 elemento non riassegna niente, e il controllo lo lascia passare. È
 esattamente la distinzione giusta: dove si calcola, funzioni; dove si
 agisce, un ciclo.

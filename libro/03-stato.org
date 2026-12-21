@@ -135,7 +135,7 @@ pezzo; =M-y= subito dopo lo scambia con il precedente, e così via.
 I nomi sono vecchi (/kill/ per tagliare, /yank/ per incollare), perché
 Emacs è più vecchio delle parole che usano tutti oggi. In Intonaco ciò
 che si taglia va anche negli appunti del sistema, perfino da un Emacs
-nel terminale dentro tmux (capitolo 8), e =M-y= mostra il kill ring come
+nel terminale (capitolo 8), e =M-y= mostra il kill ring come
 una lista da cui scegliere.
 
 * La finestra: dove si guarda
@@ -177,10 +177,11 @@ terminale il frame è tutto lo schermo. L'ordine allora è: un frame
 contiene finestre, ogni finestra mostra un buffer, ogni buffer ha il suo
 punto.
 
-Chi usa tmux riconosce la forma: il frame è come una finestra di tmux,
-le finestre di Emacs come i suoi pannelli. Intonaco lascia a tmux le
-sessioni e i progetti, e usa le finestre di Emacs per guardare due cose
-dello stesso progetto insieme.
+Un frame può avere più /tab/, e ogni tab una disposizione di finestre
+sua: =C-x t RET= chiede un nome, e ci va, o apre il tab se non c'è. Chi
+viene da tmux riconosce la forma: i tab sono le sue finestre, le
+finestre di Emacs i suoi pannelli. La differenza è che tab e finestre
+non contengono niente: sono viste, sui buffer.
 
 * Il minibuffer e l'area dei messaggi
 
@@ -211,11 +212,9 @@ vivo in sottofondo (un /daemon/), i frame possono andare e venire:
 =emacsclient= apre un frame su un Emacs che c'è già, con tutti i suoi
 buffer. Chiudere il frame non chiude il daemon.
 
-In Intonaco ogni sessione di tmux ha il suo daemon, con lo stesso nome
-(lo apre =intonaco-session=, capitolo 8):
-un progetto, una sessione, un Emacs con i buffer di quel progetto. Si
-chiude la finestra dell'editor, la si riapre, e i buffer sono dove li si
-era lasciati.
+In Intonaco il daemon è uno (ci si entra con =intonaco-session=,
+capitolo 8), e tiene i buffer di tutto ciò che si ha in corso. Si chiude
+il terminale, lo si riapre, e i buffer sono dove li si era lasciati.
 
 * Che cosa portarsi via
 

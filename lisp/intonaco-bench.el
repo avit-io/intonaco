@@ -29,14 +29,12 @@
 ;;   pure: they receive everything they need as arguments.  That is why
 ;;   the tests exercise them without opening real projects.
 ;;
-;; A library: it depends on Emacs and on `intonaco-tmux'; loading it
-;; changes nothing.
+;; A library: it depends on Emacs only; loading it changes nothing.
 
 ;;; Code:
 
 (require 'project)
 (require 'subr-x)
-(require 'intonaco-tmux)
 
 (defgroup intonaco-bench nil
   "Recipes and notebooks per project."
@@ -49,7 +47,7 @@
      :lang "racket/base"
      :recipes (("build the book"        "nix build .#site")
                ("check from scratch"    "nix flake check")
-               ("Racket prompt"         "racket" tmux)))
+               ("Racket prompt"         "racket" comint)))
     (bottega
      :marker "lisp/bottega-check.el"
      :lang "bottega"
@@ -78,8 +76,8 @@ Each entry is (NAME :marker FILE :lang LANG :recipes RECIPES).
 :lang    the #lang of the notebook, or bottega for a bottega module.
 :recipes lists (NAME COMMAND [WHERE]).  In COMMAND, %f becomes the
          buffer's file, relative to the root.  WHERE is `compile' (the
-         default: a compilation buffer) or `tmux' (a tmux window, for
-         interactive commands such as a prompt)."
+         default: a compilation buffer) or `comint' (one you can write
+         in, for interactive commands such as a prompt)."
   :type '(alist :key-type symbol :value-type plist))
 
 (defcustom intonaco-bench-wrap "nix develop --command sh -c %s"
@@ -158,13 +156,10 @@ ENVIRONMENT is a list of \"VAR=value\", like `process-environment'."
                     (intonaco-bench--needs-nix-p root process-environment)
                     intonaco-bench-wrap))
          (command (intonaco-bench--command recipe buffer-file-name root wrap)))
-    (if (eq (nth 2 recipe) 'tmux)
-        (let ((default-directory root))
-          (intonaco-tmux-window command))
-      ;; `compile' works in `default-directory': we bind it to the root
-      ;; for this call only.
-      (let ((default-directory root))
-        (compile command)))))
+    ;; `compile' works in `default-directory': we bind it to the root
+    ;; for this call only.
+    (let ((default-directory root))
+      (compile command (eq (nth 2 recipe) 'comint)))))
 
 ;;;###autoload
 (defun intonaco-bench-notebook ()
