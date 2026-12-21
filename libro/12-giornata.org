@@ -68,7 +68,8 @@ Un garzone è un agente in un terminale. Lavora in una cartella, ed è un
 buffer come gli altri.
 
 1. =C-c p g=: apre un garzone, e chiede in quale cartella. Dividi prima
-   la finestra (=C-x 3=) se lo vuoi accanto al file.
+   la finestra (=C-x 3=) se lo vuoi accanto al file. Per un altro
+   progetto: =C-x p p=, lo scegli dall'elenco, poi =a=.
 2. Gli dici che cosa fare, come faresti nel suo terminale.
 3. =C-x x r=: gli dai un nome, per ciò che sta facendo (=fattura=).
    Finché ne hai uno solo non serve; col secondo sì.
