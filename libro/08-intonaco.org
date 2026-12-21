@@ -135,7 +135,11 @@ Tre livelli, dal più semplice:
   =process-environment=, che dice ai programmi lanciati da Emacs quali
   variabili d'ambiente avere, diventa locale al buffer. Così il server
   del linguaggio, il compilatore, il prompt di Racket sono quelli del
-  =flake.nix= del progetto, anche con due progetti aperti.
+  =flake.nix= del progetto, anche con due progetti aperti. Un buffer ha
+  il suo ambiente prima che i ganci del suo modo girino, così ciò che vi
+  parte lo trova. Se un =.envrc= non è permesso, o fallisce, la mode line
+  lo dice: =envrc: denied=, e =M-x envrc-allow= lo permette. Se il
+  =.envrc= o il =flake.nix= cambiano, =M-x envrc-reload= lo rilegge;
 
 Lo stesso vale per i linguaggi dell'infrastruttura, con tre regole:
 

@@ -25,17 +25,59 @@
 
 ;; envrc must be turned on last, after the other hooks: that is why we
 ;; hang it at the end of startup (`after-init-hook').
+;;
+;; By itself it gives a buffer its environment after the hooks of the mode, where the checkers
+;; and the servers start: they would start without it.  So it is asked before them too.
+(defun intonaco-code-envrc-first ()
+  "Give a buffer its environment before the hooks of its mode run."
+  (if envrc-global-mode
+      (add-hook 'change-major-mode-after-body-hook #'envrc-global-mode-enable-in-buffer)
+    (remove-hook 'change-major-mode-after-body-hook #'envrc-global-mode-enable-in-buffer)))
+
+(defvar envrc--status)
+
+(defun intonaco-code-envrc-missing ()
+  "What the mode line says of a buffer left without its environment, or nil."
+  (pcase (bound-and-true-p envrc--status)
+    ((and status (or 'denied 'error))
+     (propertize (format "envrc: %s" status) 'face 'warning))))
+
+(add-to-list 'intonaco-look-segments #'intonaco-code-envrc-missing)
+
 (use-package envrc
-  :hook (after-init . envrc-global-mode))
+  :hook ((after-init . envrc-global-mode)
+         (envrc-global-mode . intonaco-code-envrc-first)))
 
 ;;;; Racket: garzoncello
+
+;; racket-mode keeps one Racket for every file, with the environment of the first one opened.
+;; One Emacs holds every project, so each with an .envrc has its own Racket.
+(defun intonaco-code-racket-of-project ()
+  "Give the project of this buffer a Racket of its own, if it has an .envrc."
+  (when-let* ((project (locate-dominating-file default-directory ".envrc")))
+    (racket-add-back-end (expand-file-name project))))
+
+(defun intonaco-code-scribble-mode ()
+  "`racket-hash-lang-mode', with the Racket of the project.
+That mode starts Racket by itself, before any hook: so Racket is there first,
+started from a buffer that has the environment."
+  (interactive)
+  (require 'racket-mode)
+  (intonaco-code-racket-of-project)
+  (unless (racket--cmd-open-p)
+    (with-temp-buffer
+      (fundamental-mode)   ; the global modes turn on, and envrc is one
+      (racket-start-back-end)))
+  (racket-hash-lang-mode))
 
 (use-package racket-mode
   :mode ("\\.rkt\\'" . racket-mode)
   ;; Scribble files (#lang scribble/manual) are coloured by the reader of
   ;; their #lang: that is what `racket-hash-lang-mode' does.
-  :mode ("\\.scrbl\\'" . racket-hash-lang-mode)
-  :hook (racket-mode . racket-xp-mode)
+  :mode ("\\.scrbl\\'" . intonaco-code-scribble-mode)
+  ;; The last one here is the first to run: the Racket is chosen, then `racket-xp-mode' starts it.
+  :hook ((racket-mode . racket-xp-mode)
+         (racket-mode . intonaco-code-racket-of-project))
   :custom
   ;; racket-mode's REPL opens below, like a terminal.
   (racket-repl-buffer-name-function #'racket-repl-buffer-name-project))
