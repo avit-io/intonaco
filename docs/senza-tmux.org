@@ -73,11 +73,44 @@ quando sai che cosa ci fai, come ai garzoni.
 Un tab è una vista, e niente vi si riferisce: un garzone non sa in
 quale tab sta, e Ponteggio decide quale buffer, mai dove.
 
-I tab sono di un frame: chiuso il terminale, il frame se ne va e con lui
-i suoi tab, mentre buffer e processi restano nel daemon. È coerente con
-ciò che un tab è: una vista si perde, e si rifà; ciò che conta è nei
-buffer. Tenere i tab oltre il frame vorrebbe dire tenere stato nella
-vista, ciò per cui le tessere di Ponteggio se ne sono andate.
+* Chiudere e riaprire il terminale
+
+Con tmux, riaprendo il terminale ritrovi il lavoro com'era: le viste
+sono del server. In Emacs i tab sono di un frame, e il frame è del
+terminale: chiuso il terminale se ne andrebbero, mentre buffer e
+garzoni, che sono del daemon, restano. Il contenitore durerebbe meno
+del contenuto, e ti ritroveresti un daemon pieno di cose da rimettere
+in ordine a mano. Perciò:
+
+- *La descrizione di ogni frame è del daemon.* Mentre Emacs è fermo
+  (un timer d'inattività), Intonaco si tiene la descrizione di ogni
+  frame di un terminale: il suo /frameset/, il valore con cui Emacs
+  descrive un frame e i suoi tab, lo stesso di =desktop-save-mode= e
+  di =C-x r f=.
+- *Un frame nuovo riprende quella di un frame che non c'è più.* Quando
+  apri un terminale (=server-after-make-frame-hook=), se un frame se
+  n'è andato il nuovo ne riprende i tab e le finestre, sui buffer che
+  sono rimasti. Chiusi due terminali, i due che riapri li riprendono
+  uno ciascuno.
+- *Si guarda prima, non alla chiusura.* Un terminale che sparisce porta
+  via il suo frame senza che Emacs chiami alcun hook: provato, né
+  =delete-frame-functions= né =delete-terminal-functions= vedono il
+  frame. Per questo la descrizione si tiene aggiornata prima; ciò che
+  cambi nell'ultimo secondo prima di chiudere si perde.
+- *Al riavvio si riparte puliti.* La descrizione vive nel daemon, non
+  in un file: riavviato Emacs non c'è più, come non ci sono più i
+  buffer.
+
+Non è lo stato nelle finestre delle tessere di Ponteggio: lì le finestre
+tenevano lo stato dei garzoni, che Emacs non conserva. Qui nelle
+finestre non c'è niente: c'è la loro descrizione, tenuta nel daemon, e
+rimessa su un frame nuovo, cioè una ricetta che si rilancia. Ponteggio
+non ne sa niente: è di Intonaco.
+
+Provato su un daemon con =emacsclient -t=: due tab, nel secondo due
+finestre con due file; chiuso il terminale e aperto un altro, i due tab
+tornano con le loro finestre. Le proporzioni no: una finestra larga 56
+colonne torna larga 80. È da sistemare prima del codice.
 
 * La barra dei tab
 
@@ -135,7 +168,8 @@ Intonaco.
 * Che cosa non fa
 
 - Niente ritorno dopo un riavvio di Emacs: buffer, tab e garzoni se ne
-  vanno, come le sessioni di tmux dopo un riavvio della macchina.
+  vanno, come le sessioni di tmux dopo un riavvio della macchina; si
+  riparte puliti.
 - Un Emacs solo: se si blocca o cade, cade tutto il lavoro
   insieme, e con lui i processi dei garzoni, che sono suoi. Con tmux
   cadeva un daemon, e i pannelli restavano. Il rilancio di un garzone
@@ -148,8 +182,8 @@ Intonaco.
 
 Tutte decise, con la loro ragione, sopra: un daemon col nome di serie,
 avviato dalla macchina; l'ingresso che resta e cambia; i tab come viste,
-che se ne vanno col frame; la barra coi tab, i garzoni e l'ora; =C-z=
-che resta; =comint= per il banco.
+che un terminale riaperto ritrova; la barra coi tab, i garzoni e l'ora;
+=C-z= che resta; =comint= per il banco.
 
 * La prova
 
@@ -160,12 +194,15 @@ che resta; =comint= per il banco.
   nel frame, e =C-x #= lo chiude.
 - Da un terminale fuori: =intonaco-session= apre un frame; chiuderlo
   lascia il daemon; =C-z= non sospende.
+- Chiudere e riaprire: tab, finestre e proporzioni tornano, con un
+  garzone al lavoro in un tab; due terminali chiusi, due ritrovati; un
+  daemon riavviato riparte con un tab solo.
 - La ricetta =comint= del banco: il prompt di Racket risponde.
 - =nix flake check=, con il libricino rivalutato.
 
 * L'ordine
 
-1. Intonaco, in una PR: il daemon, l'ingresso, la barra, via
-   =intonaco-tmux.el=, il banco, il libro.
+1. Intonaco, in una PR: il daemon, l'ingresso, i frame ritrovati, la
+   barra, via =intonaco-tmux.el=, il banco, il libro.
 2. La configurazione della macchina, dopo il merge.
 3. In Ponteggio, a parte: la riga per nome e =C-c p l= che chiede.
