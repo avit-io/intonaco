@@ -20,7 +20,7 @@
 ;;
 ;; For beginners: a minor mode with :global t is on in every buffer, and its keymap comes
 ;; before the one of the buffer's major mode.  That is why C-c p reaches Ponteggio inside a
-;; terminal, while C-z, a key of the global map, goes to the shell.
+;; terminal too.
 
 ;;; Code:
 

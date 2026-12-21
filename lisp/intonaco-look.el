@@ -22,7 +22,7 @@
 (when (fboundp 'scroll-bar-mode) (scroll-bar-mode -1))
 (blink-cursor-mode -1)
 
-;; The colours of avit-io, in Emacs.  C-z o toggles light and dark.
+;; The colours of avit-io, in Emacs.  C-c o toggles light and dark.
 ;; If something goes wrong we fall back on a theme shipped with Emacs:
 ;; `condition-case' is Lisp's try/catch.
 (condition-case err

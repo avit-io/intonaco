@@ -197,15 +197,15 @@ avvio.
 
 * Un tasto come valore
 
-Un altro pezzo che in Intonaco torna utile: i tasti. ="C-z p f"= è una
+Un altro pezzo che in Intonaco torna utile: i tasti. ="C-x p f"= è una
 stringa; letta, è la sequenza degli eventi, e ci si lavora sopra.
 
 #+begin_src emacs-lisp
-(sinopia-codec-read sinopia-key "C-z p f")
+(sinopia-codec-read sinopia-key "C-x p f")
 #+end_src
 
 #+RESULTS:
-: (ok [26 112 102])
+: (ok [24 112 102])
 
 Una stringa che non è un tasto non diventa un errore: diventa un valore
 che lo dice.

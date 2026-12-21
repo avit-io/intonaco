@@ -30,41 +30,44 @@ stanno i garzoni di Ponteggio e l'ora. La barra è del frame; la mode line
 =global-mode-string= sta nella barra e non nella mode line: lì si
 leggerebbe una volta per finestra.
 
-* C-z: una tabella di tabelle
+* I tasti: di chi è ciascuno
 
-Tutti i tasti di Intonaco stanno in =lisp/intonaco-keys.el=, l'unico file
-che tocca la tabella globale. Ci mette un solo tasto, =C-z=, che porta a
-una tabella; dentro, =p= e =l= portano ad altre due:
+Emacs ha una regola (capitolo 4): =C-x= è suo, =C-c C-= qualcosa è del
+modo, =C-c= e una lettera è di chi lo configura. Intonaco la segue:
+
+- ciò che Emacs ha già tiene il suo tasto. Se Intonaco ha un comando
+  migliore per la stessa domanda, cambia il comando: =C-x b= e =C-x p g=
+  sono dove sono sempre stati, e mostrano i risultati mentre si scrive;
+- ciò che Emacs non ha sta su =C-c= e una lettera.
+
+Stanno tutti in =lisp/intonaco-keys.el=, l'unico file che tocca la tabella
+globale:
 
 #+begin_src emacs-lisp :results value table
 (let (rows)
   (map-keymap (lambda (event binding)
-                (push (list (concat "C-z " (key-description (vector event)))
-                            (if (keymapp binding) "→ una tabella" binding))
-                      rows))
-              intonaco-leader-map)
-  (cons '("tasto" "comando") (cons 'hline (sort rows (lambda (a b) (string< (car a) (car b))))))))
+                (when (and (characterp event) (string-match-p "[[:alpha:]]" (string event)))
+                  (push (list (concat "C-c " (string event))
+                              (if (keymapp binding) "→ una tabella" binding))
+                        rows)))
+              (keymap-lookup global-map "C-c"))
+  (cons '("tasto" "comando") (cons 'hline (sort rows (lambda (a b) (string< (car a) (car b)))))))
 #+end_src
 
 #+RESULTS:
 | tasto | comando                 |
 |-------+-------------------------|
-| C-z R | recompile               |
-| C-z b | consult-buffer          |
-| C-z g | magit-status            |
-| C-z l | → una tabella           |
-| C-z o | ocra-theme-toggle       |
-| C-z p | → una tabella           |
-| C-z q | intonaco-bench-notebook |
-| C-z r | intonaco-bench-recipe   |
-| C-z u | vundo                   |
+| C-c R | recompile               |
+| C-c l | → una tabella           |
+| C-c o | ocra-theme-toggle       |
+| C-c q | intonaco-bench-notebook |
+| C-c r | intonaco-bench-recipe   |
+| C-c u | vundo                   |
 
-=C-z= normalmente sospende Emacs, cosa che in un frame del daemon
-lascia solo un terminale vuoto; ed è uno dei pochi tasti comodi che arrivano intatti in ogni
-terminale. Le lettere seguono, dove si può, i tasti di Primeagen
-(=<leader>pf= diventa =C-z p f=), e la tabella si guarda premendo =C-z= e
-aspettando. Chi costruisce sopra Intonaco aggiunge i suoi tasti a questa
-tabella, con =keymap-set=, come nel capitolo 7.
+Un prefisso si guarda premendolo e aspettando. Chi costruisce sopra
+Intonaco prende altre lettere, con =keymap-global-set=, come nel capitolo
+7. =C-z=, che di suo sospende Emacs, non fa niente: in un frame del daemon
+lascerebbe solo un terminale vuoto.
 
 I terminali e gli agenti sono di Ponteggio, su =C-c p=: =C-c p t= apre un
 terminale, =C-c p l= gli manda la riga (o la regione).
@@ -106,9 +109,9 @@ dire.
 * Il progetto
 
 Il progetto è quello di =project.el=, che è dentro Emacs: la cartella del
-repository git in cui sta il file. =C-z p f= cerca un file del progetto,
-=C-z p s= cerca un testo in tutti i file (ripgrep, con i risultati che si
-restringono mentre si scrive), =C-z p v= apre la cartella del file in
+repository git in cui sta il file. =C-x p f= cerca un file del progetto,
+=C-x p g= cerca un testo in tutti i file (ripgrep, con i risultati che si
+restringono mentre si scrive), =C-x C-j= apre la cartella del file in
 /dired/, che è un buffer in cui le righe sono file: lì =RET= apre, =d=
 segna da cancellare, =R= rinomina. Come sempre, =C-h m= in un buffer di
 dired dice tutto il resto.
@@ -124,7 +127,7 @@ Tre livelli, dal più semplice:
 - /eglot/, il client LSP che è dentro Emacs: un modo secondario che si
   accende con l'hook del modo principale (=:hook= in =lisp/intonaco-code.el=)
   e parla con il server del linguaggio. I suoi tasti sono sotto
-  =C-z l=; l'andare alla definizione è quello di Emacs, =M-.=, e il
+  =C-c l=; l'andare alla definizione è quello di Emacs, =M-.=, e il
   ritorno è =M-,=;
 - /envrc/: ogni buffer vede le variabili d'ambiente del /suo/ progetto,
   lette da direnv, come le vedrebbe =nix develop=. È il meccanismo delle
@@ -163,10 +166,10 @@ nel repository di Intonaco, e il banco lo riconosce:
 #+RESULTS:
 : (intonaco ("test" "redraw the logo" "check from scratch"))
 
-=C-z r= offre le ricette del progetto (con la solita domanda nel
+=C-c r= offre le ricette del progetto (con la solita domanda nel
 minibuffer) e le fa partire in un buffer di compilazione, dove =M-g n= e
 =M-g p= saltano da un errore all'altro: la famiglia =M-g=, «andare a», del
-capitolo 4. =C-z q= apre il quaderno del progetto: un file fuori dal
+capitolo 4. =C-c q= apre il quaderno del progetto: un file fuori dal
 repository, dove scrivere gli esempi invece di leggerli soltanto.
 
 L'elenco dei progetti e delle loro ricette è una variabile dichiarata
@@ -226,7 +229,8 @@ installato, senza toccare la configurazione.
 
 - Il daemon è uno e tiene tutto; i tab e le finestre sono viste, che il
   terminale riaperto ritrova.
-- =C-z= è una tabella di tabelle, in un file solo.
+- =C-x= è di Emacs, =C-c= e una lettera è di Intonaco, tutto in un file
+  solo.
 - Tutte le domande passano da =completing-read=: migliorarla migliora
   tutto.
 - Modo principale, eglot, envrc: tre livelli, l'ultimo fatto di

@@ -65,19 +65,20 @@ accanto, `../bottega`. `bin/intonaco-session` è uno script di shell: basta aver
 
 ## I tasti
 
-I tasti di Emacs restano tutti. Si aggiunge una mappa su `C-z`, che dopo mezzo secondo di esitazione
-mostra da sé che cosa contiene.
+I tasti di Emacs restano al loro posto, e dove Intonaco ha un comando migliore è il comando a
+cambiare, non il tasto. Ciò che Emacs non ha sta su `C-c` e una lettera, che Emacs riserva a chi lo
+configura. Dopo un prefisso, mezzo secondo di esitazione mostra che cosa contiene.
 
 | | |
 |---|---|
-| `C-z p f`, `C-z p s`, `C-z p v` | trovare un file, cercare nel progetto, la cartella |
-| `C-z l a`, `C-z l r`, `C-z l f` | il linguaggio: azioni, rinominare, formattare (eglot) |
-| `C-z r`, `C-z q` | le ricette del progetto, il quaderno |
+| `C-x p f`, `C-x p g`, `C-x C-j` | trovare un file, cercare nel progetto, la cartella |
+| `C-c l a`, `C-c l r`, `C-c l f` | il linguaggio: azioni, rinominare, formattare (eglot) |
+| `C-c r`, `C-c q` | le ricette del progetto, il quaderno |
 | `C-x t RET`, `C-x t 0` | un tab per nome (nuovo, se non c'è), chiuderlo |
 | `C-c p t`, `C-c p l` | [Ponteggio](https://avit-io.github.io/ponteggio/): il terminale del progetto, mandargli la riga |
 | `C-c p g`, `C-c p s`, `C-c p n`, `C-c p e` | un garzone, andare a uno, il prossimo che ti aspetta, l'elenco di tutti |
-| `C-z o` | Ocra chiara o scura |
-| `C-z g`, `C-z u`, `C-z b` | magit, l'albero degli annullamenti, i buffer |
+| `C-c o` | Ocra chiara o scura |
+| `C-x g`, `C-c u`, `C-x b` | magit, l'albero degli annullamenti, i buffer |
 
 ## Il repository
 
@@ -97,7 +98,7 @@ mostra da sé che cosa contiene.
 Una configurazione che parte dall'intonaco carica il suo `early-init.el` e il suo `init.el`, poi i
 propri moduli: aggiunge, e non cambia niente di ciò che c'è. Ha a disposizione:
 
-- `intonaco-leader-map`, la mappa su `C-z`, a cui aggiungere i propri tasti;
+- le altre lettere di `C-c`, per i propri tasti;
 - `intonaco-look-segments`, le parole da aggiungere alla mode line;
 - `intonaco-state-dir`, da scegliere prima di caricare l'`early-init.el`, per tenere uno stato proprio;
 - nel pacchetto Nix, `passthru.packages` (la lista dei pacchetti di Emacs, da estendere) e

@@ -130,14 +130,14 @@ esempio =C-u C-SPC=, che torna indietro sui segni lasciati, è soltanto
 #+begin_src emacs-lisp
 (list (keymapp (key-binding (kbd "C-x")))
       (keymapp (key-binding (kbd "C-h")))
-      (keymapp (key-binding (kbd "C-z"))))
+      (keymapp (key-binding (kbd "C-c l"))))
 #+end_src
 
 #+RESULTS:
 : (t t t)
 
-Il terzo è il prefisso di Intonaco: =C-z= apre una tabella, e dentro
-quella =p= ne apre un'altra, quella del progetto. È la stessa cosa che in
+Il terzo è di Intonaco: =C-c= apre una tabella, e dentro quella =l= ne
+apre un'altra, quella del linguaggio. È la stessa cosa che in
 Neovim si ottiene con il /leader/, ma qui non è una convenzione dei
 plugin: è come sono fatte tutte le tabelle.
 

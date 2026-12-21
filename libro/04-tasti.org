@@ -217,8 +217,7 @@ tabelle sono raggruppate per argomento:
 | =C-x 4= | come =C-x=, ma nell'/altra/ finestra (=C-x 4 f= apre un file di fianco) |
 | =C-x p= | il progetto: trovare un file, cercare, compilare                      |
 | =C-h=   | le domande (capitolo 6)                                               |
-| =C-c=   | il modo del buffer (=C-c C-c=, =C-c C-k=...); e, con una lettera semplice, l'utente |
-| =C-z=   | in Intonaco: le sue cose (capitolo 8)                                 |
+| =C-c=   | il modo del buffer (=C-c C-c=, =C-c C-k=...); e, con una lettera semplice, l'utente: lì sta Intonaco (capitolo 8) |
 | =M-g=   | andare a: una riga (=M-g g=), l'errore dopo (=M-g n=)                  |
 | =M-s=   | cercare in altri modi                                                 |
 
@@ -294,8 +293,8 @@ quelli che si usano tutti i giorni, e quelli si ricordano da soli.
 - Il modificatore è la grandezza (=C-= carattere, =M-= parola, =C-M-=
   espressione), la lettera è il verbo.
 - Prima dove, poi che cosa: segno, un movimento qualsiasi, verbo.
-- I prefissi sono famiglie: =C-x= Emacs, =C-c= il modo, =C-h= le domande,
-  =C-z= Intonaco. Prefisso e attesa, o prefisso e =C-h=, mostrano la
+- I prefissi sono famiglie: =C-x= Emacs, =C-c= il modo e, con una
+  lettera, Intonaco, =C-h= le domande. Prefisso e attesa, o prefisso e =C-h=, mostrano la
   famiglia.
 - Le tabelle sono una pila: modi secondari, modo principale, globale. La
   prima che conosce il tasto vince.

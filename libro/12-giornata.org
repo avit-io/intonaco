@@ -49,8 +49,8 @@ Poi, dentro il tab, vai dove devi:
 
 | =C-x p p= | un progetto fra quelli che Emacs conosce, e che cosa farci |
 | =C-x C-f= | un file o una cartella qualsiasi                         |
-| =C-z p f= | un file del progetto in cui sei                          |
-| =C-z p s= | cerca un testo nel progetto                              |
+| =C-x p f= | un file del progetto in cui sei                          |
+| =C-x p g= | cerca un testo nel progetto                              |
 
 * Guardare due cose insieme: le finestre
 
@@ -108,6 +108,10 @@ sempre.
 | =C-c C-e= | ferma i tasti: ora è testo, ti muovi, cerchi, copi (=M-w=) |
 | =C-c C-j= | torna al programma                                    |
 | =C-y=     | incolla                                               |
+
+Di chi è un tasto, in due righe: =C-x= è di Emacs, =C-c= e una lettera è
+della configurazione (=C-c p= Ponteggio, =C-c r= le ricette, =C-c o= i
+colori). Valgono anche qui dentro.
 
 Due trappole:
 

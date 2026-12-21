@@ -159,14 +159,18 @@ Il nome della sessione e la cartella, che la barra di oggi mostra,
 escono: il primo era il nome della sessione di tmux, e il daemon è uno;
 la seconda è di un buffer, e sta nella mode line.
 
-* I terminali e =C-z=
+* I terminali e i tasti
 
 - =lisp/intonaco-tmux.el= esce, e con lui =C-z t= e =C-z s=: un
   terminale lo apre =C-c p t=, una riga la manda =C-c p l=.
-- =C-z= resta la mappa di Intonaco. In un frame di =emacsclient -t= il
-  =C-z= di serie sospende il client, e il terminale resta vuoto: la
-  ragione per tenerlo non è più tmux, ma questa, e il commento di
-  =intonaco-keys= lo dice.
+- =C-z= non è più la mappa di Intonaco. Era il /leader/ di Neovim, ed era
+  libero perché in tmux non serviva; accanto a =C-c p= di Ponteggio
+  erano due regole. Ne resta una, quella di Emacs: =C-x= è suo, =C-c= e
+  una lettera è della configurazione. Ciò che in =C-z= era un doppione
+  torna al tasto di Emacs (=C-x p f=, =C-x p g=, =C-x b=, =C-x g=), il
+  resto va su =C-c= (=l=, =r=, =q=, =o=, =u=). In un frame di =emacsclient -t= il
+  =C-z= di serie sospende il client, e il terminale resta vuoto: perciò
+  non fa niente.
 - Gli appunti: =intonaco-clipboard= manda OSC 52 al terminale, che
   senza tmux in mezzo lo riceve diretto.
 
@@ -216,7 +220,7 @@ Intonaco.
 Tutte decise, con la loro ragione, sopra: un daemon col nome di serie,
 avviato dalla macchina; l'ingresso che resta e cambia; i tab come viste,
 che un terminale riaperto ritrova; la barra coi tab, i garzoni e l'ora;
-=C-z= che resta; =comint= per il banco.
+=C-c= al posto di =C-z=; =comint= per il banco.
 
 * La prova
 

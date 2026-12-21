@@ -229,13 +229,13 @@ autoloaded commands are known."
                                     "--eval" "(setq treesit-extra-load-path '(\"/grammars/\"))"
                                     "-l" (expand-file-name "early-init.el" root)
                                     "-l" (expand-file-name "init.el" root)
-                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-z p f\") (keymap-lookup nil \"C-c p t\") ponteggio-mode ponteggio-garzone-terminal (and (locate-library \"eat\") t) vertico-mode marginalia-mode global-corfu-mode (fboundp 'consult-buffer) (and (member \"/grammars/\" treesit-extra-load-path) t) (and (require 'sinopia nil t) t) (with-temp-buffer (text-mode) (and display-line-numbers t)) (progn (require 'term) (with-temp-buffer (term-mode) display-line-numbers)) (progn (require 'eat) (with-temp-buffer (eat-mode) display-line-numbers)) tab-bar-mode (and (memq 'tab-bar-format-global tab-bar-format) (not (seq-some (lambda (entry) (eq (car-safe entry) 'global-mode-string)) mode-line-misc-info))) (length (project-known-project-roots))))"))
+                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-c r\") (keymap-lookup nil \"C-x p g\") (keymap-lookup nil \"C-z\") (keymap-lookup nil \"C-c p t\") ponteggio-mode ponteggio-garzone-terminal (and (locate-library \"eat\") t) vertico-mode marginalia-mode global-corfu-mode (fboundp 'consult-buffer) (and (member \"/grammars/\" treesit-extra-load-path) t) (and (require 'sinopia nil t) t) (with-temp-buffer (text-mode) (and display-line-numbers t)) (progn (require 'term) (with-temp-buffer (term-mode) display-line-numbers)) (progn (require 'eat) (with-temp-buffer (eat-mode) display-line-numbers)) tab-bar-mode (and (memq 'tab-bar-format-global tab-bar-format) (not (seq-some (lambda (entry) (eq (car-safe entry) 'global-mode-string)) mode-line-misc-info))) (length (project-known-project-roots))))"))
                       (buffer-string)))))
     (delete-directory state t)
     (delete-directory projects t)
     (delete-directory config t)
     (should (equal (car out) 0))
-    (should (string-suffix-p "(t nil project-find-file ponteggio-terminal t ponteggio-garzone-eat t t t t t t t t nil nil t t 1)" (string-trim (cadr out))))))
+    (should (string-suffix-p "(t nil intonaco-bench-recipe consult-ripgrep nil ponteggio-terminal t ponteggio-garzone-eat t t t t t t t t nil nil t t 1)" (string-trim (cadr out))))))
 
 ;;;; The good parts
 
