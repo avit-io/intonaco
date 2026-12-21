@@ -33,24 +33,28 @@
             (error-message-string err))
    (load-theme 'modus-vivendi t)))
 
-;; The cells do not fill the window of a terminal: the edge that is left has the terminal's own
-;; background, and shows when it is not the one of Emacs.  OSC 11 sets it, OSC 111 gives it back.
+;; The mouse is the terminal's: to select, to paste, to drag its window.  Emacs 31 takes it.
+(add-hook 'emacs-startup-hook (lambda () (xterm-mouse-mode -1)))
+
+;; What is the terminal's own to draw, the edge its cells leave and the cursor, has its colours:
+;; when they are not those of Emacs, it shows.  OSC 11 and 12 set them, 111 and 112 give them back.
 (defun intonaco-look--terminal-send (frame sequence)
   "Send SEQUENCE to the terminal of FRAME, if it is in one."
   (when (frame-parameter frame 'tty)
     (send-string-to-terminal sequence (frame-terminal frame))))
 
 (defun intonaco-look-paint-terminals (&rest _)
-  "Give every terminal the background of Emacs."
+  "Give every terminal the background and the cursor of Emacs."
   (dolist (frame (frame-list))
-    (let ((background (face-background 'default frame)))
-      (when (and background (string-prefix-p "#" background))
-        (intonaco-look--terminal-send frame (format "\e]11;%s\a" background))))))
+    (pcase-dolist (`(,code . ,face) '((11 . default) (12 . cursor)))
+      (let ((colour (face-background face frame)))
+        (when (and colour (string-prefix-p "#" colour))
+          (intonaco-look--terminal-send frame (format "\e]%d;%s\a" code colour)))))))
 
 (defun intonaco-look-unpaint-terminal (frame)
-  "Give the terminal of FRAME, about to go, its own background back."
+  "Give the terminal of FRAME, about to go, its own colours back."
   (unless (frame-parameter frame 'parent-frame)
-    (intonaco-look--terminal-send frame "\e]111\a")))
+    (intonaco-look--terminal-send frame "\e]111\a\e]112\a")))
 
 (add-hook 'server-after-make-frame-hook #'intonaco-look-paint-terminals)
 (add-hook 'enable-theme-functions #'intonaco-look-paint-terminals)
