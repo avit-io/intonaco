@@ -237,6 +237,58 @@ autoloaded commands are known."
     (should (equal (car out) 0))
     (should (string-suffix-p "(t nil intonaco-bench-recipe consult-ripgrep nil ponteggio-terminal t ponteggio-garzone-eat t t t t t t t t nil nil t t 1 t 97 116)" (string-trim (cadr out))))))
 
+;;;; The environment of a project
+
+(defvar intonaco-packages-from-nix)
+
+(defun intonaco-test--code ()
+  "Load `intonaco-code', with the packages there are."
+  (let ((intonaco-packages-from-nix t))
+    (require 'use-package)
+    (require 'intonaco-look)
+    (require 'intonaco-code)))
+
+(ert-deftest intonaco-code-gives-the-environment-before-the-hooks ()
+  "What starts in the hook of a mode, a checker or a server, has the environment."
+  (skip-unless (locate-library "envrc"))
+  (require 'envrc)
+  (intonaco-test--code)
+  (let* ((seen nil)
+         (look (lambda () (setq seen envrc-mode)))
+         ;; Any program that is there: with no .envrc it is only looked for.
+         (envrc-direnv-executable invocation-name)
+         (exec-path (cons invocation-directory exec-path)))
+    (envrc-global-mode 1)
+    (add-hook 'text-mode-hook look)
+    (unwind-protect
+        (with-temp-buffer
+          (text-mode)
+          (should (equal seen t))
+          (should (equal (intonaco-code-envrc-missing) nil))
+          (setq-local envrc--status 'denied)
+          (should (equal (intonaco-code-envrc-missing) "envrc: denied")))
+      (remove-hook 'text-mode-hook look)
+      (envrc-global-mode -1))
+    (should-not (memq 'envrc-global-mode-enable-in-buffer change-major-mode-after-body-hook))))
+
+(ert-deftest intonaco-code-gives-each-project-its-racket ()
+  "A project with an .envrc has a Racket of its own; a file in none, the common one."
+  (skip-unless (locate-library "racket-mode"))
+  (require 'racket-back-end)
+  (intonaco-test--code)
+  (let* ((racket-back-end-configurations nil)
+         (project (file-name-as-directory (make-temp-file "racket" t)))
+         (default-directory (expand-file-name "chapter1/" project)))
+    (make-directory default-directory)
+    (unwind-protect
+        (progn
+          (intonaco-code-racket-of-project)
+          (should (equal (racket-back-end-name) "/"))
+          (write-region "" nil (expand-file-name ".envrc" project))
+          (intonaco-code-racket-of-project)
+          (should (equal (racket-back-end-name) project)))
+      (delete-directory project t))))
+
 ;;;; The garzoni and the tabs
 
 (ert-deftest intonaco-ponteggio-goes-to-the-tab-of-a-garzone ()
