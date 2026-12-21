@@ -78,5 +78,42 @@ the buffer in the harpoon.")
                 (vc-mode vc-mode)                 ; the git branch, if any
                 mode-line-misc-info))
 
+;;;; The tab bar, a status line as tmux's
+
+;; The mode line is of a window; the tab bar is of the frame, as the status line of tmux is of
+;; the session.  So what is of no buffer goes there, once, and not in every window: the
+;; session, the tabs, the directory of the selected window, and `global-mode-string', where
+;; Ponteggio's garzoni and the clock are.
+
+(defun intonaco-look-tab-bar-session ()
+  "The name of the session, as tmux's #S: the daemon's, nil if Emacs is none.
+Intonaco starts the daemon with the name of the tmux session."
+  (when (stringp (daemonp))
+    (propertize (format " %s " (daemonp)) 'face 'tab-bar-tab)))
+
+(defun intonaco-look-tab-bar-directory ()
+  "The directory of the selected window, as tmux's #{b:pane_current_path}."
+  (format " %s  "
+          (file-name-nondirectory
+           (directory-file-name
+            (buffer-local-value 'default-directory (window-buffer (selected-window)))))))
+
+(setq tab-bar-show t
+      tab-bar-tab-hints t
+      tab-bar-close-button-show nil
+      tab-bar-new-button-show nil
+      tab-bar-format '(intonaco-look-tab-bar-session
+                       tab-bar-format-tabs tab-bar-separator
+                       tab-bar-format-align-right
+                       intonaco-look-tab-bar-directory
+                       tab-bar-format-global)
+      display-time-24hr-format t
+      display-time-default-load-average nil
+      ;; In the tab bar, not again in the mode line of every window.
+      mode-line-misc-info (seq-remove (lambda (entry) (eq (car-safe entry) 'global-mode-string))
+                                      mode-line-misc-info))
+(tab-bar-mode 1)
+(display-time-mode 1)
+
 (provide 'intonaco-look)
 ;;; intonaco-look.el ends here
