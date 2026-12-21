@@ -64,12 +64,6 @@
   (xref-show-xrefs-function #'consult-xref)
   (xref-show-definitions-function #'consult-xref))
 
-(use-package project
-  :ensure nil
-  :custom
-  ;; Inside a session one works on one project only: no switch menu.
-  (project-switch-commands #'project-find-file))
-
 (use-package dired
   :ensure nil
   :custom

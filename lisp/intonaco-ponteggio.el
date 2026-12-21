@@ -32,5 +32,11 @@
 (keymap-set ponteggio-mode-map "C-c p" ponteggio-command-map)
 (ponteggio-mode 1)
 
+;; C-x p p asks what to do in the project one chose: beside what Emacs offers, an agent or the
+;; terminal there.  The agent is on a, because g is the search.
+(with-eval-after-load 'project
+  (add-to-list 'project-switch-commands '(ponteggio-garzone "Garzone" ?a) t)
+  (add-to-list 'project-switch-commands '(ponteggio-terminal "Terminal" ?t) t))
+
 (provide 'intonaco-ponteggio)
 ;;; intonaco-ponteggio.el ends here
