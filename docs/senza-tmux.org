@@ -1,8 +1,7 @@
 #+title: Senza tmux
 #+language: it
 
-Il disegno di come Intonaco lascia tmux. Si approva prima del codice; ciò
-che resta da scegliere è in «Le scelte».
+Il disegno di come Intonaco lascia tmux. Si approva prima del codice.
 
 * Che cosa si vuole
 
@@ -12,10 +11,10 @@ forma è quella di [[https://www.masteringemacs.org/article/replacing-tmux-gnu-s
 
 - *un daemon solo*, che tiene i buffer e i processi finché la macchina
   è accesa; il terminale si apre e si chiude, il daemon resta;
-- *i tab sono spazi di lavoro*: li apri e li chiami tu. Uno spazio di
-  lavoro segue ciò che fai (una issue, una revisione), e attraversa i
-  repository: non è un progetto, e Intonaco non ne apre uno per
-  progetto;
+- *i tab sono viste*, come le finestre: li apri e li chiami tu, e
+  Intonaco non ne apre uno per progetto. Uno spazio di lavoro, qualcosa
+  che duri quanto il lavoro e tenga insieme garzoni e repository, per
+  ora non esiste: un tab non lo è;
 - *terminali e garzoni sono buffer*, di Ponteggio: =C-c p t=, =C-c p g=,
   =C-c p l=.
 
@@ -71,13 +70,14 @@ gli dà un nome, =C-x t o= e =C-x t RET= ci vanno, =C-x t 0= lo chiude.
 Intonaco non ne apre e non ne chiama nessuno: il nome lo dai dopo,
 quando sai che cosa ci fai, come ai garzoni.
 
-Un garzone non sa in quale tab sta (vedi il disegno di Ponteggio): che
-resti nel tab da cui l'hai aperto è come lavori. Ponteggio decide quale
-buffer, mai dove.
+Un tab è una vista, e niente vi si riferisce: un garzone non sa in
+quale tab sta, e Ponteggio decide quale buffer, mai dove.
 
 I tab sono di un frame: chiuso il terminale, il frame se ne va e con lui
-i suoi tab, mentre buffer e processi restano nel daemon. Che cosa ne
-resta è in «Le scelte».
+i suoi tab, mentre buffer e processi restano nel daemon. È coerente con
+ciò che un tab è: una vista si perde, e si rifà; ciò che conta è nei
+buffer. Tenere i tab oltre il frame vorrebbe dire tenere stato nella
+vista, ciò per cui le tessere di Ponteggio se ne sono andate.
 
 * La barra dei tab
 
@@ -136,29 +136,20 @@ Intonaco.
 
 - Niente ritorno dopo un riavvio di Emacs: buffer, tab e garzoni se ne
   vanno, come le sessioni di tmux dopo un riavvio della macchina.
-- Un Emacs solo: se si blocca o cade, cadono tutti gli spazi di lavoro
+- Un Emacs solo: se si blocca o cade, cade tutto il lavoro
   insieme, e con lui i processi dei garzoni, che sono suoi. Con tmux
   cadeva un daemon, e i pannelli restavano. Il rilancio di un garzone
   (=C-c p G=) c'è; riprendere la conversazione no.
-- Niente sessionizer: per andare a un lavoro si va al suo tab.
+- Niente sessionizer, e niente spazi di lavoro: un tab non è uno
+  spazio di lavoro. Se un giorno servirà, sarà un'idea del modello,
+  disegnata a parte.
 
 * Le scelte
 
-Decise, con la loro ragione, sopra: un daemon col nome di serie, avviato
-dalla macchina; l'ingresso che resta e cambia; i tab tuoi, senza nomi
-dati da Intonaco; la barra coi tab, i garzoni e l'ora; =C-z= che resta;
-=comint= per il banco.
-
-Da scegliere:
-
-1. *Che cosa resta dei tab quando chiudi il terminale.*
-   - /Niente/: il frame se ne va con i suoi tab; il prossimo terminale
-     apre un frame con un tab solo. È ciò che Emacs fa di serie, e
-     nessuno stato da tenere.
-   - /Li ritrovi/: quando l'ultimo frame del daemon si chiude, i suoi
-     tab si tengono (=frameset=), e il prossimo frame che si apre li
-     riprende. È il «detach» di tmux. Con due terminali aperti insieme,
-     ognuno ha i suoi tab, e si tiene quello che si chiude per ultimo.
+Tutte decise, con la loro ragione, sopra: un daemon col nome di serie,
+avviato dalla macchina; l'ingresso che resta e cambia; i tab come viste,
+che se ne vanno col frame; la barra coi tab, i garzoni e l'ora; =C-z=
+che resta; =comint= per il banco.
 
 * La prova
 
