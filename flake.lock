@@ -65,11 +65,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797847527,
-        "narHash": "sha256-UooyfTXQvGpoQNd7qPIvuQBbUOva945qGpM/bydbSJE=",
+        "lastModified": 1797848384,
+        "narHash": "sha256-FTorcs2TeZQJqXwnfEjMGzZheLCOnpL4iTyVhwYxgo4=",
         "owner": "avit-io",
         "repo": "ponteggio",
-        "rev": "966fdca9015f5df40ca7d15a21df274150f6649d",
+        "rev": "2ab00ad57eccc6146d7f3783325b225c68553e59",
         "type": "github"
       },
       "original": {

@@ -87,7 +87,10 @@ stdenvNoCC.mkDerivation {
     # Racket is on the PATH for racket-mode, which needs `racket' for the prompt and the checking.
     # The YAML server too: YAML belongs to no project. And claude-agent-acp, through which a
     # session of Ponteggio speaks to Claude Code. As a suffix, so that a project's own wins.
+    # COLORTERM: Emacs reads it when it starts, and without it shows a theme in few colours,
+    # whatever the terminal can do.
     makeWrapper ${emacsWithPackages}/bin/emacs $out/bin/emacs \
+      --set-default COLORTERM truecolor \
       --add-flags "--init-directory=${config}" \
       --suffix PATH : "${lib.makeBinPath [ racket ripgrep direnv yaml-language-server claude-agent-acp ]}" \
       --prefix PATH : "$out/bin"

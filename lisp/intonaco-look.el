@@ -33,32 +33,42 @@
             (error-message-string err))
    (load-theme 'modus-vivendi t)))
 
-;; The mouse is the terminal's: to select, to paste, to drag its window.  Emacs 31 takes it.
-(add-hook 'emacs-startup-hook (lambda () (xterm-mouse-mode -1)))
+;;;; The terminal
 
-;; What is the terminal's own to draw, the edge its cells leave and the cursor, has its colours:
-;; when they are not those of Emacs, it shows.  OSC 11 and 12 set them, 111 and 112 give them back.
-(defun intonaco-look--terminal-send (frame sequence)
-  "Send SEQUENCE to the terminal of FRAME, if it is in one."
-  (when (frame-parameter frame 'tty)
-    (send-string-to-terminal sequence (frame-terminal frame))))
+;; The terminal is only where Emacs is opened from: it needs no setting of its own, and any of
+;; them shows the same.  What it draws by itself, the edge its cells leave and the cursor, Emacs
+;; takes when it opens a frame there, and gives back when it goes.
 
-(defun intonaco-look-paint-terminals (&rest _)
-  "Give every terminal the background and the cursor of Emacs."
+(defconst intonaco-look--terminal-back "\e]111\a\e]112\a\e[0 q"
+  "What gives a terminal its own background and cursor back.")
+
+(defun intonaco-look--terminal-dress (background cursor)
+  "What gives a terminal BACKGROUND, and a still block CURSOR of that colour."
+  (format "\e]11;%s\a\e]12;%s\a\e[2 q" background cursor))
+
+(defun intonaco-look-dress-terminals (&rest _)
+  "Dress every terminal Emacs is in as the theme says."
   (dolist (frame (frame-list))
-    (pcase-dolist (`(,code . ,face) '((11 . default) (12 . cursor)))
-      (let ((colour (face-background face frame)))
-        (when (and colour (string-prefix-p "#" colour))
-          (intonaco-look--terminal-send frame (format "\e]%d;%s\a" code colour)))))))
+    (let ((terminal (frame-terminal frame))
+          (background (face-background 'default frame))
+          (cursor (face-background 'cursor frame)))
+      (when (and (frame-parameter frame 'tty)
+                 (seq-every-p (lambda (colour) (string-prefix-p "#" (or colour "")))
+                              (list background cursor)))
+        (send-string-to-terminal (intonaco-look--terminal-dress background cursor) terminal)
+        ;; Emacs sends these by itself when it leaves the terminal.
+        (let ((back (terminal-parameter terminal 'tty-mode-reset-strings)))
+          (unless (member intonaco-look--terminal-back back)
+            (set-terminal-parameter terminal 'tty-mode-reset-strings
+                                    (cons intonaco-look--terminal-back back))))))))
 
-(defun intonaco-look-unpaint-terminal (frame)
-  "Give the terminal of FRAME, about to go, its own colours back."
-  (unless (frame-parameter frame 'parent-frame)
-    (intonaco-look--terminal-send frame "\e]111\a\e]112\a")))
+(add-hook 'server-after-make-frame-hook #'intonaco-look-dress-terminals)
+(add-hook 'tty-setup-hook #'intonaco-look-dress-terminals)
+(add-hook 'resume-tty-functions #'intonaco-look-dress-terminals)
+(add-hook 'enable-theme-functions #'intonaco-look-dress-terminals)
 
-(add-hook 'server-after-make-frame-hook #'intonaco-look-paint-terminals)
-(add-hook 'enable-theme-functions #'intonaco-look-paint-terminals)
-(add-hook 'delete-frame-functions #'intonaco-look-unpaint-terminal)
+;; The mouse stays the terminal's, to select, paste and move its window.  Emacs 31 would take it.
+(add-hook 'emacs-startup-hook (lambda () (xterm-mouse-mode -1)))
 
 ;; The roles of Ocra in the classic Lisp modes, which alone do not know them.
 (when (fboundp 'ocra-lisp-setup) (ocra-lisp-setup))
