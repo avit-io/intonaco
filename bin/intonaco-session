@@ -11,7 +11,4 @@ fi
 # Where the daemon is a service, wait for it: just after the machine has started, -a '' would
 # start another beside it. Where it is not, this fails and -a '' starts the daemon.
 systemctl --user start emacs.service 2>/dev/null
-# Where the daemon is a service, wait for it: just after the machine has started, -a '' would
-# start another beside it. Where it is not, this fails and -a '' starts the daemon.
-systemctl --user start emacs.service 2>/dev/null
 exec emacsclient -t -a '' "$@"
