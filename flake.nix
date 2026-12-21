@@ -87,8 +87,6 @@
               nixpkgs.overlays = [ self.overlays.default ];
               home.packages = [ package ];
               services.emacs = lib.mkIf cfg.daemon { enable = true; inherit package; };
-              # Emacs asks its own environment, not the terminal's: without it, 256 colours.
-              systemd.user.services.emacs = lib.mkIf cfg.daemon { Service.Environment = "COLORTERM=truecolor"; };
             });
         };
 

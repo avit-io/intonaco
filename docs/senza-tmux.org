@@ -34,9 +34,7 @@ cercare e aprire file: non fa più da sessione.
   parte sempre con lo stesso ambiente, e envrc dà a ogni buffer il suo.
   Il modulo di home-manager di Intonaco ha un'opzione,
   =programs.intonaco.daemon=, spenta di serie, che accende il servizio
-  di home-manager (=services.emacs=) con l'Emacs di Intonaco. Gli dà
-  anche =COLORTERM=truecolor=: Emacs la legge dal suo ambiente, non da
-  quello del terminale, e senza mostra 256 colori.
+  di home-manager (=services.emacs=) con l'Emacs di Intonaco.
 - *Chi parte dopo il daemon lo trova.* Quando il server parte, Emacs
   mette =EMACS_SOCKET_NAME= nel suo ambiente: una shell aperta in Emacs
   (=M-x shell=, =compile=, un terminale) la eredita, e un =emacsclient=
@@ -78,6 +76,35 @@ quando sai che cosa ci fai, come ai garzoni.
 
 Un tab è una vista, e niente vi si riferisce: un garzone non sa in
 quale tab sta, e Ponteggio decide quale buffer, mai dove.
+
+* Il terminale è un vetro
+
+tmux faceva anche altro: stava fra il terminale ed Emacs, e dava al
+primo colori, cursore e mouse. Tolto lui, la regola è una:
+
+*Il terminale è solo il posto da cui si parte.* Lancia
+=intonaco-session=, e nessuna sua impostazione fa parte della soluzione:
+in un terminale qualsiasi, appena installato, si vede e si usa la stessa
+cosa.
+
+Quando Emacs apre un frame in un terminale lo prende in mano, quando se
+ne va lo restituisce com'era. È un gesto solo, in =intonaco-look=:
+
+- lo sfondo, che è anche il bordo che le celle non coprono;
+- il cursore, un blocco fermo, del colore del tema;
+- gli stessi, di nuovo, quando cambia il tema.
+
+Restituire lo fa Emacs: ogni terminale ha un elenco di ciò che si manda
+quando lo si lascia (=tty-mode-reset-strings=).
+
+Il mouse resta del terminale, per selezionare, incollare e spostare la
+finestra: Emacs 31 se lo prenderebbe da sé, e Intonaco glielo impedisce.
+
+I colori pieni li decide =COLORTERM=, che Emacs legge dal suo ambiente
+quando parte: la porta l'Emacs di Intonaco con sé, comunque lo si avvii.
+
+Si prova guardando, in terminali con le impostazioni di serie: se per
+farlo tornare serve toccarle, è sbagliato il codice.
 
 * Chiudere e riaprire il terminale
 
