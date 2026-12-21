@@ -112,6 +112,30 @@ finestre con due file; chiuso il terminale e aperto un altro, i due tab
 tornano con le loro finestre. Le proporzioni no: una finestra larga 56
 colonne torna larga 80. È da sistemare prima del codice.
 
+* Al posto del sessionizer
+
+| Il sessionizer                                  | Senza tmux                                                                 |
+|-------------------------------------------------+----------------------------------------------------------------------------|
+| torna alla sessione se c'è, se no la crea       | =C-x t RET=: scrivi un nome; se il tab c'è ci vai, se no nasce con quel nome |
+| elenca le sessioni aperte                       | =C-x t RET= propone i tab, dal più recente; =C-c p s= elenca i garzoni       |
+| cerca una cartella con fzf                      | =C-x p p=, fra i progetti git che Emacs conosce                              |
+| apre uno strumento accanto all'editor           | =C-c p g= apre un garzone, =C-c p s= ci torna                                |
+| lancia un file della cartella quando la apre    | niente                                                                     |
+
+Si perde:
+
+- /il gesto unico/: scegliere una cartella ed essere già nel posto
+  giusto, col suo nome. Qui sono due: =C-x t RET=, poi =C-x p p= o
+  =C-x C-f=;
+- /le cartelle che non sono repository/: =C-x p p= non le propone, e si
+  aprono con =C-x C-f=;
+- /l'uso dalla shell/, prima di essere in Emacs.
+
+Si guadagna il nome: il sessionizer chiama la sessione come la cartella,
+una per repository; un tab lo chiami tu, e ci apri i repository che
+servono. Un comando di Intonaco che rifaccia il gesto unico non c'è: si
+prova prima =C-x t RET=, che è di Emacs.
+
 * La barra dei tab
 
 È la riga di stato, una per frame, come quella di tmux:
@@ -174,7 +198,8 @@ Intonaco.
   insieme, e con lui i processi dei garzoni, che sono suoi. Con tmux
   cadeva un daemon, e i pannelli restavano. Il rilancio di un garzone
   (=C-c p G=) c'è; riprendere la conversazione no.
-- Niente sessionizer, e niente spazi di lavoro: un tab non è uno
+- Niente sessionizer (che cosa si perde è detto sopra), e niente
+  spazi di lavoro: un tab non è uno
   spazio di lavoro. Se un giorno servirà, sarà un'idea del modello,
   disegnata a parte.
 
