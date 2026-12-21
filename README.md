@@ -3,7 +3,7 @@
 # Intonaco
 
 Emacs come lo si vuole: com'è fatto a vedersi, e come si usa con gli strumenti di tutti. È fatto per
-chi arriva da Neovim e dal modo di lavorare di Primeagen: un progetto per sessione di tmux, una
+chi arriva da Neovim e dal modo di lavorare di Primeagen: un Emacs che resta acceso, una
 ricerca che non fa aspettare, uno schermo senza ornamenti, i colori di Ocra. Non rifà Neovim dentro
 Emacs: ne prende le idee e le realizza in Lisp.
 
@@ -15,10 +15,10 @@ chi vuole solo l'Emacs prende l'intonaco.
 ## Il libricino
 
 Chi apre Emacs per la prima volta trova in [`libro/`](libro/README.org), e sul sito
-<https://avit-io.github.io/intonaco/>, *Sotto l'intonaco*: dieci
+<https://avit-io.github.io/intonaco/>, *Sotto l'intonaco*: dodici
 capitoli brevi, in Org, sul modello di Emacs (il ciclo dei comandi, i buffer e le finestre, le
-tabelle dei tasti, i modi, le domande che Emacs sa rispondere su sé stesso) e un programma per il
-primo mese. Non è un elenco di tasti: è ciò da cui i tasti si ricavano. Si legge dentro Emacs, dove
+tabelle dei tasti, i modi, le domande che Emacs sa rispondere su sé stesso) un programma per il
+primo mese e [una giornata di lavoro](libro/12-giornata.org), gesto per gesto. Non è un elenco di tasti: è ciò da cui i tasti si ricavano. Si legge dentro Emacs, dove
 ogni esempio si valuta con `C-c C-c`; le risposte scritte sotto gli esempi le ha calcolate un Emacs
 con Intonaco caricato, e un test controlla che siano ancora quelle.
 
@@ -28,13 +28,14 @@ Serve [Nix](https://nixos.org) con i flake.
 
 ```
 nix run github:avit-io/intonaco              # Emacs, già pronto, nel terminale
-nix run github:avit-io/intonaco#session      # Emacs per la sessione di tmux in cui si è
+nix run github:avit-io/intonaco#session      # un frame sull'Emacs che resta acceso
 nix profile install github:avit-io/intonaco  # per tenerlo
 ```
 
-Dentro tmux, `intonaco-session` apre Emacs sul daemon che ha il nome della sessione, e lo avvia se
-non c'è: un progetto, una sessione, un Emacs con i buffer di quel progetto. Scegliere il progetto e
-cambiare sessione resta a tmux e al sessionizer che ognuno ha.
+`intonaco-session` apre un frame sul daemon, e lo avvia se non c'è: un Emacs solo, che tiene i
+buffer, i terminali e gli agenti. Chiuso il terminale, il daemon resta; il terminale che si riapre
+ritrova i suoi tab e le sue finestre. Non serve tmux. Va bene anche come `EDITOR`: da un terminale
+dentro Emacs apre il file nel frame che c'è.
 
 Con home-manager, sulla macchina di lavoro:
 
@@ -45,6 +46,7 @@ Con home-manager, sulla macchina di lavoro:
   home-manager.users.me = {
     imports = [ intonaco.homeManagerModules.default ];
     programs.intonaco.enable = true;   # gui = true per l'Emacs con le finestre
+    programs.intonaco.daemon = true;   # il daemon lo avvia la macchina, con l'ambiente di login
   };
 }
 ```
@@ -71,7 +73,7 @@ mostra da sé che cosa contiene.
 | `C-z p f`, `C-z p s`, `C-z p v` | trovare un file, cercare nel progetto, la cartella |
 | `C-z l a`, `C-z l r`, `C-z l f` | il linguaggio: azioni, rinominare, formattare (eglot) |
 | `C-z r`, `C-z q` | le ricette del progetto, il quaderno |
-| `C-z t`, `C-z s` | una finestra di tmux, mandarle la riga |
+| `C-x t RET`, `C-x t 0` | un tab per nome (nuovo, se non c'è), chiuderlo |
 | `C-c p t`, `C-c p l` | [Ponteggio](https://avit-io.github.io/ponteggio/): il terminale del progetto, mandargli la riga |
 | `C-c p g`, `C-c p s`, `C-c p n`, `C-c p e` | un garzone, andare a uno, il prossimo che ti aspetta, l'elenco di tutti |
 | `C-z o` | Ocra chiara o scura |
@@ -82,11 +84,11 @@ mostra da sé che cosa contiene.
 | | |
 |---|---|
 | `early-init.el`, `init.el` | l'avvio: che cosa si carica e in che ordine |
-| `lisp/` | la configurazione (`base`, `look`, `search`, `code`, `ponteggio`, `keys`) e le librerie di casa (`ocra`, `tmux`, `clipboard`, `bench`) |
+| `lisp/` | la configurazione (`base`, `look`, `search`, `code`, `ponteggio`, `keys`) e le librerie di casa (`daemon`, `clipboard`, `bench`) |
 | `test/` | i test delle librerie di casa, l'avvio intero da solo, gli esempi del libro |
 | `libro/` | il libricino, in Org (`make libro` ricalcola le risposte degli esempi) |
 | `site/` | il sito: il libricino una pagina a capitolo, nei colori di Ocra (`make site`, `nix build .#site`) |
-| `bin/intonaco-session` | Emacs per la sessione di tmux in cui si è |
+| `bin/intonaco-session` | un frame sull'Emacs che resta acceso |
 | `nix/`, `flake.nix` | il pacchetto, l'overlay, il modulo per home-manager, i controlli |
 | `tools/` | il logo, disegnato a puntini (`make logo`), come quelli di bottega e di Scalpello; gli esempi del libro, valutati; il sito, scritto dall'export HTML di Org |
 

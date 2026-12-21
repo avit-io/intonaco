@@ -2,8 +2,9 @@
 
 ;;; Commentary:
 ;; Emacs's native keys plus a "leader" map on C-z.
-;; C-z normally suspends Emacs: inside tmux that is of no use, and it is
-;; one of the few comfortable keys that reach every terminal intact.
+;; C-z normally suspends Emacs: in a frame of emacsclient that leaves an
+;; empty terminal, and it is one of the few comfortable keys that reach
+;; every terminal intact.
 ;;
 ;;   Primeagen (Neovim)        Intonaco
 ;;   <leader>pf  find_files    C-z p f   project-find-file
@@ -31,7 +32,6 @@
 
 ;;; Code:
 
-(require 'intonaco-tmux)
 (require 'intonaco-bench)
 (require 'ocra-theme nil t)
 
@@ -54,9 +54,6 @@
   :doc "The leader map, on C-z: Intonaco's keys, and those of what is built on it."
   "p" intonaco-project-map
   "l" intonaco-lsp-map
-  ;; tmux
-  "t" #'intonaco-tmux-window
-  "s" #'intonaco-tmux-send
   ;; bench
   "r" #'intonaco-bench-recipe
   "R" #'recompile

@@ -9,8 +9,8 @@
   # Sinopia: Emacs Lisp by its ways in and out, with laws as tests. A package of this Emacs.
   inputs.sinopia = { url = "github:avit-io/sinopia"; inputs.nixpkgs.follows = "nixpkgs"; };
 
-  # Ponteggio: tiles on a frame, a space for each project, terminals and agents. A package of this
-  # Emacs; its Sinopia is this one.
+  # Ponteggio: agents and terminals in buffers of Emacs, and a line that says which one waits for
+  # you. A package of this Emacs; its Sinopia is this one.
   inputs.ponteggio = {
     url = "github:avit-io/ponteggio";
     inputs.nixpkgs.follows = "nixpkgs";
@@ -68,7 +68,7 @@
       };
 
       # nix run github:avit-io/intonaco          → Emacs in the terminal
-      # nix run github:avit-io/intonaco#session  → Emacs for this tmux session
+      # nix run github:avit-io/intonaco#session  → a frame on the daemon, started if it is not there
       apps.${system} = {
         default = { type = "app"; program = "${pkgs.intonaco}/bin/intonaco"; };
         session = { type = "app"; program = "${pkgs.intonaco}/bin/intonaco-session"; };
@@ -80,11 +80,16 @@
           options.programs.intonaco = {
             enable = lib.mkEnableOption "Intonaco, Emacs as one wants it";
             gui = lib.mkOption { type = lib.types.bool; default = false; description = "Emacs with its windows, not only the terminal."; };
+            daemon = lib.mkOption { type = lib.types.bool; default = false; description = "Emacs as a service of the user, that intonaco-session opens on."; };
           };
-          config = lib.mkIf cfg.enable {
-            nixpkgs.overlays = [ self.overlays.default ];
-            home.packages = [ (if cfg.gui then pkgs.intonaco-gui else pkgs.intonaco) ];
-          };
+          config = lib.mkIf cfg.enable (
+            let package = if cfg.gui then pkgs.intonaco-gui else pkgs.intonaco; in {
+              nixpkgs.overlays = [ self.overlays.default ];
+              home.packages = [ package ];
+              services.emacs = lib.mkIf cfg.daemon { enable = true; inherit package; };
+              # Emacs asks its own environment, not the terminal's: without it, 256 colours.
+              systemd.user.services.emacs = lib.mkIf cfg.daemon { Service.Environment = "COLORTERM=truecolor"; };
+            });
         };
 
       checks.${system} = {
@@ -101,7 +106,7 @@
           cp -r $src/. . && chmod -R u+w .
           ${pkgs.intonaco.emacsWithPackages}/bin/emacs --batch -Q -L lisp \
             --eval '(setq byte-compile-error-on-warn t)' -f batch-byte-compile \
-            lisp/intonaco-tmux.el lisp/intonaco-clipboard.el lisp/intonaco-bench.el
+            lisp/intonaco-daemon.el lisp/intonaco-clipboard.el lisp/intonaco-bench.el
           ${pkgs.intonaco.emacsWithPackages}/bin/emacs --batch -Q -L lisp \
             -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
           touch $out
@@ -112,7 +117,7 @@
       };
 
       devShells.${system}.default = pkgs.mkShell {
-        packages = [ pkgs.intonaco pkgs.tmux pkgs.ripgrep pkgs.gnumake ];
+        packages = [ pkgs.intonaco pkgs.ripgrep pkgs.gnumake ];
         OCRA = "${ocra}/lisp";
       };
 

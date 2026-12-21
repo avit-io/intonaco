@@ -96,7 +96,7 @@ In that case package.el downloads nothing.")
 
 (defcustom intonaco-project-dirs nil
   "Directories whose subdirectories are projects, known to Emacs from the start.
-`C-x p p', and the spaces of Ponteggio, offer them, not only the projects
+`C-x p p', and the agents of Ponteggio, offer them, not only the projects
 already visited.  A project is a directory under version control, one level
 down.  Set it in `intonaco-settings-file', or with M-x customize-variable,
 which keeps it in `custom-file'."

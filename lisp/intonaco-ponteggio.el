@@ -16,9 +16,7 @@
 ;;   the line  how many wait for you, and where, in the mode line
 ;;   eat       the terminal of agents, all in Lisp: it draws better than `term'
 ;;
-;; tmux stays as it is: Ponteggio lives inside the Emacs of a session, and can take its place
-;; little by little.  The hooks of an agent reach Emacs as a server, and the Emacs of
-;; `intonaco-session' is one.
+;; The hooks of an agent reach Emacs as a server, and the Emacs of `intonaco-session' is one.
 ;;
 ;; For beginners: a minor mode with :global t is on in every buffer, and its keymap comes
 ;; before the one of the buffer's major mode.  That is why C-c p reaches Ponteggio inside a

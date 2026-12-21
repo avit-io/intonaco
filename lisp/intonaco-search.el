@@ -5,8 +5,7 @@
 ;; `completing-read' instead of replacing it, so that every command
 ;; benefits: M-x, C-x C-f, C-x b, and our bench recipes.
 ;;
-;; The project is that of project.el; *switching* project is the job of
-;; tmux, not of Emacs.
+;; The project is that of project.el, the one of the file at hand.
 ;;
 ;; For beginners -- how to read a `use-package':
 ;;

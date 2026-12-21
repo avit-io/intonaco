@@ -6,47 +6,29 @@ dice /come/ lo fa, con le idee dei capitoli prima. Non per curiosità:
 chi sa come una cosa è fatta sa anche che cosa aspettarsene quando non
 va, e dove mettere le mani per cambiarla.
 
-* Un progetto, una sessione, un Emacs
+* Un Emacs che resta, terminali che vanno e vengono
 
-La forma di tutto viene da Primeagen: un progetto per sessione di tmux.
-Scegliere il progetto e passare da una sessione all'altra è affare di
-tmux e del sessionizer che ognuno ha: Intonaco non ne porta uno.
+Un Emacs solo, acceso finché è accesa la macchina: un daemon
+(capitolo 3). Il comando =intonaco-session= apre nel terminale un frame
+su quel daemon, e lo avvia se non c'è. Le conseguenze si ricavano:
 
-Intonaco porta il comando =intonaco-session=. Dentro una sessione apre
-=emacsclient=, collegato a un daemon che ha il nome della sessione
-(capitolo 3), e lo avvia se non c'è; il nome lo chiede a tmux. Le
-conseguenze si ricavano:
+- i buffer, i terminali e gli agenti sono del daemon: chiudere il
+  terminale chiude il frame, e loro restano;
+- i tab e le finestre sono del frame, e se ne andrebbero con lui.
+  Perciò =lisp/intonaco-daemon.el=, quando Emacs è fermo, si tiene la
+  loro descrizione, e il terminale che si riapre la ritrova. Ciò che si
+  cambia nell'ultimo secondo prima di chiudere si perde;
+- niente di questo va su disco: riavviato Emacs, si riparte puliti;
+- un file aperto da =git= o da un altro programma ha il suo frame, che
+  se ne va con =C-x #= e non prende i tab di nessuno.
 
-- ogni progetto ha il suo processo Emacs, con i suoi buffer, come ogni
-  progetto in Neovim ha il suo =nvim=; i buffer di un progetto non si
-  mescolano con quelli di un altro;
-- chiudere la finestra dell'editor chiude il frame, non il daemon: si
-  rilancia =intonaco-session= e i buffer sono lì;
-- per passare a un altro progetto non si cambia niente in Emacs: si
-  cambia sessione di tmux. Per questo, dentro Emacs, i comandi del
-  progetto non chiedono mai /quale/ progetto: è quello della sessione.
 
-Un daemon sa come si chiama; in questa pagina, valutata in un Emacs
-qualsiasi, non è un daemon:
-
-#+begin_src emacs-lisp
-(daemonp)
-#+end_src
-
-#+RESULTS:
-: nil
-
-In un Emacs aperto con =intonaco-session= la risposta è il nome della
-sessione, ed è così che =lisp/intonaco-tmux.el= sa a quale sessione
-appartiene.
-
-La barra dei tab fa da riga di stato, come quella di tmux: a sinistra il
-nome della sessione, poi i tab con il loro numero, a destra la cartella
-della finestra scelta e =global-mode-string=, dove stanno i garzoni di
-Ponteggio e l'ora. La barra è del frame, come la riga di tmux è della
-sessione; la mode line è di una finestra, e tiene ciò che è del buffer.
-Per questo =global-mode-string= sta nella barra e non nella mode line:
-lì si leggerebbe una volta per finestra.
+La barra dei tab fa da riga di stato: a sinistra i tab, con il loro
+numero e il nome che si è dato loro; a destra =global-mode-string=, dove
+stanno i garzoni di Ponteggio e l'ora. La barra è del frame; la mode line
+è di una finestra, e tiene ciò che è del buffer. Per questo
+=global-mode-string= sta nella barra e non nella mode line: lì si
+leggerebbe una volta per finestra.
 
 * C-z: una tabella di tabelle
 
@@ -75,21 +57,17 @@ una tabella; dentro, =p= e =l= portano ad altre due:
 | C-z p | → una tabella           |
 | C-z q | intonaco-bench-notebook |
 | C-z r | intonaco-bench-recipe   |
-| C-z s | intonaco-tmux-send      |
-| C-z t | intonaco-tmux-window    |
 | C-z u | vundo                   |
 
-=C-z= normalmente sospende Emacs, cosa che dentro tmux non serve a
-niente; ed è uno dei pochi tasti comodi che arrivano intatti in ogni
+=C-z= normalmente sospende Emacs, cosa che in un frame del daemon
+lascia solo un terminale vuoto; ed è uno dei pochi tasti comodi che arrivano intatti in ogni
 terminale. Le lettere seguono, dove si può, i tasti di Primeagen
 (=<leader>pf= diventa =C-z p f=), e la tabella si guarda premendo =C-z= e
 aspettando. Chi costruisce sopra Intonaco aggiunge i suoi tasti a questa
 tabella, con =keymap-set=, come nel capitolo 7.
 
-Due comandi usano l'argomento del capitolo 2: =C-z t= apre una finestra
-di tmux nella radice del progetto, e =C-u C-z t= prima chiede quale
-comando farci girare; =C-z s= manda la riga (o la regione) al pannello
-di tmux, e =C-u C-z s= chiede a quale.
+I terminali e gli agenti sono di Ponteggio, su =C-c p=: =C-c p t= apre un
+terminale, =C-c p l= gli manda la riga (o la regione).
 
 * Le domande nel minibuffer: una funzione per tutte
 
@@ -198,7 +176,7 @@ codice.
 
 * Copiare dal terminale: una variabile che contiene una funzione
 
-Emacs nel terminale, dentro tmux, magari via ssh, non può parlare da
+Emacs nel terminale, magari via ssh, non può parlare da
 solo con gli appunti del sistema. Intonaco gli dà due strade, e prende
 la prima che c'è: i comandi del sistema (=wl-copy= e =wl-paste=, gli
 stessi che usano gli altri programmi del terminale), con cui si copia e
@@ -246,8 +224,8 @@ installato, senza toccare la configurazione.
 
 * Che cosa portarsi via
 
-- Un progetto è una sessione di tmux con il suo daemon: i progetti si
-  cambiano in tmux, non in Emacs.
+- Il daemon è uno e tiene tutto; i tab e le finestre sono viste, che il
+  terminale riaperto ritrova.
 - =C-z= è una tabella di tabelle, in un file solo.
 - Tutte le domande passano da =completing-read=: migliorarla migliora
   tutto.
