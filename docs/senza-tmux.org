@@ -1,0 +1,180 @@
+#+title: Senza tmux
+#+language: it
+
+Il disegno di come Intonaco lascia tmux. Si approva prima del codice; ciò
+che resta da scegliere è in «Le scelte».
+
+* Che cosa si vuole
+
+Oggi la forma è quella di Primeagen: un progetto per sessione di tmux, e
+per ogni sessione un daemon di Emacs con il suo nome. Senza tmux la
+forma è quella di [[https://www.masteringemacs.org/article/replacing-tmux-gnu-screen-emacs][Mastering Emacs]]:
+
+- *un daemon solo*, che tiene i buffer e i processi finché la macchina
+  è accesa; il terminale si apre e si chiude, il daemon resta;
+- *i tab sono spazi di lavoro*: li apri e li chiami tu. Uno spazio di
+  lavoro segue ciò che fai (una issue, una revisione), e attraversa i
+  repository: non è un progetto, e Intonaco non ne apre uno per
+  progetto;
+- *terminali e garzoni sono buffer*, di Ponteggio: =C-c p t=, =C-c p g=,
+  =C-c p l=.
+
+Il progetto resta quello di =project.el= (=C-x p=), dentro un tab, per
+cercare e aprire file: non fa più da sessione.
+
+* Il daemon
+
+- *Uno, col nome di serie.* =emacs --daemon= e =emacsclient= senza =-s=:
+  ciò che chiama =emacsclient= (git, sops, gli hook dei garzoni) lo
+  trova senza saperne il nome. Il nome serviva a distinguere le
+  sessioni di tmux, e non ce ne sono più.
+- *Lo avvia la macchina*, un servizio di systemd per l'utente. Un daemon
+  avviato da =emacsclient -a ''= prende l'ambiente del primo terminale
+  che lo chiama: se quel terminale è in un progetto con envrc, il
+  =PATH= di quel progetto diventa quello di tutto Emacs. Un servizio
+  parte sempre con lo stesso ambiente, e envrc dà a ogni buffer il suo.
+  Il modulo di home-manager di Intonaco ha un'opzione,
+  =programs.intonaco.daemon=, spenta di serie, che accende il servizio
+  di home-manager (=services.emacs=) con l'Emacs di Intonaco.
+- *Chi parte dopo il daemon lo trova.* Quando il server parte, Emacs
+  mette =EMACS_SOCKET_NAME= nel suo ambiente: una shell aperta in Emacs
+  (=M-x shell=, =compile=, un terminale) la eredita, e un =emacsclient=
+  lanciato lì apre nel daemon. In un daemon il server parte dopo
+  =init.el=: si fa in =server-after-make-frame-hook= o in
+  =emacs-startup-hook=, quale dei due lo dice la prova su un daemon
+  vero.
+
+* L'ingresso: =intonaco-session=
+
+Il comando resta, con lo stesso nome: è l'=EDITOR= e l'alias =e= della
+macchina, e chi lo chiama non deve cambiare. Cambia che cosa fa:
+
+#+begin_src sh
+if [ -n "${INSIDE_EMACS:-}" ] && [ -n "${EMACS_SOCKET_NAME:-}" ]; then
+  exec emacsclient "$@"            # da un terminale di Emacs: nel frame che c'è
+fi
+exec emacsclient -t -a '' "$@"    # da un terminale: un frame del daemon, qui
+#+end_src
+
+- Da un terminale dentro Emacs apre il file nel frame che c'è, e chi lo
+  ha chiamato (=git commit=) aspetta =C-x #=; senza, aprirebbe un frame
+  di Emacs dentro il terminale di Emacs.
+- Fuori, apre un frame del daemon nel terminale. =-a ''= resta per
+  quando il servizio non c'è (una macchina senza home-manager): il
+  daemon parte lo stesso, con il difetto dell'ambiente detto sopra.
+- Chiudere il terminale chiude il frame, non il daemon.
+
+* I tab
+
+Sono quelli di Emacs, con i suoi tasti: =C-x t 2= ne apre uno, =C-x t r=
+gli dà un nome, =C-x t o= e =C-x t RET= ci vanno, =C-x t 0= lo chiude.
+Intonaco non ne apre e non ne chiama nessuno: il nome lo dai dopo,
+quando sai che cosa ci fai, come ai garzoni.
+
+Un garzone non sa in quale tab sta (vedi il disegno di Ponteggio): che
+resti nel tab da cui l'hai aperto è come lavori. Ponteggio decide quale
+buffer, mai dove.
+
+I tab sono di un frame: chiuso il terminale, il frame se ne va e con lui
+i suoi tab, mentre buffer e processi restano nel daemon. Che cosa ne
+resta è in «Le scelte».
+
+* La barra dei tab
+
+È la riga di stato, una per frame, come quella di tmux:
+
+#+begin_example
+ 1 issue-42   2 infra   3 note                    fattura*  review-pr-12!   08:13
+#+end_example
+
+- a sinistra i tab, numerati, col nome che gli hai dato;
+- a destra =global-mode-string=: i garzoni di Ponteggio e l'ora.
+
+Il nome della sessione e la cartella, che la barra di oggi mostra,
+escono: il primo era il nome della sessione di tmux, e il daemon è uno;
+la seconda è di un buffer, e sta nella mode line.
+
+* I terminali e =C-z=
+
+- =lisp/intonaco-tmux.el= esce, e con lui =C-z t= e =C-z s=: un
+  terminale lo apre =C-c p t=, una riga la manda =C-c p l=.
+- =C-z= resta la mappa di Intonaco. In un frame di =emacsclient -t= il
+  =C-z= di serie sospende il client, e il terminale resta vuoto: la
+  ragione per tenerlo non è più tmux, ma questa, e il commento di
+  =intonaco-keys= lo dice.
+- Gli appunti: =intonaco-clipboard= manda OSC 52 al terminale, che
+  senza tmux in mezzo lo riceve diretto.
+
+* Il banco
+
+Una ricetta può essere una compilazione (=compile=) o, oggi, una finestra
+di tmux (=tmux=), per ciò con cui si parla: il prompt di Racket. Il tipo
+=tmux= diventa =comint=: =(compile comando t)=, la compilazione di Emacs
+in cui si scrive, senza niente di nuovo. Il test delle ricette dice
+=(nil compile comint)=.
+
+* Il libro e il resto
+
+- Il libricino: i capitoli 3, 8 e 9 descrivono la forma di tmux, e si
+  riscrivono su questa; il 7 elenca i moduli, e =make libro= lo
+  rivaluta; il 10 cita «mandare una riga a tmux» come effetto, e
+  l'esempio cambia.
+- Il README, =flake.nix= (l'app =session=, la shell di sviluppo con
+  tmux) e =nix/intonaco.nix= dicono «la sessione di tmux»: si
+  correggono.
+
+* La macchina
+
+La configurazione della macchina di chi usa Intonaco cambia a parte,
+dopo questo: il terminale apre =intonaco-session= invece di tmux; tmux,
+il sessionizer, i colori di Ocra per tmux e ciò che un programma
+regolava per stare dentro tmux se ne vanno; =programs.intonaco.daemon=
+si accende. È un cambiamento di quella configurazione, non di
+Intonaco.
+
+* Che cosa non fa
+
+- Niente ritorno dopo un riavvio di Emacs: buffer, tab e garzoni se ne
+  vanno, come le sessioni di tmux dopo un riavvio della macchina.
+- Un Emacs solo: se si blocca o cade, cadono tutti gli spazi di lavoro
+  insieme, e con lui i processi dei garzoni, che sono suoi. Con tmux
+  cadeva un daemon, e i pannelli restavano. Il rilancio di un garzone
+  (=C-c p G=) c'è; riprendere la conversazione no.
+- Niente sessionizer: per andare a un lavoro si va al suo tab.
+
+* Le scelte
+
+Decise, con la loro ragione, sopra: un daemon col nome di serie, avviato
+dalla macchina; l'ingresso che resta e cambia; i tab tuoi, senza nomi
+dati da Intonaco; la barra coi tab, i garzoni e l'ora; =C-z= che resta;
+=comint= per il banco.
+
+Da scegliere:
+
+1. *Che cosa resta dei tab quando chiudi il terminale.*
+   - /Niente/: il frame se ne va con i suoi tab; il prossimo terminale
+     apre un frame con un tab solo. È ciò che Emacs fa di serie, e
+     nessuno stato da tenere.
+   - /Li ritrovi/: quando l'ultimo frame del daemon si chiude, i suoi
+     tab si tengono (=frameset=), e il prossimo frame che si apre li
+     riprende. È il «detach» di tmux. Con due terminali aperti insieme,
+     ognuno ha i suoi tab, e si tiene quello che si chiude per ultimo.
+
+* La prova
+
+- Su un daemon vero, avviato dal servizio: =EMACS_SOCKET_NAME= c'è in un
+  terminale aperto dopo; in un garzone =git=, =rg= e l'agente si
+  trovano (il =PATH= di un servizio di systemd non è quello della
+  shell); un =git commit= da un terminale di Emacs apre il messaggio
+  nel frame, e =C-x #= lo chiude.
+- Da un terminale fuori: =intonaco-session= apre un frame; chiuderlo
+  lascia il daemon; =C-z= non sospende.
+- La ricetta =comint= del banco: il prompt di Racket risponde.
+- =nix flake check=, con il libricino rivalutato.
+
+* L'ordine
+
+1. Intonaco, in una PR: il daemon, l'ingresso, la barra, via
+   =intonaco-tmux.el=, il banco, il libro.
+2. La configurazione della macchina, dopo il merge.
+3. In Ponteggio, a parte: la riga per nome e =C-c p l= che chiede.
