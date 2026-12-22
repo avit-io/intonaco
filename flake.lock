@@ -62,14 +62,15 @@
         ],
         "sinopia": [
           "sinopia"
-        ]
+        ],
+        "taccuino": "taccuino"
       },
       "locked": {
-        "lastModified": 1797930932,
-        "narHash": "sha256-GAQXMJzkgxMOjr/aBcb7JW/0k0NEPpzOhCyaKS8GqeY=",
+        "lastModified": 1797931884,
+        "narHash": "sha256-76kpC6RetT4v/DAdwLrlyxajSEc+QWrB+I9bj7vRZc0=",
         "owner": "avit-io",
         "repo": "ponteggio",
-        "rev": "086757cb402f50701ecdcd1443bd26baa29de19e",
+        "rev": "166322793413c8b59c75129008e6b8609676adc1",
         "type": "github"
       },
       "original": {
@@ -94,16 +95,31 @@
         "ocra": "ocra_2"
       },
       "locked": {
-        "lastModified": 1797927770,
-        "narHash": "sha256-IlKKDQbSA3pg5bNdZVy1a0eg2JwhEEwXcd1m7pVq+hc=",
+        "lastModified": 1797931282,
+        "narHash": "sha256-R4ssG8ov190gaaF4HhfnnrBUgJHU9k6fQNJqBd77gWk=",
         "owner": "avit-io",
         "repo": "sinopia",
-        "rev": "854563c9789a1d3e01c1bed0b0924389db77b927",
+        "rev": "d0b75d0515f57319af0f9add859ba677837f0073",
         "type": "github"
       },
       "original": {
         "owner": "avit-io",
         "repo": "sinopia",
+        "type": "github"
+      }
+    },
+    "taccuino": {
+      "locked": {
+        "lastModified": 1797930181,
+        "narHash": "sha256-Koo4zItrt19YWDcYeJ+rOIbFDJTYoSfphG2qXjPzyPU=",
+        "owner": "avit-io",
+        "repo": "taccuino",
+        "rev": "7db8e6efc31289ad99df4ff42e98fc0f5c37a2fe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "avit-io",
+        "repo": "taccuino",
         "type": "github"
       }
     }
