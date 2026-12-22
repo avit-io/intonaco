@@ -27,10 +27,7 @@ libro:
 logo:
 	$(EMACS) --batch -Q -l tools/logo.el > logo.svg
 
-# The site, in _build/intonaco: the book, a page a chapter, with Org's own HTML export
-# (tools/sito.el), in the colours of Ocra, which ocra writes.
+# The site, in _build/intonaco: the book, a page a chapter, as Ocra writes a folder of Org.
 site:
-	mkdir -p _build/intonaco
-	$(EMACS) --batch -Q -L $(OCRA) -l ocra -f ocra-batch css > _build/intonaco/ocra.css
-	$(EMACS) --batch -Q -l tools/sito.el -f intonaco-sito-build
+	$(EMACS) --batch -Q -L $(OCRA) -l ocra-libro -f ocra-libro-batch libro _build/intonaco
 	@echo "Open _build/intonaco/index.html"
