@@ -291,6 +291,21 @@ autoloaded commands are known."
 
 ;;;; The garzoni and the tabs
 
+(ert-deftest intonaco-ponteggio-says-how-a-garzone-is ()
+  "Its mode line has the mark of its state after the name; other buffers have none."
+  (skip-unless (locate-library "ponteggio"))
+  (require 'intonaco-look)
+  (require 'intonaco-ponteggio)
+  (should (memq #'intonaco-ponteggio-mark intonaco-look-segments))
+  (with-temp-buffer
+    (should (equal (intonaco-ponteggio-mark) nil))
+    (ponteggio-pontata-mark (ponteggio-what-garzone 'claude "/w/"))
+    (should (equal (seq-map (lambda (state)
+                              (ponteggio-state-set (current-buffer) state)
+                              (intonaco-ponteggio-mark))
+                            '((idle) (working) (waiting "Bash") (gone)))
+                   '(nil "*" "!" "~")))))
+
 (ert-deftest intonaco-ponteggio-goes-to-the-tab-of-a-garzone ()
   "One goes to a garzone in the tab that shows it, and the tab one leaves is as it was.
 One that no tab shows opens here, and makes no tab."

@@ -13,7 +13,9 @@
 ;;             of them all): in the map of its
 ;;             mode, so that they are heard in a terminal too, where the other keys go to
 ;;             the shell
-;;   the line  how many wait for you, and where, in the mode line
+;;   the line  how many wait for you, « ! 1 », in the tab bar, before the clock
+;;   the mark  how a garzone is, after its name in its mode line: ! it waits for you, * it
+;;             works, ~ it is gone, and nothing when it is idle
 ;;   eat       the terminal of agents, all in Lisp: it draws better than `term'
 ;;
 ;; The hooks of an agent reach Emacs as a server, and the Emacs of `intonaco-session' is one.
@@ -25,6 +27,7 @@
 ;;; Code:
 
 (require 'ponteggio)
+(require 'intonaco-look)
 
 ;; The terminal of agents.  `ponteggio-garzone-eat' says so if eat is missing.
 (setopt ponteggio-garzone-terminal #'ponteggio-garzone-eat)
@@ -49,6 +52,14 @@
              '((and (category . ponteggio) intonaco-ponteggio-in-a-tab-p)
                display-buffer-in-tab
                (reusable-frames . this)))
+
+;; The mode line of Intonaco does not say the minor modes, and the mark is in the name of one.
+(defun intonaco-ponteggio-mark ()
+  "The mark of the state of the garzone in the buffer, or nil if it has none to say."
+  (let ((mark (ponteggio-state-mark ponteggio-buffer-state)))
+    (and (not (string-empty-p mark)) mark)))
+
+(add-to-list 'intonaco-look-segments #'intonaco-ponteggio-mark)
 
 (provide 'intonaco-ponteggio)
 ;;; intonaco-ponteggio.el ends here
