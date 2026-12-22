@@ -84,7 +84,7 @@ A destra nella barra c'è un segno per ognuno:
 
 E i tre gesti per raggiungerli, da qualunque tab:
 
-| =C-c p n= | il prossimo che ti aspetta      |
+| =C-c p n= | il prossimo =!=, e poi =•=       |
 | =C-c p b= | uno per nome                    |
 | =C-c p l= | l'elenco di tutti               |
 
