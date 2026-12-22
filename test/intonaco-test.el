@@ -299,7 +299,7 @@ autoloaded commands are known."
   (should (memq #'intonaco-ponteggio-mark intonaco-look-segments))
   (with-temp-buffer
     (should (equal (intonaco-ponteggio-mark) nil))
-    (ponteggio-pontata-mark (ponteggio-what-garzone 'claude "/w/"))
+    (ponteggio-pontata-mark (ponteggio-garzone-new 'claude "/w/" '(terminal)))
     (should (equal (seq-map (lambda (state)
                               (ponteggio-state-set (current-buffer) state)
                               (intonaco-ponteggio-mark))
