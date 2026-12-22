@@ -65,11 +65,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797872383,
-        "narHash": "sha256-PfNvuuB5Ln3F7Ed4qP3YOpuP30dNI5JoSKFNrQGEJ+M=",
+        "lastModified": 1797919238,
+        "narHash": "sha256-X9oQNI6KqWwpSuH8daNZ5oxZVwOERIlr4nB/UuLK9DU=",
         "owner": "avit-io",
         "repo": "ponteggio",
-        "rev": "cb15168a143f1503d7871192c16dcc2c090b141b",
+        "rev": "5b3e6941072bbc731dfc20aee76f118f0c955f7f",
         "type": "github"
       },
       "original": {
@@ -94,11 +94,11 @@
         "ocra": "ocra_2"
       },
       "locked": {
-        "lastModified": 1797807114,
-        "narHash": "sha256-RTl0XbtjFM7iG8vsMW81iylOVGLmra+s1wL2B0eWLdI=",
+        "lastModified": 1797917633,
+        "narHash": "sha256-c44cKKW7ZaNclm9M/1pfs57E8RaiUxAYPDkCwrXT8yA=",
         "owner": "avit-io",
         "repo": "sinopia",
-        "rev": "0723af4652cc8cd38f375fc4974a80cb7b941a4c",
+        "rev": "1e29cf5ba19c6a31c915126ed9b30d128f8e6c03",
         "type": "github"
       },
       "original": {
