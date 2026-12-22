@@ -1,6 +1,7 @@
 #+title: Sotto l'intonaco
 #+subtitle: Emacs spiegato per chi vuole capirlo, non ricordarlo
 #+property: header-args:emacs-lisp :results value verbatim :lexical yes
+#+repository: https://github.com/avit-io/intonaco
 
 Il muratore che stende l'intonaco non vede più i mattoni, ma sa dove
 sono: sa dove il muro regge, dove è stato chiuso un vano, dove passa una

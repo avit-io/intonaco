@@ -88,10 +88,9 @@ configura. Dopo un prefisso, mezzo secondo di esitazione mostra che cosa contien
 | `lisp/` | la configurazione (`base`, `look`, `search`, `code`, `ponteggio`, `keys`) e le librerie di casa (`daemon`, `clipboard`, `bench`) |
 | `test/` | i test delle librerie di casa, l'avvio intero da solo, gli esempi del libro |
 | `libro/` | il libricino, in Org (`make libro` ricalcola le risposte degli esempi) |
-| `site/` | il sito: il libricino una pagina a capitolo, nei colori di Ocra (`make site`, `nix build .#site`) |
 | `bin/intonaco-session` | un frame sull'Emacs che resta acceso |
 | `nix/`, `flake.nix` | il pacchetto, l'overlay, il modulo per home-manager, i controlli |
-| `tools/` | il logo, disegnato a puntini (`make logo`), come quelli di bottega e di Scalpello; gli esempi del libro, valutati; il sito, scritto dall'export HTML di Org |
+| `tools/` | il logo, disegnato a puntini (`make logo`), come quelli di bottega e di Scalpello; gli esempi del libro, valutati |
 
 ## Costruirci sopra
 

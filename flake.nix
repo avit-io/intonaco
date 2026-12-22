@@ -2,8 +2,8 @@
   description = "Intonaco: Emacs as one wants it, the look and the standard tools, ready for Nix";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-  # Ocra, the visual language of avit-io: its Emacs themes (ocra-theme, ocra-lisp), and the
-  # colours of the site.
+  # Ocra, the visual language of avit-io: its Emacs themes (ocra-theme, ocra-lisp), and
+  # what writes the site.
   inputs.ocra = { url = "github:avit-io/ocra"; inputs.nixpkgs.follows = "nixpkgs"; };
 
   # Sinopia: Emacs Lisp by its ways in and out, with laws as tests. A package of this Emacs.
@@ -30,21 +30,9 @@
           builtins.elem (nixpkgs.lib.getName pkg) [ "claude-agent-acp" "claude-code" ];
       };
 
-      # The site: the book (libro/), a page a chapter, with Org's own HTML export, in the colours
-      # of Ocra (make site). It needs only Emacs: nothing is evaluated, the answers are in the files.
-      site = pkgs.runCommand "intonaco-site"
-        {
-          nativeBuildInputs = [ pkgs.emacs-nox pkgs.gnumake ];
-          src = pkgs.lib.fileset.toSource {
-            root = ./.;
-            fileset = pkgs.lib.fileset.unions [ ./libro ./site ./tools/sito.el ./logo.svg ./Makefile ];
-          };
-        } ''
-        export HOME=$TMPDIR
-        cp -r $src src && chmod -R u+w src && cd src
-        make site OCRA=${ocra}/lisp
-        cp -r _build/intonaco $out
-      '';
+      # The site: the book (libro/), a page a chapter, as Ocra writes a folder of Org. Nothing is
+      # evaluated: the answers are in the files.
+      site = ocra.lib.libro pkgs { name = "intonaco"; src = ./libro; };
     in
     {
       # For those who want Intonaco in their own nixpkgs: NixOS, home-manager, Scalpello.
@@ -97,7 +85,7 @@
           {
             src = pkgs.lib.fileset.toSource {
               root = ./.;
-              fileset = pkgs.lib.fileset.unions [ ./early-init.el ./init.el ./lisp ./test ./libro ./tools/libro.el ./tools/good-parts.el ./tools/sito.el ];
+              fileset = pkgs.lib.fileset.unions [ ./early-init.el ./init.el ./lisp ./test ./libro ./tools/libro.el ./tools/good-parts.el ];
             };
           } ''
           export HOME=$TMPDIR
