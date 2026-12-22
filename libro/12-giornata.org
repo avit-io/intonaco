@@ -84,8 +84,8 @@ A destra nella barra c'è un segno per ognuno:
 E i tre gesti per raggiungerli, da qualunque tab:
 
 | =C-c p n= | il prossimo che ti aspetta      |
-| =C-c p s= | uno per nome                    |
-| =C-c p e= | l'elenco di tutti               |
+| =C-c p b= | uno per nome                    |
+| =C-c p l= | l'elenco di tutti               |
 
 Se il garzone è già in un tab, vai in quel tab, alla sua finestra; se non
 è in nessuno, si apre dove sei.
@@ -96,7 +96,7 @@ rispondi, =C-x t RET RET= o =C-x b RET= e sei di nuovo dov'eri.
 * La shell
 
 | =C-c p t= | il terminale del progetto in cui sei: lo apre, o ci torna |
-| =C-c p l= | gli manda la riga, o la regione, su cui sei                |
+| =C-c p s= | gli manda la riga, o la regione, su cui sei                |
 
 =git commit= da lì apre il messaggio in questo Emacs: lo scrivi, =C-x C-s=
 per salvarlo e =C-x #= per dire che hai finito.
