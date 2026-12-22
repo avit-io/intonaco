@@ -70,7 +70,9 @@ Intonaco prende altre lettere, con =keymap-global-set=, come nel capitolo
 lascerebbe solo un terminale vuoto.
 
 I terminali e gli agenti sono di Ponteggio, su =C-c p=: =C-c p t= apre un
-terminale, =C-c p l= gli manda la riga (o la regione).
+terminale, =C-c p l= gli manda la riga (o la regione). In alto, prima dell'ora,
+=! 1= dice quanti garzoni ti aspettano; nella mode line di un garzone, dopo
+il nome, c'è come sta lui: =!= ti aspetta, =*= lavora, =~= è uscito.
 
 * Le domande nel minibuffer: una funzione per tutte
 
