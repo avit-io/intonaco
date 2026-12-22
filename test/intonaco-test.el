@@ -237,7 +237,7 @@ autoloaded commands are known."
     (should (equal (car out) 0))
     (should (string-suffix-p "(t nil intonaco-bench-recipe consult-ripgrep nil ponteggio-terminal t ponteggio-garzone-eat t t t t t t t t nil nil t t 1 t 97 116)" (string-trim (cadr out))))))
 
-;;;; The environment of a project
+;;;; The environment of a file
 
 (defvar intonaco-packages-from-nix)
 
@@ -271,8 +271,8 @@ autoloaded commands are known."
       (envrc-global-mode -1))
     (should-not (memq 'envrc-global-mode-enable-in-buffer change-major-mode-after-body-hook))))
 
-(ert-deftest intonaco-code-gives-each-project-its-racket ()
-  "A project with an .envrc has a Racket of its own; a file in none, the common one."
+(ert-deftest intonaco-code-gives-each-envrc-its-racket ()
+  "A file has the Racket of the nearest .envrc; with none, the common one."
   (skip-unless (locate-library "racket-mode"))
   (require 'racket-back-end)
   (intonaco-test--code)
@@ -282,10 +282,10 @@ autoloaded commands are known."
     (make-directory default-directory)
     (unwind-protect
         (progn
-          (intonaco-code-racket-of-project)
+          (intonaco-code-racket-of-envrc)
           (should (equal (racket-back-end-name) "/"))
           (write-region "" nil (expand-file-name ".envrc" project))
-          (intonaco-code-racket-of-project)
+          (intonaco-code-racket-of-envrc)
           (should (equal (racket-back-end-name) project)))
       (delete-directory project t))))
 

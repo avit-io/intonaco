@@ -26,6 +26,9 @@
 ;; envrc must be turned on last, after the other hooks: that is why we
 ;; hang it at the end of startup (`after-init-hook').
 ;;
+;; One rule, in docs/ambiente.org: the environment of a file is that of the nearest .envrc, going
+;; up its directories, and whatever starts from the file has it.
+;;
 ;; By itself it gives a buffer its environment after the hooks of the mode, where the checkers
 ;; and the servers start: they would start without it.  So it is asked before them too.
 (defun intonaco-code-envrc-first ()
@@ -51,19 +54,19 @@
 ;;;; Racket: garzoncello
 
 ;; racket-mode keeps one Racket for every file, with the environment of the first one opened.
-;; One Emacs holds every project, so each with an .envrc has its own Racket.
-(defun intonaco-code-racket-of-project ()
-  "Give the project of this buffer a Racket of its own, if it has an .envrc."
-  (when-let* ((project (locate-dominating-file default-directory ".envrc")))
-    (racket-add-back-end (expand-file-name project))))
+;; One Emacs holds them all, so each .envrc has its own Racket.
+(defun intonaco-code-racket-of-envrc ()
+  "Give this buffer the Racket of the nearest .envrc, if there is one."
+  (when-let* ((directory (locate-dominating-file default-directory ".envrc")))
+    (racket-add-back-end (expand-file-name directory))))
 
 (defun intonaco-code-scribble-mode ()
-  "`racket-hash-lang-mode', with the Racket of the project.
+  "`racket-hash-lang-mode', with the Racket of the nearest .envrc.
 That mode starts Racket by itself, before any hook: so Racket is there first,
 started from a buffer that has the environment."
   (interactive)
   (require 'racket-mode)
-  (intonaco-code-racket-of-project)
+  (intonaco-code-racket-of-envrc)
   (unless (racket--cmd-open-p)
     (with-temp-buffer
       (fundamental-mode)   ; the global modes turn on, and envrc is one
@@ -77,7 +80,7 @@ started from a buffer that has the environment."
   :mode ("\\.scrbl\\'" . intonaco-code-scribble-mode)
   ;; The last one here is the first to run: the Racket is chosen, then `racket-xp-mode' starts it.
   :hook ((racket-mode . racket-xp-mode)
-         (racket-mode . intonaco-code-racket-of-project))
+         (racket-mode . intonaco-code-racket-of-envrc))
   :custom
   ;; racket-mode's REPL opens below, like a terminal.
   (racket-repl-buffer-name-function #'racket-repl-buffer-name-project))
