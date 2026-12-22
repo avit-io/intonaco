@@ -13,7 +13,8 @@
 ;;             of them all): in the map of its
 ;;             mode, so that they are heard in a terminal too, where the other keys go to
 ;;             the shell
-;;   the line  how many wait for you, « ! 1 », in the tab bar, before the clock
+;;   the line  how many wait for you, « ! 1 », and how many have finished and you have not
+;;             seen, « • 2 », in the tab bar, before the clock
 ;;   the mark  how a garzone is, after its name in its mode line: ! it waits for you, * it
 ;;             works, ~ it is gone, and nothing when it is idle
 ;;   eat       the terminal of agents, all in Lisp: it draws better than `term'

@@ -79,6 +79,7 @@ A destra nella barra c'è un segno per ognuno:
 
 | =*= | lavora                          |
 | =!= | ti aspetta                      |
+| =•= | ha finito, e non l'hai visto    |
 | =~= | è uscito                        |
 
 E i tre gesti per raggiungerli, da qualunque tab:

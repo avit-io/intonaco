@@ -66,11 +66,11 @@
         "taccuino": "taccuino"
       },
       "locked": {
-        "lastModified": 1797950476,
-        "narHash": "sha256-AeA1qYK23MYFYR8CtIbB9Uvf/ebn4Go4J739stPDAWs=",
+        "lastModified": 1797957127,
+        "narHash": "sha256-9sQMpYOZNzSKzlZK0EBPT46gBz+FhFgxViMHE8HTrDE=",
         "owner": "avit-io",
         "repo": "ponteggio",
-        "rev": "5ff3e3a7ba92b31f4d2e155cf4a2dffbd230974e",
+        "rev": "5cc864fc554e80928f39ac14fb3eb76f7a32d9f3",
         "type": "github"
       },
       "original": {
