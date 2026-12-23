@@ -3,13 +3,16 @@
 EMACS ?= emacs
 # Ocra (avit-io/ocra): a clone beside this one, or OCRA=… its lisp/.
 OCRA  ?= ../ocra/lisp
+# Sinopia, the same way: its tools/good-parts.el is the check of the subset this is written in.
+SINOPIA ?= ../sinopia
 
 .PHONY: test test-lisp compile logo libro site
 
 test: test-lisp
 
 test-lisp:
-	$(EMACS) --batch -Q -L lisp -L $(OCRA) -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
+	$(EMACS) --batch -Q -L lisp -L $(OCRA) -l $(SINOPIA)/tools/good-parts.el \
+	  -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
 
 # The house libraries only: the other modules want the external packages.
 compile:

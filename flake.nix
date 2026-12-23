@@ -85,7 +85,7 @@
           {
             src = pkgs.lib.fileset.toSource {
               root = ./.;
-              fileset = pkgs.lib.fileset.unions [ ./early-init.el ./init.el ./lisp ./test ./libro ./tools/libro.el ./tools/good-parts.el ];
+              fileset = pkgs.lib.fileset.unions [ ./early-init.el ./init.el ./lisp ./test ./libro ./tools/libro.el ];
             };
           } ''
           export HOME=$TMPDIR
@@ -94,7 +94,7 @@
             --eval '(setq byte-compile-error-on-warn t)' -f batch-byte-compile \
             lisp/intonaco-daemon.el lisp/intonaco-clipboard.el lisp/intonaco-bench.el
           ${pkgs.intonaco.emacsWithPackages}/bin/emacs --batch -Q -L lisp \
-            -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
+            -l ${sinopia}/tools/good-parts.el -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
           touch $out
         '';
 
