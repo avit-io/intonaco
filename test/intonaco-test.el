@@ -3,7 +3,8 @@
 ;;; Commentary:
 ;; They run with no external packages.  Ocra's themes are tested in
 ;; avit-io/ocra.
-;;   emacs --batch -L lisp -l test/intonaco-test.el -f ert-run-tests-batch-and-exit
+;;   emacs --batch -L lisp -l ../sinopia/tools/good-parts.el -l test/intonaco-test.el \
+;;     -f ert-run-tests-batch-and-exit
 
 ;;; Code:
 
@@ -11,7 +12,6 @@
 (require 'cl-lib)
 (require 'intonaco-clipboard)
 (require 'intonaco-bench)
-(load (expand-file-name "../tools/good-parts.el" (file-name-directory (or load-file-name buffer-file-name))) nil t)
 
 (defconst intonaco-test--root
   (expand-file-name ".." (file-name-directory (or load-file-name buffer-file-name)))
@@ -357,28 +357,20 @@ One that no tab shows opens here, and makes no tab."
 ;;;; The good parts
 
 (ert-deftest intonaco-keeps-to-the-good-parts ()
-  "Intonaco is written in the subset of Emacs Lisp of tools/good-parts.el.
-Lexical binding everywhere, no local name assigned again, no destructive
-functions; the reasons are in libro/10-parti-buone.org."
-  (should (equal (intonaco-good-parts-check intonaco-test--root) nil)))
-
-(ert-deftest intonaco-good-parts-sees-the-bad-parts ()
-  "The check finds what it has to find, and only that."
-  (should (equal (intonaco-good-parts-check-form
-                  '(defun squares (xs)
-                     (let ((acc nil))
-                       (dolist (x xs) (push (* x x) acc))
-                       (nreverse acc))))
-                 '("push assigns the local name `acc' again"
-                   "nreverse: destructive: use `reverse'")))
-  ;; A global variable of Emacs may be set: that is configuration.
-  (should (equal (intonaco-good-parts-check-form '(setq fill-column 80)) nil))
-  ;; A name bound inside does not hide one assigned outside it, and quoted data is data.
-  (should (equal (intonaco-good-parts-check-form
-                  '(defun f (n) (let ((m 1)) (setq n m)) '(nconc)))
-                 '("setq assigns the local name `n' again")))
-  (should (equal (intonaco-good-parts-check-form '(mapcar #'nreverse lists))
-                 '("#'nreverse: destructive: use `reverse'"))))
+  "Intonaco is written in the subset of Emacs Lisp of Sinopia's tools/good-parts.el.
+All of it but the tests and tools/logo.el, which is a little numeric program
+that draws on a vector.  The check is Sinopia's, and is loaded from there:
+without it this is skipped."
+  (skip-unless (fboundp 'sinopia-good-parts-check-file))
+  (let ((in (lambda (directory)
+              (directory-files (expand-file-name directory intonaco-test--root) t "\\.el\\'"))))
+    (should (equal (seq-mapcat #'sinopia-good-parts-check-file
+                               (append (list (expand-file-name "early-init.el" intonaco-test--root)
+                                             (expand-file-name "init.el" intonaco-test--root))
+                                       (funcall in "lisp")
+                                       (seq-remove (lambda (file) (string-suffix-p "/logo.el" file))
+                                                   (funcall in "tools"))))
+                   nil))))
 
 ;;;; The book
 

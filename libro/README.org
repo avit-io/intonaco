@@ -56,7 +56,7 @@ sbagliata, è lì che si impara qualcosa; se era giusta, il modello regge.
 7. [[file:07-leggere.org][Leggere e cambiare]]: la configurazione è un programma che gira; leggerlo, cambiarlo mentre gira.
 8. [[file:08-intonaco.org][Intonaco, sul modello]]: le scelte di questo repository, spiegate con le idee dei capitoli prima.
 9. [[file:09-primo-mese.org][Il primo mese]]: come iniziare davvero, giorno per giorno.
-10. [[file:10-parti-buone.org][Emacs Lisp, le parti buone]]: il sottoinsieme piccolo e funzionale in cui è scritto Intonaco, e il test che lo tiene.
+10. [[file:10-parti-buone.org][Emacs Lisp, le parti buone]]: il sottoinsieme piccolo in cui è scritto Intonaco, che ha la sua casa in Sinopia, e il nucleo e il guscio.
 11. [[file:11-sinopia.org][Sinopia]]: un comando scritto come un piano puro, e le leggi che lo provano al posto degli esempi.
 12. [[file:12-giornata.org][Una giornata]]: come si lavora, dal terminale che si apre la mattina a quello che si chiude la sera.
 
