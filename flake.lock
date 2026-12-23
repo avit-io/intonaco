@@ -23,11 +23,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797934119,
-        "narHash": "sha256-1AW3otIb52mJWVLldhJ59oeJGyJQW7Hg0TngPHewU+c=",
+        "lastModified": 1797938323,
+        "narHash": "sha256-6/1rUSKWvUAtUqMJarXQdmTxUBl2mOO+MxHKZHNaSIE=",
         "owner": "avit-io",
         "repo": "ocra",
-        "rev": "096a086446c6516fdae88102454076d6141aaadc",
+        "rev": "8eb67fb053f25cc79b343761c427745054aa1489",
         "type": "github"
       },
       "original": {
@@ -63,16 +63,17 @@
         "sinopia": [
           "sinopia"
         ],
+        "spolvero": "spolvero",
         "taccuino": [
           "taccuino"
         ]
       },
       "locked": {
-        "lastModified": 1797963218,
-        "narHash": "sha256-6J3G8IOSaf0aoyjdgVB6kcHVlrbEQZHDbYt4B2m9cR4=",
+        "lastModified": 1798019549,
+        "narHash": "sha256-UAWCJGbCQ8J3Wmx1phJgkjYBpEYNb/5VV3aB+tXkt1c=",
         "owner": "avit-io",
         "repo": "ponteggio",
-        "rev": "7dfd00f383d11bf0fac470fb6bdb0cc846e83360",
+        "rev": "7534d8c00ef7305fe6aa9278accf0211718d518b",
         "type": "github"
       },
       "original": {
@@ -98,16 +99,51 @@
         "ocra": "ocra_2"
       },
       "locked": {
-        "lastModified": 1798013830,
-        "narHash": "sha256-72zUqgpvY7X+WUFFazXJh+L57T45pPeeWdQ+nOkkNeU=",
+        "lastModified": 1798016678,
+        "narHash": "sha256-ZDPZxnH9awxRuOFUogsZ5AJmYW1bmB/cRuseSWKGeJM=",
         "owner": "avit-io",
         "repo": "sinopia",
-        "rev": "7180d2451607df957b1e3c1bc1e41095ad39e831",
+        "rev": "bab4b31d3daed40dafe2c59365e546ca8161d9a5",
         "type": "github"
       },
       "original": {
         "owner": "avit-io",
         "repo": "sinopia",
+        "type": "github"
+      }
+    },
+    "spolvero": {
+      "inputs": {
+        "nixpkgs": [
+          "ponteggio",
+          "spolvero",
+          "sinopia",
+          "nixpkgs"
+        ],
+        "ocra": [
+          "ponteggio",
+          "ocra"
+        ],
+        "sinopia": [
+          "ponteggio",
+          "sinopia"
+        ],
+        "taccuino": [
+          "ponteggio",
+          "taccuino"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798018458,
+        "narHash": "sha256-N8w9Y7DkLyjkNnd+NN6qqt7iz9RrXGlVZ30IYBUp+So=",
+        "owner": "avit-io",
+        "repo": "spolvero",
+        "rev": "b261a12d9a850a16c2b0a63385632987398c55c1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "avit-io",
+        "repo": "spolvero",
         "type": "github"
       }
     },
