@@ -16,9 +16,13 @@
     inputs.nixpkgs.follows = "nixpkgs";
     inputs.sinopia.follows = "sinopia";
     inputs.ocra.follows = "ocra";
+    inputs.taccuino.follows = "taccuino";
   };
 
-  outputs = { self, nixpkgs, ocra, sinopia, ponteggio }:
+  # Taccuino: the skills taken from others, written in .agents/skills and checked. It has no inputs.
+  inputs.taccuino.url = "github:avit-io/taccuino";
+
+  outputs = { self, nixpkgs, ocra, sinopia, ponteggio, taccuino }:
     let
       # ponytail: x86_64-linux only, like Scalpello; genAttrs over systems when needed.
       system = "x86_64-linux";
@@ -33,6 +37,13 @@
       # The site: the book (libro/), a page a chapter, as Ocra writes a folder of Org. Nothing is
       # evaluated: the answers are in the files.
       site = ocra.lib.libro pkgs { name = "intonaco"; src = ./libro; };
+
+      # The skills for who works here, those of Sinopia: how code is written, and how it is changed.
+      # nix run .#skills writes them in .agents/skills.
+      skills = taccuino.lib.compose pkgs {
+        root = ./.;
+        from = { inherit (sinopia.lib.skills) good-parts law-first refactoring; };
+      };
     in
     {
       # For those who want Intonaco in their own nixpkgs: NixOS, home-manager, Scalpello.
@@ -53,6 +64,8 @@
         inherit (pkgs) intonaco intonaco-gui;
         # nix build .#site → the book as a site (https://avit-io.github.io/intonaco/)
         inherit site;
+        # nix run .#skills → the skills of others, as flake.lock has them, in .agents/skills
+        skills = skills.program;
       };
 
       # nix run github:avit-io/intonaco          → Emacs in the terminal
@@ -100,6 +113,8 @@
 
         package = pkgs.intonaco;
         inherit site;
+        # The skills in the repository are those of flake.lock.
+        skills = skills.check;
       };
 
       devShells.${system}.default = pkgs.mkShell {
