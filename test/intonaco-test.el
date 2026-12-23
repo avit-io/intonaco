@@ -306,6 +306,25 @@ autoloaded commands are known."
                             '((idle) (working) (waiting "Bash") (gone)))
                    '(nil "*" "!" "~")))))
 
+(ert-deftest intonaco-ponteggio-line-is-before-the-clock ()
+  "The bar says who waits, and then the time: the clock is at the edge, and stays there."
+  (skip-unless (locate-library "ponteggio"))
+  (require 'intonaco-ponteggio)
+  ;; Without a screen Emacs draws no line: its pieces are read here, as it does.
+  (let ((bar (lambda ()
+               (string-trim
+                (mapconcat (lambda (piece)
+                             (pcase piece
+                               (`(:eval ,form) (eval form t))
+                               ((pred stringp) piece)
+                               (_ (symbol-value piece))))
+                           global-mode-string ""))))
+        (display-time-string "16:25"))
+    (cl-letf (((symbol-function 'ponteggio-snapshot-line) (lambda (_) "! 1 • 2")))
+      (should (equal (funcall bar) "! 1 • 2 16:25")))
+    (cl-letf (((symbol-function 'ponteggio-snapshot-line) (lambda (_) "")))
+      (should (equal (funcall bar) "16:25")))))
+
 (ert-deftest intonaco-ponteggio-goes-to-the-tab-of-a-garzone ()
   "One goes to a garzone in the tab that shows it, and the tab one leaves is as it was.
 One that no tab shows opens here, and makes no tab."

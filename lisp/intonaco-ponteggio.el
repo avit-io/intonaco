@@ -36,6 +36,11 @@
 (keymap-set ponteggio-mode-map "C-c p" ponteggio-command-map)
 (ponteggio-mode 1)
 
+;; Ponteggio adds its line after what is there, and what is there is the clock.  The bar is
+;; aligned to the right: with the clock last, a line that comes and goes does not move it.
+(setq global-mode-string
+      (append (remove 'display-time-string global-mode-string) '(display-time-string)))
+
 ;; C-x p p asks what to do in the project one chose: beside what Emacs offers, an agent or the
 ;; terminal there.  The agent is on a, because g is the search.
 (with-eval-after-load 'project
