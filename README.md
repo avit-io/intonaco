@@ -74,6 +74,7 @@ configura. Dopo un prefisso, mezzo secondo di esitazione mostra che cosa contien
 | `C-x p f`, `C-x p g`, `C-x C-j` | trovare un file, cercare nel progetto, la cartella |
 | `C-c l a`, `C-c l r`, `C-c l f` | il linguaggio: azioni, rinominare, formattare (eglot) |
 | `C-c r`, `C-c q` | le ricette del progetto, il quaderno |
+| `C-c s` | una riga suggerita da un modello, al cursore: `TAB` la prende, `C-g` la manda via |
 | `C-x t RET`, `C-x t 0` | un tab per nome (nuovo, se non c'è), chiuderlo |
 | `C-c p t`, `C-c p l` | [Ponteggio](https://avit-io.github.io/ponteggio/): il terminale del progetto, mandargli la riga |
 | `C-c p g`, `C-c p s`, `C-c p n`, `C-c p e` | un garzone, andare a uno, il prossimo che ti aspetta, l'elenco di tutti |

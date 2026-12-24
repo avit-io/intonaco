@@ -34,6 +34,7 @@ let
     consult
     corfu
     cape
+    minuet
     # code
     envrc
     racket-mode

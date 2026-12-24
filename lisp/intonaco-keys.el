@@ -14,6 +14,7 @@
 ;;   C-c l     the language: actions, rename, format, diagnostics
 ;;   C-c r, R  a recipe of the project, the last one again
 ;;   C-c q     the notebook
+;;   C-c s     a line suggested by a model, at the cursor
 ;;   C-c o     Ocra, light or dark
 ;;   C-c u     the tree of the undos
 ;;   C-c p     Ponteggio (lisp/intonaco-ponteggio.el)
@@ -56,6 +57,7 @@
 (keymap-global-set "C-c r" #'intonaco-bench-recipe)
 (keymap-global-set "C-c R" #'recompile)
 (keymap-global-set "C-c q" #'intonaco-bench-notebook)
+(keymap-global-set "C-c s" #'minuet-show-suggestion)
 (keymap-global-set "C-c o" #'ocra-theme-toggle)
 (keymap-global-set "C-c u" #'vundo)
 
