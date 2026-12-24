@@ -121,6 +121,9 @@ va preso:
 ollama pull qwen2.5-coder:1.5b
 #+end_example
 
+Se non compare niente, il perché è nel buffer =*minuet*=: di solito Ollama non
+è acceso, o il modello non c'è.
+
 * Il progetto
 
 Il progetto è quello di =project.el=, che è dentro Emacs: la cartella del

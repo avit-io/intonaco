@@ -63,6 +63,8 @@
 ;;
 ;;   ollama pull qwen2.5-coder:1.5b
 ;;
+;; If nothing comes, the reason is in the buffer *minuet*: it does not say it in the echo area.
+;;
 ;; ponytail: what it reads is short, 512 characters, for a machine with no GPU.  With one,
 ;; more context and `minuet-auto-suggestion-mode', which suggests as one writes.
 (use-package minuet
