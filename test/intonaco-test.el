@@ -207,7 +207,8 @@ A file stands for the system clipboard."
   "The whole configuration loads in a clean Emacs, without bottega and without Scalpello.
 It needs the packages: the check of the flake runs it with the Emacs that has them.
 The packages must be activated too, not only found: the modes are on and the
-autoloaded commands are known."
+autoloaded commands are known.  And what suggests a line asks it of this machine:
+left to itself it would send the text to a service."
   (skip-unless (locate-library "vertico"))
   (let* ((root intonaco-test--root)
          (state (make-temp-file "state" t))
@@ -229,13 +230,13 @@ autoloaded commands are known."
                                     "--eval" "(setq treesit-extra-load-path '(\"/grammars/\"))"
                                     "-l" (expand-file-name "early-init.el" root)
                                     "-l" (expand-file-name "init.el" root)
-                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-c r\") (keymap-lookup nil \"C-x p g\") (keymap-lookup nil \"C-z\") (keymap-lookup nil \"C-c p t\") ponteggio-mode ponteggio-garzone-terminal (and (locate-library \"eat\") t) vertico-mode marginalia-mode global-corfu-mode (fboundp 'consult-buffer) (and (member \"/grammars/\" treesit-extra-load-path) t) (and (require 'sinopia nil t) t) (with-temp-buffer (text-mode) (and display-line-numbers t)) (progn (require 'term) (with-temp-buffer (term-mode) display-line-numbers)) (progn (require 'eat) (with-temp-buffer (eat-mode) display-line-numbers)) tab-bar-mode (and (memq 'tab-bar-format-global tab-bar-format) (not (seq-some (lambda (entry) (eq (car-safe entry) 'global-mode-string)) mode-line-misc-info))) (length (project-known-project-roots)) (and (assq 'project-find-file project-switch-commands) t) (nth 2 (assq 'ponteggio-garzone project-switch-commands)) (nth 2 (assq 'ponteggio-terminal project-switch-commands))))"))
+                                    "--eval" "(princ (list (featurep 'intonaco-keys) (featurep 'bottega) (keymap-lookup nil \"C-c r\") (keymap-lookup nil \"C-x p g\") (keymap-lookup nil \"C-z\") (keymap-lookup nil \"C-c p t\") ponteggio-mode ponteggio-garzone-terminal (and (locate-library \"eat\") t) vertico-mode marginalia-mode global-corfu-mode (fboundp 'consult-buffer) (and (member \"/grammars/\" treesit-extra-load-path) t) (and (require 'sinopia nil t) t) (with-temp-buffer (text-mode) (and display-line-numbers t)) (progn (require 'term) (with-temp-buffer (term-mode) display-line-numbers)) (progn (require 'eat) (with-temp-buffer (eat-mode) display-line-numbers)) tab-bar-mode (and (memq 'tab-bar-format-global tab-bar-format) (not (seq-some (lambda (entry) (eq (car-safe entry) 'global-mode-string)) mode-line-misc-info))) (length (project-known-project-roots)) (and (assq 'project-find-file project-switch-commands) t) (nth 2 (assq 'ponteggio-garzone project-switch-commands)) (nth 2 (assq 'ponteggio-terminal project-switch-commands)) (progn (require 'minuet) (plist-get minuet-openai-fim-compatible-options :end-point))))"))
                       (buffer-string)))))
     (delete-directory state t)
     (delete-directory projects t)
     (delete-directory config t)
     (should (equal (car out) 0))
-    (should (string-suffix-p "(t nil intonaco-bench-recipe consult-ripgrep nil ponteggio-terminal t ponteggio-garzone-eat t t t t t t t t nil nil t t 1 t 97 116)" (string-trim (cadr out))))))
+    (should (string-suffix-p "(t nil intonaco-bench-recipe consult-ripgrep nil ponteggio-terminal t ponteggio-garzone-eat t t t t t t t t nil nil t t 1 t 97 116 http://localhost:11434/v1/completions)" (string-trim (cadr out))))))
 
 ;;;; The environment of a file
 

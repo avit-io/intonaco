@@ -56,6 +56,36 @@
 (use-package cape
   :init (add-hook 'completion-at-point-functions #'cape-dabbrev 90))
 
+;; A line suggested by a model, in grey at the cursor: only when one asks for it, C-c s.  TAB
+;; takes it, C-g sends it away, and to go on writing is enough too.  The model is a small one
+;; made to fill a hole, on this machine: with nothing said, minuet would send the text around
+;; the cursor to a service.  It is served by Ollama, and has to be there:
+;;
+;;   ollama pull qwen2.5-coder:1.5b
+;;
+;; ponytail: what it reads is short, 512 characters, for a machine with no GPU.  With one,
+;; more context and `minuet-auto-suggestion-mode', which suggests as one writes.
+(use-package minuet
+  :defer t
+  :custom
+  (minuet-provider 'openai-fim-compatible)
+  (minuet-n-completions 1)
+  (minuet-context-window 512)
+  (minuet-request-timeout 10)
+  (minuet-show-error-message-on-minibuffer t)
+  :config
+  ;; What comes first in a property list is what counts.
+  (setq minuet-openai-fim-compatible-options
+        (append '( :name "Ollama"
+                   :end-point "http://localhost:11434/v1/completions"
+                   ;; Ollama wants no key, and minuet wants a variable that is there.
+                   :api-key "TERM"
+                   :model "qwen2.5-coder:1.5b"
+                   :optional (:max_tokens 56))
+                minuet-openai-fim-compatible-options))
+  (keymap-set minuet-active-mode-map "TAB" #'minuet-accept-suggestion)
+  (keymap-set minuet-active-mode-map "C-g" #'minuet-dismiss-suggestion))
+
 (use-package consult
   :defer t
   :custom
